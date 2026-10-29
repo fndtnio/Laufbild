@@ -1,0 +1,14 @@
+# Working notes and scratch stay local; the repo is the artifact.
+*.org
+private/
+
+# macOS / editor cruft
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
+
+# Node, if tooling is ever added (there are no dependencies today)
+node_modules/
+npm-debug.log*

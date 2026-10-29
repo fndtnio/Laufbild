@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laufbild · The brake</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f7f2e6; --paper-deep: #efe7d3; --card: #fbf8ef;
+    --ink: #22304a; --ink-soft: rgba(34,48,74,0.55); --ink-faint: rgba(34,48,74,0.18);
+    --group: #c8442a; --plain: #2a8a8c; --hot: #c9a227; --water: #4f7fb3;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--paper); color: var(--ink); font-family: 'IBM Plex Mono', monospace; font-size: 13px;
+         display: flex; flex-direction: column; padding: 14px 16px; gap: 10px; }
+  header { display: flex; align-items: baseline; gap: 12px; border-bottom: 2px solid var(--ink); padding-bottom: 8px; flex: none; flex-wrap: wrap; }
+  header h1 { font-family: 'Fraunces', serif; font-weight: 600; font-size: 22px; margin: 0; letter-spacing: 0.01em; }
+  header h1 em { font-weight: 500; font-style: italic; margin-left: 8px; }
+  header .v { font-size: 12px; color: var(--ink-soft); margin-left: 6px; font-family: 'IBM Plex Mono', monospace; font-weight: 400; }
+  header .sub { font-size: 12px; color: var(--ink-soft); }
+  header .acts { margin-left: auto; display: flex; gap: 6px; }
+  .acts button { font-size: 10px; padding: 5px 9px; box-shadow: 2px 2px 0 var(--ink); }
+  .acts button.on { background: var(--ink); color: var(--paper); }
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 14px; }
+  .stage-wrap { position: relative; border: 2px solid var(--ink); background: var(--card); box-shadow: 4px 4px 0 var(--ink-faint); min-height: 0; display: flex; }
+  svg { width: 100%; height: 100%; display: block; }
+  .tag { position: absolute; left: 10px; top: 8px; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-soft); }
+  .beyond-tag { position: absolute; right: 10px; top: 8px; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--group); border: 1.5px dashed var(--group); padding: 3px 7px; display: none; }
+  .beyond-tag.show { display: block; }
+  aside { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .panel-label { display: flex; justify-content: space-between; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-soft); }
+  .cap { flex: 1; min-height: 0; overflow: auto; background: var(--card); border: 2px solid var(--ink); padding: 14px 16px; box-shadow: 4px 4px 0 var(--ink-faint); }
+  .cap h2 { font-family: 'Fraunces', serif; font-style: italic; font-weight: 500; font-size: 22px; margin: 0 0 10px; }
+  .cap p { font-family: 'Fraunces', serif; font-size: 16px; line-height: 1.5; margin: 0 0 12px; }
+  .cap p.q { border-left: 3px solid var(--hot); padding-left: 10px; }
+  .cap p.note { font-size: 13px; color: var(--ink-soft); border-top: 1px solid var(--ink-faint); padding-top: 10px; }
+  .cap .of { font-size: 11.5px; color: var(--ink-soft); line-height: 1.6; border-top: 1px solid var(--ink-faint); padding-top: 8px; }
+  .cap .of a { color: var(--plain); }
+  .cap .of .b { color: var(--group); }
+  .cap ul { padding-left: 18px; margin: 0; font-size: 12.5px; line-height: 1.6; }
+  .cap ul a { color: var(--plain); }
+  .nav { display: flex; align-items: center; gap: 10px; }
+  .nav .count { flex: 1; text-align: center; color: var(--ink-soft); font-size: 11px; }
+  button { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; padding: 7px 12px; border: 2px solid var(--ink);
+           background: var(--paper); color: var(--ink); cursor: pointer; box-shadow: 3px 3px 0 var(--ink); }
+  button:hover { background: var(--paper-deep); }
+  button:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
+  button:disabled { opacity: 0.4; cursor: default; box-shadow: 3px 3px 0 var(--ink); transform: none; }
+  .hint { font-size: 10.5px; color: var(--ink-soft); font-style: italic; font-family: 'Fraunces', serif; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; grid-template-rows: minmax(300px, 52vh) auto; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Laufbild <span class="v">v0.1</span><em>mechanisms, shown</em></h1>
+  <div class="sub">the brake — how a red-cell signal is switched on, and the one letter that jams it</div>
+  <div class="acts" id="acts"></div>
+</header>
+<main>
+  <div class="stage-wrap">
+    <svg id="stage" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="tag" id="tag"></div>
+    <div class="beyond-tag" id="beyondTag">dashed · not in any model here (which is not the same as unknown)</div>
+  </div>
+  <aside>
+    <div class="panel-label"><span id="num"></span><span id="act"></span></div>
+    <div class="cap">
+      <h2 id="title"></h2>
+      <div id="caption"></div>
+      <div class="of" id="of"></div>
+    </div>
+    <div class="nav"><button id="prev">◂ back</button><span class="count" id="count"></span><button id="next">next ▸</button></div>
+    <div class="hint">each scene moves in, then stops and waits · arrow keys step · dashed lines are drawn past what any model says</div>
+  </aside>
+</main>
+<script>
+(() => {
+"use strict";
+const T = { paper: "#f7f2e6", card: "#fbf8ef", ink: "#22304a", soft: "#8a92a3", faint: "#d6d2c8",
+            group: "#c8442a", plain: "#2a8a8c", hot: "#c9a227", water: "#4f7fb3", violet: "#7a5ea6", none: "none" };
+const MONO = "'IBM Plex Mono', monospace", SERIF = "'Fraunces', serif";
+const ROOT = "../../";   // the Hamburg root: served by ./serve.sh
+const PLAYER = {
+  schaltwerk:    m => `${ROOT}Schaltwerk/index.html?model=${m}&editor=0`,
+  strombild:     m => `${ROOT}strombild/player.html?model=${m}.strombild&play`,
+  strangschrift: m => `${ROOT}Strangschrift/player.html?model=${m}.strang`,
+};
+
+// ───────────────────────── primitives: what one frame is made of ─────────────────────────
+// A frame is a list of prims keyed by id. Between scenes every numeric field is tweened,
+// colours are blended, everything else snaps at the midpoint; an id that vanishes fades.
+const C  = (id, cx, cy, r, o = {}) => ({ id, k: "c", cx, cy, r, fill: T.card, stroke: T.ink, sw: 2, ...o });
+const R  = (id, x, y, w, h, o = {}) => ({ id, k: "r", x, y, w, h, rx: 6, fill: T.card, stroke: T.ink, sw: 2, ...o });
+const L  = (id, x1, y1, x2, y2, o = {}) => ({ id, k: "l", x1, y1, x2, y2, stroke: T.ink, sw: 2, ...o });
+const TX = (id, x, y, text, o = {}) => ({ id, k: "t", x, y, text, size: 11, fill: T.ink, font: MONO, anchor: "middle", ...o });
+const PL = (id, pts, o = {}) => ({ id, k: "p", pts, stroke: T.ink, sw: 2, fill: "none", ...o });
+
+// ───────────────────────── the world: what a scene declares ─────────────────────────
+const MEM = { y1: 150, y2: 190 };
+function base() {
+  return {
+    camera: { x: 0, y: 0, w: 1000, h: 560 },
+    level: "membrane",
+    rec: [{ x: 300, tilt: 0 }, { x: 700, tilt: 0 }],
+    epo: { present: true, bridged: false, x: 150, y: 70 },
+    jak: [{ x: 200, y: 330, docked: false, brake: "braked", res: null, zoom: false },
+          { x: 800, y: 330, docked: false, brake: "braked", res: null, zoom: false }],
+    atp: [{ x: 330, y: 500, show: true }, { x: 670, y: 500, show: true }],
+    // every phosphate in the picture and where it sits: a host site, never nowhere
+    P: { P1: "atp0", P2: "atp1" },
+    stat: [],            // {x, y, docked: 0|1|null, paired}
+    shp1: null,          // {docked: 0|1}
+    pool: false, water: false,
+    inset: null,         // {x, y, lines}
+    labels: true, grey: false, again: null,
+    contact: "braked",   // the dashed JH2/JH1 contact on the zoomed kinase: braked | open
+    rebrake: false,      // scene 13: the brake drawn settling back, dashed
+    unbind: false,       // scene 13: the hormone drawn leaving, dashed
+    question: false,     // scene 23
+  };
+}
+const clone = w => JSON.parse(JSON.stringify(w));
+
+// geometry helpers
+const recTail = (w, i) => { const r = w.rec[i], dir = i === 0 ? 1 : -1; return { x: r.x + dir * 14 * r.tilt, dir }; };
+function jakAnchor(w, i) {
+  const j = w.jak[i]; if (!j.docked) return { x: j.x, y: j.y, dir: i === 0 ? 1 : -1 };
+  const t = recTail(w, i); return { x: t.x, y: 322, dir: t.dir };
+}
+function jakBeads(w, i) {
+  const a = jakAnchor(w, i), j = w.jak[i], open = j.brake === "open";
+  return { anchor: { x: a.x, y: a.y }, jh2: open ? { x: a.x - a.dir * 32, y: a.y + 30 } : { x: a.x, y: a.y + 44 },
+           jh1: { x: a.x, y: a.y + 92 }, y1007: { x: a.x + a.dir * 15, y: a.y + 106 }, dir: a.dir };
+}
+function hostPos(w, host) {
+  if (host.startsWith("atp")) { const a = w.atp[+host[3]]; return { x: a.x + 22, y: a.y }; }
+  if (host.startsWith("jak")) return jakBeads(w, +host[3]).y1007;
+  if (host.startsWith("rec")) { const i = +host[3], t = recTail(w, i); const y = host.endsWith("429") ? 282 : 250; return { x: t.x - t.dir * 22, y }; }
+  if (host.startsWith("stat")) { const s = w.stat[+host[4]]; const p = statPos(w, +host[4]); return { x: p.x + 20, y: p.y + 10 }; }
+  if (host === "water") return { x: 130 + 20 * (w._wn = (w._wn || 0) + 1), y: 512 };
+  if (host === "pool") return { x: 880, y: 512 };
+  return { x: 500, y: 540 };
+}
+function statPos(w, k) {
+  const s = w.stat[k];
+  if (s.docked != null) { const t = recTail(w, s.docked); return { x: t.x - t.dir * 54, y: 250 }; }
+  return { x: s.x, y: s.y };
+}
+
+// ───────────────────────── layout: world → prims ─────────────────────────
+function layout(w) {
+  const out = [];
+  const push = p => out.push(p);
+  if (w.level === "membrane") layoutMembrane(w, push);
+  if (w.level === "cell") layoutCell(w, push);
+  if (w.level === "loop") layoutLoop(w, push);
+  if (w.level === "marrow") layoutMarrow(w, push);
+  if (w.grey) for (const p of out) p.opacity = (p.opacity ?? 1) * 0.45;
+  if (w.again) push(TX("again", 500, 32, w.again, { size: 15, font: SERIF, fill: T.group, italic: true }));
+  push({ id: "camera", k: "cam", ...w.camera });
+  return out;
+}
+
+function layoutMembrane(w, push) {
+  const lbl = w.labels && !w.jak[0].zoom;
+  // the membrane: a band with heads
+  push(R("mem", 0, MEM.y1, 1000, MEM.y2 - MEM.y1, { rx: 0, fill: "#e9e1cc", stroke: "none" }));
+  push(L("memA", 0, MEM.y1, 1000, MEM.y1, { sw: 1.5, stroke: T.faint }));
+  push(L("memB", 0, MEM.y2, 1000, MEM.y2, { sw: 1.5, stroke: T.faint }));
+  if (lbl) { push(TX("outL", 14, 140, "outside the cell", { anchor: "start", size: 10, fill: T.soft }));
+             push(TX("inL", 14, 206, "cytosol", { anchor: "start", size: 10, fill: T.soft })); }
+  // receptors
+  w.rec.forEach((r, i) => {
+    const t = recTail(w, i);
+    push(R(`rec${i}`, r.x - 18, 80, 36, 112, { rx: 8, fill: "#e4ecec", stroke: T.plain }));
+    push(C(`recCap${i}`, r.x, 72, 11, { fill: "#e4ecec", stroke: T.plain }));
+    push(R(`tail${i}`, t.x - 16, 190, 32, 112, { rx: 8, fill: "#e4ecec", stroke: T.plain }));
+    if (lbl) push(TX(`recL${i}`, r.x, 120, "EpoR", { size: 10, fill: T.plain, weight: 500 }));
+    // tail sites, on the outer side: the STAT5 address (Y343) and the off address (Y429)
+    for (const [site, y] of [["343", 250], ["429", 282]]) {
+      const held = Object.values(w.P).includes(`rec${i}.${site}`);
+      if (w.stat.length || w.shp1 || held) {
+        push(C(`rec${i}s${site}`, t.x - t.dir * 22, y, 7, { fill: held ? T.group : T.card, stroke: held ? T.group : T.soft, sw: 1.5, dash: held ? "" : "2 2" }));
+        if (lbl) push(TX(`rec${i}s${site}L`, t.x - t.dir * 38, y + 4, "Y" + site, { size: 8, fill: T.soft, anchor: t.dir > 0 ? "end" : "start" }));
+      }
+    }
+  });
+  // EPO
+  if (w.epo.present) {
+    if (w.epo.bridged) {
+      const x0 = w.rec[0].x, x1 = w.rec[1].x;
+      push(R("epo", x0 - 12, 56, x1 - x0 + 24, 30, { rx: 15, fill: "#f3e3b1", stroke: T.hot }));
+      push(TX("epoL", (x0 + x1) / 2, 76, "EPO", { size: 11, fill: "#8a6d10", weight: 500 }));
+    } else {
+      push(C("epo", w.epo.x, w.epo.y, 20, { fill: "#f3e3b1", stroke: T.hot }));
+      push(TX("epoL", w.epo.x, w.epo.y + 4, "EPO", { size: 10, fill: "#8a6d10", weight: 500 }));
+    }
+  }
+  if (w.unbind && w.epo.present && w.epo.bridged) {
+    const x = (w.rec[0].x + w.rec[1].x) / 2;
+    push(L("unbind", x + 70, 60, x + 150, 30, { dash: "4 3", stroke: T.group, sw: 1.5, marker: 1 }));
+    push(TX("unbindL", x + 160, 26, "leaves? no rule", { anchor: "start", size: 8, fill: T.group }));
+  }
+  // kinases
+  w.jak.forEach((j, i) => {
+    const b = jakBeads(w, i), open = j.brake === "open";
+    push(L(`jl1_${i}`, b.anchor.x, b.anchor.y, b.jh2.x, b.jh2.y, { sw: 3, stroke: T.ink }));
+    push(L(`jl2_${i}`, b.jh2.x, b.jh2.y, b.jh1.x, b.jh1.y, { sw: 3, stroke: T.ink }));
+    push(C(`anc${i}`, b.anchor.x, b.anchor.y, 15, { fill: "#f1ece0" }));
+    push(C(`jh2_${i}`, b.jh2.x, b.jh2.y, 17, { fill: open ? "#f1ece0" : "#d9d3c4" }));
+    push(C(`jh1_${i}`, b.jh1.x, b.jh1.y, 19, { fill: open ? "#dff0ee" : "#f1ece0", stroke: open ? T.plain : T.ink }));
+    const held = Object.values(w.P).includes(`jak${i}`);
+    push(C(`y1007_${i}`, b.y1007.x, b.y1007.y, 7, { fill: T.card, stroke: T.soft, sw: 1.5, dash: "2 2", opacity: held ? 0 : 1 }));
+    if (j.zoom) {
+      const lx = b.anchor.x - 26;   // labels go on the outer side, away from the second kinase
+      // the close-up: the contact between JH2 and JH1 is drawn, dashed — no model says how it works
+      if (w.jaw) {
+        push(L(`jawA${i}`, b.jh1.x - 26, b.jh1.y - 11, b.jh1.x - 8, b.jh1.y, { sw: 2.5, stroke: T.ink }));
+        push(L(`jawB${i}`, b.jh1.x - 26, b.jh1.y + 11, b.jh1.x - 8, b.jh1.y, { sw: 2.5, stroke: T.ink }));
+        push(TX(`jawL${i}`, lx - 2, b.jh1.y + 16, "the jaw: must close around ATP + target", { anchor: "end", size: 5.5, fill: T.soft }));
+      }
+      if (!open && w.showContact !== false) push(L(`contact${i}`, b.jh2.x - 14, b.jh2.y + 16, b.jh1.x + 14, b.jh1.y - 18, { dash: "4 3", stroke: T.group, sw: 2 }));
+      push(TX(`ancL${i}`, lx, b.anchor.y + 3, "anchor (FERM)", { anchor: "end", size: 6.5, fill: T.soft }));
+      push(TX(`jh2L${i}`, Math.min(lx, b.jh2.x - 24), b.jh2.y + 3, open ? "JH2 — the brake, off" : "JH2 — the brake, on", { anchor: "end", size: 6.5, fill: open ? T.plain : T.group }));
+      push(TX(`jh1L${i}`, lx - 2, b.jh1.y + 3, "JH1 — the kinase", { anchor: "end", size: 6.5, fill: T.soft }));
+      push(TX(`y1007L${i}`, b.y1007.x, b.y1007.y + 20, held ? "Y1007 — the lock, on" : "Y1007 — the lock, off", { anchor: "middle", size: 6.5, fill: held ? T.group : T.soft }));
+      if (j.res) push(TX(`resZ${i}`, b.jh2.x, open ? b.jh2.y + 30 : b.jh2.y - 24, `residue 617: ${j.res}`, { anchor: "middle", size: 6.5, fill: j.res === "F" ? T.group : T.soft }));
+      if (w.rebrake) push(TX(`rebrakeL${i}`, lx, b.anchor.y + 44 + 3, "put back? no rule does this", { anchor: "end", size: 6.5, fill: T.group }));
+      if (w.question) push(TX(`qL${i}`, b.jh1.x + 44, b.jh1.y - 14, "?", { size: 30, font: SERIF, fill: T.hot, italic: true }));
+    } else if (lbl) {
+      push(TX(`jakL${i}`, b.jh1.x, b.jh1.y + 34, "JAK2", { size: 10, weight: 500 }));
+    }
+    if (j.res && !j.zoom) push(TX(`res${i}`, b.jh2.x, b.jh2.y + 3.5, j.res, { size: 10, weight: 500, fill: j.res === "F" ? T.group : T.ink }));
+    if (w.rebrake) push(C(`rb${i}`, b.anchor.x, b.anchor.y + 44, 17, { fill: "none", stroke: T.group, dash: "4 3", sw: 1.5 }));
+  });
+  // ATP
+  w.atp.forEach((a, i) => {
+    if (!a.show) return;
+    for (const [k, dx] of [["a", -22], ["b", 0], ["g", 22]]) push(C(`atp${i}${k}`, a.x + dx, a.y, 8, { fill: k === "g" ? T.card : T.plain, stroke: k === "g" ? T.soft : T.plain, sw: 1.5, dash: k === "g" ? "2 2" : "" }));
+    if (lbl) { push(TX(`atpL${i}`, a.x, a.y + 24, "ATP", { size: 10, weight: 500 }));
+               push(TX(`atpG${i}`, a.x + 22, a.y - 14, "gamma", { size: 7, fill: T.soft })); }
+  });
+  if (w.pool) { push(R("pool", 840, 494, 80, 36, { fill: T.paper, stroke: T.soft, sw: 1.5 })); push(TX("poolL", 880, 516, "ATP · many", { size: 9, fill: T.soft })); }
+  if (w.water) { push(TX("waterL", 120, 540, "water", { size: 9, fill: T.soft })); }
+  // STAT5 and SHP1
+  w.stat.forEach((s, k) => {
+    const p = statPos(w, k);
+    push({ id: `stat${k}`, k: "e", cx: p.x, cy: p.y, rx: 26, ry: 15, fill: "#e3eaf3", stroke: T.water, sw: 2 });
+    push(TX(`statL${k}`, p.x, p.y + 4, "STAT5", { size: 9, fill: T.water, weight: 500 }));
+    const held = Object.values(w.P).includes(`stat${k}`);
+    push(C(`y694_${k}`, p.x + 20, p.y + 10, 6, { fill: T.card, stroke: T.soft, sw: 1.5, dash: "2 2", opacity: held ? 0 : 1 }));
+  });
+  if (w.stat.length === 2 && w.stat[0].paired) {
+    const a = statPos(w, 0), b = statPos(w, 1);
+    push(L("statPair", a.x + 26, a.y, b.x - 26, b.y, { sw: 3, stroke: T.water }));
+  }
+  if (w.shp1) {
+    const t = recTail(w, w.shp1.docked); const x = t.x - t.dir * 54, y = 282;
+    push({ id: "shp1", k: "e", cx: x, cy: y, rx: 24, ry: 13, fill: "#efe3ea", stroke: T.violet, sw: 2 });
+    push(TX("shp1L", x, y + 4, "SHP-1", { size: 9, fill: T.violet, weight: 500 }));
+  }
+  // phosphates: each sits on a host, always
+  w._wn = 0;
+  for (const [id, host] of Object.entries(w.P)) {
+    const p = hostPos(w, host);
+    push(C(id, p.x, p.y, 8, { fill: T.group, stroke: T.group, sw: 1 }));
+    push(TX(id + "t", p.x, p.y + 3.5, "P", { size: 9, fill: T.paper, weight: 500 }));
+  }
+  // inset: a note from the enabled list
+  if (w.inset) {
+    const { x, y, lines, color } = w.inset;
+    push(R("inset", x, y, 250, 16 + 16 * lines.length, { fill: T.paper, stroke: color || T.soft, sw: 1.5, rx: 2 }));
+    lines.forEach((ln, i) => push(TX(`insetL${i}`, x + 10, y + 20 + 16 * i, ln, { anchor: "start", size: 9.5, fill: i === 0 ? (color || T.ink) : T.ink, weight: i === 0 ? 500 : 400 })));
+  }
+}
+
+function layoutCell(w, push) {
+  push(C("cell", 500, 300, 235, { fill: "#f3eedf", stroke: T.ink, sw: 2.5 }));
+  push(R("patch", 470, 62, 60, 14, { rx: 3, fill: "#e9e1cc", stroke: T.plain, sw: 1.5 }));
+  push(TX("patchL", 500, 50, "the patch of membrane from before", { size: 9, fill: T.soft }));
+  push(C("nuc", 560, 340, 92, { fill: "#ece6d6", stroke: T.ink, sw: 2, dash: "" }));
+  push(TX("nucL", 560, 262, "nucleus", { size: 9, fill: T.soft }));
+  // DNA, with the promoter STAT5 finds
+  const pts = []; for (let i = 0; i <= 16; i++) pts.push(490 + i * 9, 350 + (i % 2 ? 8 : -8));
+  push(PL("dna", pts, { stroke: T.ink, sw: 2 }));
+  push(R("prom", 540, 334, 36, 32, { rx: 2, fill: "none", stroke: T.hot, sw: 2 }));
+  push(TX("promL", 558, 384, "the promoter", { size: 8, fill: "#8a6d10" }));
+  push(TX("geneL", 558, 396, "survival genes (BCL-xL)", { size: 8, fill: "#8a6d10" }));
+  push(PL("trail", [500, 80, 505, 160, 520, 240, 540, 300, 552, 318], { stroke: T.water, sw: 1.5, dash: "3 4" }));
+  const a = { x: 536, y: 320 }, b = { x: 580, y: 320 };
+  push({ id: "stat0", k: "e", cx: a.x, cy: a.y, rx: 20, ry: 11, fill: "#e3eaf3", stroke: T.water, sw: 2 });
+  push({ id: "stat1", k: "e", cx: b.x, cy: b.y, rx: 20, ry: 11, fill: "#e3eaf3", stroke: T.water, sw: 2 });
+  push(L("statPair", a.x + 20, a.y, b.x - 20, b.y, { sw: 3, stroke: T.water }));
+  push(TX("statL0", a.x, a.y + 3, "STAT5", { size: 7, fill: T.water, weight: 500 }));
+  push(TX("statL1", b.x, b.y + 3, "STAT5", { size: 7, fill: T.water, weight: 500 }));
+  push(TX("cellL", 500, 548, "one red-cell precursor · the signal has left the membrane and found its gene", { size: 10, fill: T.soft }));
+}
+
+function layoutLoop(w, push) {
+  const pv = w.pv;
+  // the ring: kidney → EPO → marrow → red cells → oxygen ⊣ kidney
+  const n = { kidney: [150, 120], epo: [150, 300], marrow: [150, 480], cells: [420, 480], oxy: [420, 120] };
+  const box = (id, [x, y], t, o = {}) => { push(R(id, x - 60, y - 22, 120, 44, { fill: T.paper, ...o })); push(TX(id + "L", x, y + 4, t, { size: 11, weight: 500, fill: o.stroke || T.ink })); };
+  box("kidney", n.kidney, "kidney");
+  box("epoB", n.epo, "EPO", { stroke: T.hot, fill: "#f3e3b1" });
+  box("marrow", n.marrow, "marrow", pv ? { stroke: T.group } : {});
+  box("cells", n.cells, "red cells");
+  box("oxy", n.oxy, "oxygen");
+  const ar = (id, a, b, o = {}) => push(L(id, a[0], a[1] + 22, b[0], b[1] - 22, { ...o }));
+  ar("a1", n.kidney, n.epo, { marker: 1 }); ar("a2", n.epo, n.marrow, { marker: 1, stroke: pv ? T.faint : T.ink, dash: pv ? "4 3" : "" });
+  push(L("a3", 210, 480, 360, 480, { marker: 1 }));
+  push(L("a4", 420, 458, 420, 142, { marker: 1 }));
+  push(L("a5", 360, 120, 212, 120, { marker: 2, stroke: T.group }));
+  push(TX("a5L", 286, 108, "more oxygen ⊣ less EPO", { size: 9, fill: T.group }));
+  if (pv) { push(TX("brk", 230, 300, "the lever is not connected:", { anchor: "start", size: 9.5, fill: T.group })); push(TX("brk2", 230, 314, "the brake lets go without EPO", { anchor: "start", size: 9.5, fill: T.group })); }
+  else { push(TX("ok", 230, 300, "EPO is what releases the brake", { anchor: "start", size: 9.5, fill: T.soft })); }
+  // the traces: shape, not numbers — the numbers are in the Strombild model
+  const X0 = 560, X1 = 960, Y0 = 70, H = 110;
+  const trace = (id, ys, color, row) => {
+    const y0 = Y0 + row * 150;
+    push(L(`ax${id}`, X0, y0 + H, X1, y0 + H, { sw: 1, stroke: T.faint })); push(L(`ay${id}`, X0, y0, X0, y0 + H, { sw: 1, stroke: T.faint }));
+    const pts = []; ys.forEach((v, i) => pts.push(X0 + i * (X1 - X0) / (ys.length - 1), y0 + H - v * H));
+    push(PL(`tr${id}`, pts, { stroke: color, sw: 2.5 }));
+  };
+  const lab = (id, t, row, color) => push(TX(`tl${id}`, X0, Y0 + row * 150 - 8, t, { anchor: "start", size: 9.5, fill: color, weight: 500 }));
+  if (!pv) {
+    trace("o", [0.8, 0.8, 0.45, 0.42, 0.45, 0.55, 0.68, 0.78, 0.82, 0.8, 0.8], T.plain, 0); lab("o", "oxygen · a dip (blood loss, altitude)", 0, T.plain);
+    trace("e", [0.15, 0.15, 0.6, 0.75, 0.72, 0.6, 0.42, 0.25, 0.17, 0.15, 0.15], T.hot, 1); lab("e", "EPO from the kidney · rises, then falls back", 1, "#8a6d10");
+    trace("c", [0.5, 0.5, 0.42, 0.44, 0.52, 0.62, 0.7, 0.72, 0.7, 0.66, 0.62], T.group, 2); lab("c", "red cells · catch up, then settle", 2, T.group);
+  } else {
+    trace("o", [0.8, 0.82, 0.85, 0.88, 0.9, 0.92, 0.93, 0.94, 0.95, 0.95, 0.95], T.plain, 0); lab("o", "oxygen · never short", 0, T.plain);
+    trace("e", [0.15, 0.12, 0.09, 0.06, 0.05, 0.04, 0.03, 0.03, 0.02, 0.02, 0.02], T.hot, 1); lab("e", "EPO · turned down to almost nothing", 1, "#8a6d10");
+    trace("c", [0.5, 0.54, 0.6, 0.66, 0.72, 0.78, 0.83, 0.87, 0.9, 0.93, 0.95], T.group, 2); lab("c", "red cells · keep climbing anyway", 2, T.group);
+  }
+  push(TX("shape", 760, 548, "shape, not numbers — the model linked under the caption runs the numbers", { size: 9, fill: T.soft }));
+}
+
+function layoutMarrow(w, push) {
+  const panel = (id, x, title, dieCount, color) => {
+    push(R(id, x, 60, 420, 440, { fill: T.paper, stroke: T.group, dash: "6 4", sw: 1.5, rx: 2 }));
+    push(TX(id + "T", x + 210, 90, title, { size: 12, font: SERIF, italic: true, fill: color }));
+    let k = 0;
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
+      const cx = x + 70 + c * 94, cy = 170 + r * 100, dies = k < dieCount; k++;
+      push(C(`${id}c${k}`, cx, cy, 24, { fill: dies ? T.paper : "#f6d9d2", stroke: dies ? T.faint : T.group, sw: 2, dash: dies ? "3 3" : "" }));
+      if (dies) { push(L(`${id}x${k}a`, cx - 9, cy - 9, cx + 9, cy + 9, { stroke: T.faint, sw: 1.5 })); push(L(`${id}x${k}b`, cx - 9, cy + 9, cx + 9, cy - 9, { stroke: T.faint, sw: 1.5 })); }
+    }
+  };
+  panel("healthy", 60, "healthy marrow · no hormone today: most precursors die", 7, T.ink);
+  panel("mutant", 520, "mutant marrow · the survival signal is always on", 0, T.group);
+  push(TX("mL", 500, 530, "twelve precursors each · the same cells, dividing at the same pace · the difference is who dies", { size: 10, fill: T.soft }));
+  push(TX("mL2", 500, 546, "drawn dashed: no model here counts deaths; the model behind this scene is one flow, not a count of cells", { size: 9, fill: T.group }));
+}
+
+// ───────────────────────── the scenes: the script, as worlds ─────────────────────────
+const of = (tool, model, what) => ({ tool, model, what });
+const SCENES = [];
+let prevW = null;
+function scene(s, build) {
+  const w = build(prevW ? clone(prevW) : base());
+  prevW = w;
+  SCENES.push({ ...s, w });
+}
+const Z_LEFT = { x: 236, y: 296, w: 290, h: 162.4 };
+const FULL = { x: 0, y: 0, w: 1000, h: 560 };
+
+// ── Act I ──
+scene({ act: 1, n: 1, title: "The parts", of: [of("schaltwerk", "jak2-brake", "the agent lines")],
+  cap: "Four kinds of part. Nothing is touching anything yet.",
+  note: "How to read this film. Every scene is a picture of a model: a short text of rules that a program can run, saying which molecules meet and what changes when they do. Under each caption, \"the model behind this scene\" links to it. When a caption says the model does not say something, it means exactly that: the rules do not contain it. Anything drawn that is not in a model is dashed." }, w => w);
+
+scene({ act: 1, n: 2, title: "Dock", of: [of("schaltwerk", "jak2-brake", "dock")],
+  cap: "A kinase hangs on each receptor's tail, inside the cell. It will stay there." },
+  w => { w.jak[0].docked = w.jak[1].docked = true; return w; });
+
+scene({ act: 1, n: 3, title: "Pair", of: [of("schaltwerk", "jak2-brake", "pair")],
+  cap: "The two receptors sit together before any hormone arrives. (The model says this; so does the structure work: EpoR is pre-paired.)" },
+  w => { w.rec[0].x = 455; w.rec[1].x = 545; return w; });
+
+scene({ act: 1, n: 4, sub: "1/3", title: "What a kinase needs to work", of: [of("schaltwerk", "jak2-brake", "the kinase domain, JH1")],
+  cap: "A kinase is an enzyme: its job is to move a phosphate onto another protein. To do it, its working part, JH1, has to close like a jaw around two things at once: the ATP that carries the phosphate, and the protein that will receive it. Jaw open, nothing happens. The whole question of on and off is whether this part is free to close. (The jaw is a picture, not a structure.)" },
+  w => { w.camera = Z_LEFT; w.jak[0].zoom = true; w.showContact = false; w.jaw = true; return w; });
+
+scene({ act: 1, n: 4, sub: "2/3", title: "The brake", of: [of("schaltwerk", "jak2-brake", "the brake has two values: braked, open")], beyond: "the contact between JH2 and JH1 (known from structures, not modelled here)",
+  cap: "JAK2 carries its own brake. JH2 is a second part of the same chain, shaped like a kinase but unable to work as one. It sits on JH1 across the hinge of the jaw and holds it where it is. It is a brake, not a lock: nothing is bolted. It holds by sticking, the way two shapes that fit stay together, and a kinase left alone is held this way nearly all the time. Nothing outside the kinase is doing this. Braked is its resting state." },
+  w => { w.showContact = true; return w; });
+
+scene({ act: 1, n: 4, sub: "3/3", title: "What the models track, and what is known", of: [of("schaltwerk", "jak2-brake", "the brake has two values: braked, open")], beyond: "the contact between JH2 and JH1 (known from structures, not modelled here)",
+  cap: "In the models behind this film the brake is one fact with two values: on or off. On, the jaw cannot close. Off, it can. That is all the models track. Where JH2 touches JH1 is known from solved structures; how that hold is tipped from on to off is still argued about. Neither is in the models, which track states, not shapes, so the contact is drawn dashed. Dashed means not modelled here. It does not mean unknown." },
+  w => w);
+
+scene({ act: 1, n: 5, title: "Nothing happens", of: [of("schaltwerk", "jak2-brake", "what can happen next: nothing")],
+  cap: "Everything is in place and nothing fires. A braked kinase is intact and waiting. This is the resting state of a healthy cell, and it is held by nothing but the kinase's own brake." },
+  w => { w.camera = FULL; w.jak[0].zoom = false; delete w.showContact; delete w.jaw; w.inset = { x: 24, y: 380, lines: ["enabled firings: none", "release needs EPO on the receptor", "transphos needs an open brake"] }; return w; });
+
+scene({ act: 1, n: 6, title: "EPO", of: [of("schaltwerk", "jak2-brake", "bridge")], beyond: "the tails turning",
+  cap: "The hormone binds across both receptors. The model records only \"EPO is bound\". That the tails turn and bring the kinases into reach is from structure studies, not from any model here." },
+  w => { w.inset = null; w.epo.bridged = true; w.rec[0].tilt = w.rec[1].tilt = 1; return w; });
+
+scene({ act: 1, n: 7, title: "Release", of: [of("schaltwerk", "jak2-brake", "release")], beyond: "the two brakes taking hold of each other (the structural story)",
+  cap: "With the hormone on its receptor, the brake lets go. In the model this is a single rule, called release: a braked kinase whose receptor has the hormone bound becomes open. The model states it; it does not explain it. The explanation from structure work is that the hormone turns the paired receptors so the two kinases meet, and the two brake domains take hold of each other across the gap, which pulls each one off its kinase. That story is drawn dashed." },
+  w => { w.jak[0].brake = w.jak[1].brake = "open"; return w; });
+
+scene({ act: 1, n: 8, title: "Reach across", of: [of("schaltwerk", "jak2-brake", "transphos, fired twice")],
+  cap: "Each open kinase reaches the other and moves one phosphate from an ATP onto it, at a spot called Y1007. It cannot reach that spot on itself; it can reach it on the far kinase only because the hormone brought them together. The ATP that gave up its phosphate is shown emptied: in these models nothing is made from nothing, and the picture keeps the books. Both kinases now carry a phosphate at Y1007." },
+  w => { w.P.P1 = "jak1"; w.P.P2 = "jak0"; return w; });
+
+scene({ act: 1, n: 9, title: "Brake off, lock on", of: [of("schaltwerk", "jak2-brake", "the reach-across rule"), of("schaltwerk", "jak2-stat5", "the first downstream rule")],
+  cap: "Two different things have happened to this kinase. The brake came off in scene 7, because the hormone arrived; that is what let it reach across. And in scene 8 the other kinase put a phosphate at its Y1007. Call that the lock: once it is on, every later rule asks for the phosphate and none of them asks about the brake. Keep these two apart; act III is about a kinase that has the lock without the brake off." },
+  w => { w.camera = Z_LEFT; w.jak[0].zoom = true; return w; });
+
+scene({ act: 1, n: 10, title: "Downstream", of: [of("schaltwerk", "jak2-stat5", "tail · recruit · activate · leave · dimerise")],
+  cap: "The locked kinase writes on the receptor's tail. A messenger protein docks on the mark, gets its own mark, lets go, and pairs with another. That pair is the signal that leaves the membrane." },
+  w => { w.camera = FULL; w.jak[0].zoom = false; w.pool = true;
+         w.P.P3 = "rec0.343"; w.P.P4 = "rec1.343"; w.P.P5 = "stat0"; w.P.P6 = "stat1";
+         w.stat = [{ x: 470, y: 500, docked: null, paired: true }, { x: 530, y: 500, docked: null, paired: true }];
+         w.inset = { x: 24, y: 380, lines: ["five rules, in order:", "tail → recruit → activate →", "leave → dimerise"] }; return w; });
+
+scene({ act: 1, n: 11, title: "The cell", of: [of("strangschrift", "stat5-target", "the factor finding its promoter")],
+  cap: "The pair finds its site on the DNA and turns on the genes that keep this cell alive. A precursor that gets this signal survives and goes on to become a red cell. One that does not, dies." },
+  w => { w.level = "cell"; w.inset = null; return w; });
+
+scene({ act: 1, n: 12, title: "The loop", of: [of("strombild", "erythropoiesis", "the feedback loop")],
+  cap: "The kidney makes EPO when oxygen is low and stops when it is not. More EPO, more survivors, more red cells, more oxygen, less EPO. The loop closes on itself. This is the normal output, and the brake is the first thing in it." },
+  w => { w.level = "loop"; w.pv = false; return w; });
+
+scene({ act: 1, n: 13, sub: "1/2", title: "Off", of: [of("schaltwerk", "jak2-off", "tail429 · recruit_shp · off")],
+  cap: "This is the off, as the model has it. The kinase marks a second address on the tail; a phosphatase docks there and strips the lock. The phosphate is not lost, it goes to water. After this the kinase has no lock." },
+  w => { w.level = "membrane"; w.stat = []; delete w.P.P5; delete w.P.P6; delete w.P.P3; delete w.P.P4;
+         w.P.P7 = "rec0.429"; w.shp1 = { docked: 0 }; w.water = true; w.P.P1 = "water"; w.P.P2 = "water";
+         w.inset = { x: 24, y: 380, lines: ["tail429: a second mark, Y429", "recruit_shp: SHP-1 docks on it", "off: Y1007's phosphate → water"] }; return w; });
+
+scene({ act: 1, n: 13, sub: "2/2", title: "Off — what is missing", of: [of("schaltwerk", "jak2-off", "two rules that are not there")], beyond: "the brake returning; the hormone leaving",
+  cap: "What you would expect next is not in the model. The hormone does not leave: no rule removes it. The brake does not come back on: no rule re-brakes a kinase. Both are drawn dashed, as what the film expected and could not find. So the kinase is unlocked but still open, and the next reach-across is allowed at once." },
+  w => { w.rebrake = true; w.unbind = true;
+         w.inset = { x: 24, y: 380, lines: ["expected, not in any file:", "EPO leaves  — no rule", "brake back on  — no rule"], color: T.group }; return w; });
+
+// ── Act II ──
+scene({ act: 2, n: 14, title: "617", of: [of("schaltwerk", "jak2-v617f", "the site res617{V, F}")], beyond: "what the residue does at the contact",
+  cap: "One residue in the brake changes from valine to phenylalanine. The phenylalanine is bigger. It sits where the brake touches the kinase. That is the whole difference between this act and the last." },
+  w => { const f = base(); f.rec = [{ x: 455, tilt: 0 }, { x: 545, tilt: 0 }]; f.jak[0].docked = f.jak[1].docked = true; f.epo.present = true; f.epo.bridged = false; f.epo.x = 150; f.epo.y = 70;
+         f.jak[0].res = "F"; f.jak[1].res = "F"; f.camera = Z_LEFT; f.jak[0].zoom = true; return f; });
+
+scene({ act: 2, n: 15, title: "No hormone", of: [of("schaltwerk", "jak2-v617f", "the starting molecules")],
+  cap: "The starting set of molecules is the healthy one with the hormone removed and the letter changed. Every rule is the same as in act I. Put the two models side by side and that one line is the only difference." },
+  w => { w.camera = FULL; w.jak[0].zoom = false; w.epo.present = false;
+         w.inset = { x: 24, y: 380, lines: ["mix : JAK2(res617=F) * 2,", "      EpoR * 2, ATP * 2", "no EPO anywhere in the picture"] }; return w; });
+
+scene({ act: 2, n: 16, title: "The brake lets go on its own", of: [of("schaltwerk", "jak2-v617f", "V617F")],
+  cap: "The rule for the mutation needs one molecule and nothing else. The brake releases without the hormone, without the receptor, without anything having happened. That is what \"stuck on\" means here: the trigger has been bypassed by something that needs less." },
+  w => { w.jak[0].brake = w.jak[1].brake = "open"; w.rec[0].tilt = w.rec[1].tilt = 1;
+         w.inset = { x: 24, y: 380, lines: ["enabled at step 0: V617F × 2", "left side: one molecule", "release (two molecules) never needed"], color: T.group }; return w; });
+
+const AGAIN = "again, without the hormone";
+scene({ act: 2, n: 17, sub: "1/4", title: "Same as before", of: [of("schaltwerk", "jak2-v617f", "transphos, fired twice")],
+  cap: "From here the film is act I again, frame for frame. Phosphate across, lock on, tail, messenger, nucleus, survive. Nothing new is happening; the only difference is that nothing asked for it." },
+  w => { w.inset = null; w.grey = true; w.again = AGAIN; w.P.P1 = "jak1"; w.P.P2 = "jak0"; return w; });
+scene({ act: 2, n: 17, sub: "2/4", title: "Same as before", of: [of("schaltwerk", "jak2-v617f", "the reach-across rule")],
+  cap: "Brake off, lock on. The same two marks as scene 9, on a kinase that was never asked." },
+  w => { w.camera = Z_LEFT; w.jak[0].zoom = true; return w; });
+scene({ act: 2, n: 17, sub: "3/4", title: "Same as before", of: [of("schaltwerk", "jak2-stat5", "tail · recruit · activate · leave · dimerise")],
+  cap: "Downstream, unchanged: tail, messenger, pair." },
+  w => { w.camera = FULL; w.jak[0].zoom = false; w.pool = true; w.P.P3 = "rec0.343"; w.P.P4 = "rec1.343"; w.P.P5 = "stat0"; w.P.P6 = "stat1";
+         w.stat = [{ x: 470, y: 500, docked: null, paired: true }, { x: 530, y: 500, docked: null, paired: true }]; return w; });
+scene({ act: 2, n: 17, sub: "4/4", title: "Same as before", of: [of("strangschrift", "stat5-target", "the factor finding its promoter")],
+  cap: "The cell survives. It was going to anyway." },
+  w => { w.level = "cell"; return w; });
+
+scene({ act: 2, n: 18, title: "Off does not help", of: [of("schaltwerk", "jak2-off", "off, then transphos again")],
+  cap: "The off from scene 13 still works: the lock comes off. It is outvoted, because the brake stayed open and the kinases mark each other again with nothing present. An off that only strips the lock cannot stop a brake that no longer holds." },
+  w => { w.level = "membrane"; w.grey = false; w.again = null; w.stat = []; delete w.P.P3; delete w.P.P4; delete w.P.P5; delete w.P.P6;
+         w.P.P7 = "rec0.429"; w.shp1 = { docked: 0 }; w.water = true; w.P.P1 = "water"; w.P.P2 = "water"; w.P.P8 = "jak1"; w.P.P9 = "jak0";
+         w.inset = { x: 24, y: 380, lines: ["off: Y1007 → water  ✓", "transphos: enabled again at once", "both brakes still open"], color: T.group }; return w; });
+
+scene({ act: 2, n: 19, title: "The loop, ignored", of: [of("strombild", "erythropoiesis-pv", "the feedback loop with the plant disconnected")],
+  cap: "The feedback loop is intact and does its job: EPO goes to almost zero. The marrow ignores it. High red cell mass with low EPO is the signature of this disease, and this is why: the loop pulls the lever and the lever is not connected." },
+  w => { w.level = "loop"; w.pv = true; return w; });
+
+scene({ act: 2, n: 20, title: "Not fast, just not dying", of: [of("strombild", "erythropoiesis-pv", "the one edge that differs")], beyond: "the dying precursors",
+  cap: "The cells are not dividing faster. Precursors that would have died for lack of hormone now survive, because the survival signal is on all the time. Too many red cells is mostly too few deaths." },
+  w => { w.level = "marrow"; return w; });
+
+// ── Act III ──
+scene({ act: 3, n: 21, title: "One of each", of: [of("schaltwerk", "jak2-v617f", "a mix of one V and one F, no EPO")],
+  cap: "Most clones start this way: one copy mutant, one copy normal, under the same receptor pair. The F kinase lets go of its own brake. The V kinase does not." },
+  w => { const f = base(); f.rec = [{ x: 455, tilt: 1 }, { x: 545, tilt: 1 }]; f.jak[0].docked = f.jak[1].docked = true; f.epo.present = false;
+         f.jak[0].res = "V"; f.jak[1].res = "F"; f.jak[1].brake = "open";
+         f.inset = { x: 24, y: 380, lines: ["mix : JAK2(res617=V), JAK2(res617=F),", "      EpoR * 2, ATP * 2", "enabled: V617F on the F kinase only"] }; return f; });
+
+scene({ act: 3, n: 22, title: "The favour", of: [of("schaltwerk", "jak2-v617f", "transphos, fired once")],
+  cap: "The reach-across rule lets an open kinase mark a braked one; the kinase being marked is never asked about its brake. So the V kinase now has the lock on and the brake on at once." },
+  w => { w.P.P2 = "jak0"; w.inset = { x: 24, y: 380, lines: ["transphos: doer F (open) → target V", "the target's brake is not asked", "enabled now: nothing more — V is braked"] }; return w; });
+
+scene({ act: 3, n: 23, title: "Two definitions of active", of: [of("schaltwerk", "jak2-v617f", "the reach-across rule asks for an open brake"), of("schaltwerk", "jak2-stat5", "the downstream rules ask only for the lock")],
+  cap: "In the model of this act, this kinase cannot return the favour: the reach-across rule requires the kinase doing the reaching to have its brake off, and this one's brake is on. In the model of the downstream steps (scene 10), this same kinase marks the receptor's tail and the messenger: those rules ask only for the lock. The two models have not decided what a locked, braked kinase can do. The film draws the question, not an answer.",
+  question: true },
+  w => { w.camera = Z_LEFT; w.jak[0].zoom = true; w.question = true; w.inset = null; return w; });
+
+scene({ act: 3, n: 24, title: "What the film drew that no model says", of: [], card: true,
+  cap: "Dashed in this film, each linked to its scene. Everything else drawn here is a picture of a model you can open." },
+  w => { w.camera = FULL; w.jak[0].zoom = false; w.question = false; w.grey = true; return w; });
+
+// ───────────────────────── tween + render ─────────────────────────
+const svg = document.getElementById("stage");
+const NS = "http://www.w3.org/2000/svg";
+const nodes = new Map();
+const hex = c => /^#[0-9a-f]{6}$/i.test(c) ? [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)) : null;
+const lerp = (a, b, t) => a + (b - a) * t;
+function lerpColor(a, b, t) {
+  if (a === b) return a; const A = hex(a), B = hex(b);
+  if (!A || !B) return t < 0.5 ? a : b;
+  return "#" + A.map((v, i) => Math.round(lerp(v, B[i], t)).toString(16).padStart(2, "0")).join("");
+}
+const COLORS = new Set(["fill", "stroke"]);
+function mix(A, B, t) {
+  const o = {};
+  for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) {
+    const a = A[k], b = B[k];
+    if (typeof a === "number" && typeof b === "number") o[k] = lerp(a, b, t);
+    else if (COLORS.has(k) && typeof a === "string" && typeof b === "string") o[k] = lerpColor(a, b, t);
+    else if (Array.isArray(a) && Array.isArray(b) && a.length === b.length) o[k] = a.map((v, i) => lerp(v, b[i], t));
+    else o[k] = (b === undefined) ? a : (a === undefined ? b : (t < 0.5 ? a : b));
+  }
+  return o;
+}
+function frame(from, to, t) {
+  const F = new Map(from.map(p => [p.id, p])), Tm = new Map(to.map(p => [p.id, p]));
+  const out = [];
+  for (const p of from) if (!Tm.has(p.id)) out.push({ ...p, opacity: lerp(p.opacity ?? 1, 0, t) });
+  for (const p of to) { const a = F.get(p.id); out.push(a ? mix(a, p, t) : { ...p, opacity: lerp(0, p.opacity ?? 1, t) }); }
+  return out;
+}
+function draw(prims) {
+  const seen = new Set();
+  for (const p of prims) {
+    if (p.k === "cam") { svg.setAttribute("viewBox", `${p.x} ${p.y} ${p.w} ${p.h}`); continue; }
+    seen.add(p.id);
+    let el = nodes.get(p.id);
+    const tag = { c: "circle", r: "rect", l: "line", t: "text", p: "polyline", e: "ellipse" }[p.k];
+    if (!el || el.tagName !== tag) { if (el) el.remove(); el = document.createElementNS(NS, tag); nodes.set(p.id, el); }
+    svg.appendChild(el);
+    const set = (k, v) => { if (v !== undefined && v !== null) el.setAttribute(k, v); else el.removeAttribute(k); };
+    if (p.k === "c") { set("cx", p.cx); set("cy", p.cy); set("r", Math.max(0, p.r)); }
+    if (p.k === "e") { set("cx", p.cx); set("cy", p.cy); set("rx", p.rx); set("ry", p.ry); }
+    if (p.k === "r") { set("x", p.x); set("y", p.y); set("width", Math.max(0, p.w)); set("height", Math.max(0, p.h)); set("rx", p.rx); }
+    if (p.k === "l") { set("x1", p.x1); set("y1", p.y1); set("x2", p.x2); set("y2", p.y2); set("marker-end", p.marker === 1 ? "url(#arr)" : p.marker === 2 ? "url(#bar)" : null); }
+    if (p.k === "p") { set("points", p.pts.map(v => v.toFixed(1)).join(" ")); }
+    if (p.k === "t") { el.textContent = p.text; set("x", p.x); set("y", p.y); set("font-size", p.size); set("font-family", p.font || MONO); set("text-anchor", p.anchor);
+                       set("font-weight", p.weight); set("font-style", p.italic ? "italic" : null); set("fill", p.fill); }
+    else { set("fill", p.fill); set("stroke", p.stroke); set("stroke-width", p.sw); set("stroke-dasharray", p.dash || null); }
+    set("opacity", p.opacity == null ? null : Math.max(0, Math.min(1, p.opacity)).toFixed(3));
+  }
+  for (const [id, el] of nodes) if (!seen.has(id)) { el.remove(); nodes.delete(id); }
+}
+// markers for the loop's arrows
+svg.innerHTML = `<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${T.ink}"/></marker>
+<marker id="bar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M8 0 L8 10" stroke="${T.group}" stroke-width="3"/></marker></defs>`;
+const defs = svg.firstChild;
+const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+let cur = 0, shown = null, anim = null;
+function go(i, instant) {
+  i = Math.max(0, Math.min(SCENES.length - 1, i));
+  const s = SCENES[i], to = layout(s.w);
+  cur = i; writeCaption(s, i);
+  if (anim) cancelAnimationFrame(anim);
+  if (!shown || instant) { shown = to; draw(to); svg.prepend(defs); return; }
+  const from = shown, t0 = performance.now(), D = 900;
+  const step = now => {
+    const t = Math.min(1, (now - t0) / D);
+    const f = frame(from, to, ease(t)); draw(f); svg.prepend(defs);
+    if (t < 1) anim = requestAnimationFrame(step); else { shown = to; anim = null; }
+  };
+  anim = requestAnimationFrame(step);
+  history.replaceState(null, "", "?scene=" + s.n + (s.sub ? "&sub=" + s.sub[0] : ""));
+}
+const byId = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ACTS = ["", "Act I — healthy", "Act II — one letter", "Act III — the seam"];
+function writeCaption(s, i) {
+  byId("num").textContent = `Scene ${s.n}${s.sub ? " · " + s.sub : ""}`;
+  byId("act").textContent = ACTS[s.act];
+  byId("tag").textContent = `${ACTS[s.act]} · ${s.n}${s.sub ? " (" + s.sub + ")" : ""}`;
+  byId("title").textContent = s.title;
+  byId("beyondTag").classList.toggle("show", !!s.beyond);
+  let cap = `<p${s.question ? ' class="q"' : ""}>${esc(s.cap)}</p>` + (s.note ? `<p class="note">${esc(s.note)}</p>` : "");
+  if (s.card) {
+    const items = SCENES.map((x, j) => x.beyond ? [x, j] : null).filter(Boolean);
+    cap += "<ul>" + items.map(([x, j]) => `<li><a href="?scene=${j + 1}" data-go="${j}">${x.n}</a> — ${esc(x.beyond)}</li>`).join("") +
+           `<li><a href="?scene=${SCENES.findIndex(x => x.question) + 1}" data-go="${SCENES.findIndex(x => x.question)}">23</a> — one open question the models hold between them</li></ul>`;
+  }
+  byId("caption").innerHTML = cap;
+  for (const a of byId("caption").querySelectorAll("a[data-go]")) a.addEventListener("click", ev => { ev.preventDefault(); go(+a.dataset.go); });
+  byId("of").innerHTML = (s.of.length ? "the model behind this scene: " + s.of.map(o => `<a href="${PLAYER[o.tool](o.model)}" target="_blank">${esc(o.model)}</a> (${o.tool}) · ${esc(o.what)}`).join("<br>and: ") : "a closing card: no model") +
+    (s.beyond ? `<br><span class="b">beyond the models, dashed: ${esc(s.beyond)}</span>` : "");
+  byId("count").textContent = `${i + 1} / ${SCENES.length}`;
+  byId("prev").disabled = i === 0; byId("next").disabled = i === SCENES.length - 1;
+  for (const b of byId("acts").querySelectorAll("button")) b.classList.toggle("on", +b.dataset.act === s.act);
+}
+byId("acts").innerHTML = [1, 2, 3].map(a => `<button data-act="${a}">${ACTS[a]}</button>`).join("");
+for (const b of byId("acts").querySelectorAll("button")) b.addEventListener("click", () => go(SCENES.findIndex(s => s.act === +b.dataset.act)));
+byId("prev").addEventListener("click", () => go(cur - 1));
+byId("next").addEventListener("click", () => go(cur + 1));
+document.addEventListener("keydown", e => { if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); go(cur + 1); } if (e.key === "ArrowLeft") { e.preventDefault(); go(cur - 1); } });
+const q = new URLSearchParams(location.search), qn = +(q.get("scene") || 1), qs = +(q.get("sub") || 1);
+let start = SCENES.findIndex(s => s.n === qn && (!s.sub || +s.sub[0] === qs)); if (start < 0) start = 0;
+go(start, true);
+})();
+</script>
+</body>
+</html>
