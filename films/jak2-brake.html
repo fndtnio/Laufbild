@@ -22,7 +22,7 @@
   header h1 em { font-weight: 500; font-style: italic; margin-left: 8px; }
   header .v { font-size: 12px; color: var(--ink-soft); margin-left: 6px; font-family: 'IBM Plex Mono', monospace; font-weight: 400; }
   header .sub { font-size: 12px; color: var(--ink-soft); }
-  header .acts { margin-left: auto; display: flex; gap: 6px; }
+  header .acts { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
   .acts button { font-size: 10px; padding: 5px 9px; box-shadow: 2px 2px 0 var(--ink); }
   .acts button.on { background: var(--ink); color: var(--paper); }
   main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 14px; }
@@ -31,6 +31,8 @@
   .tag { position: absolute; left: 10px; top: 8px; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-soft); }
   .beyond-tag { position: absolute; right: 10px; top: 8px; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--group); border: 1.5px dashed var(--group); padding: 3px 7px; display: none; }
   .beyond-tag.show { display: block; }
+  .analogy-tag { position: absolute; right: 10px; top: 8px; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-soft); border: 1.5px solid var(--ink-soft); padding: 3px 7px; display: none; }
+  .analogy-tag.show { display: block; }
   aside { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
   .panel-label { display: flex; justify-content: space-between; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-soft); }
   .cap { flex: 1; min-height: 0; overflow: auto; background: var(--card); border: 2px solid var(--ink); padding: 14px 16px; box-shadow: 4px 4px 0 var(--ink-faint); }
@@ -41,6 +43,7 @@
   .cap .of { font-size: 11.5px; color: var(--ink-soft); line-height: 1.6; border-top: 1px solid var(--ink-faint); padding-top: 8px; }
   .cap .of a { color: var(--plain); }
   .cap .of .b { color: var(--group); }
+  .cap .of .a { color: var(--ink-soft); }
   .cap ul { padding-left: 18px; margin: 0; font-size: 12.5px; line-height: 1.6; }
   .cap ul a { color: var(--plain); }
   .nav { display: flex; align-items: center; gap: 10px; }
@@ -65,6 +68,7 @@
     <svg id="stage" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet"></svg>
     <div class="tag" id="tag"></div>
     <div class="beyond-tag" id="beyondTag">dashed · not in any model here (which is not the same as unknown)</div>
+  <div class="analogy-tag" id="analogyTag">analogy · a made object, not a claim about molecules</div>
   </div>
   <aside>
     <div class="panel-label"><span id="num"></span><span id="act"></span></div>
@@ -83,8 +87,16 @@
 const T = { paper: "#f7f2e6", card: "#fbf8ef", ink: "#22304a", soft: "#8a92a3", faint: "#d6d2c8",
             group: "#c8442a", plain: "#2a8a8c", hot: "#c9a227", water: "#4f7fb3", violet: "#7a5ea6", none: "none" };
 const MONO = "'IBM Plex Mono', monospace", SERIF = "'Fraunces', serif";
+// Where the sibling players live. Served by ./serve.sh the Hamburg root is two
+// levels up. Hosted on fndtn.io the languages sit under /languages/<lang>/play/,
+// and Schaltwerk is not published there yet: its models are named, not linked.
+const HOSTED = /(^|\.)fndtn\.io$/.test(location.hostname);
 const ROOT = "../../";   // the Hamburg root: served by ./serve.sh
-const PLAYER = {
+const PLAYER = HOSTED ? {
+  schaltwerk:    null,
+  strombild:     m => `/languages/strombild/play/player.html?model=${m}.strombild&play`,
+  strangschrift: m => `/languages/strangschrift/play/player.html?model=${m}.strang`,
+} : {
   schaltwerk:    m => `${ROOT}Schaltwerk/index.html?model=${m}&editor=0`,
   strombild:     m => `${ROOT}strombild/player.html?model=${m}.strombild&play`,
   strangschrift: m => `${ROOT}Strangschrift/player.html?model=${m}.strang`,
@@ -121,20 +133,56 @@ function base() {
     rebrake: false,      // scene 13: the brake drawn settling back, dashed
     unbind: false,       // scene 13: the hormone drawn leaving, dashed
     question: false,     // scene 23
+    turn: false,         // scene 6: the tails turning in, dashed
+    pair: null,          // scene 7: the two brakes up close: fit | hold (dashed)
+    epoFaces: false,     // scene 6: the hormone's two unlike binding faces, up close (dashed)
+    rock: null,          // scene 6: the pair turning through its angles, unheld: {reach}
+    handoff: null,       // scene 4: the pass drawn up close on JH1, dashed: {phase: hold|pass|release, c}
+    sw: null,            // scenes 0 and 16b: the analogy panel, {head, panels: [...]}
+    armGhost: false,     // scene 4 frame 5: the working shape drawn dashed beside the held arm
+    loopHi: false,       // scene 12: the one edge of the loop this film went inside
+    pv: false,           // the loop drawn with the plant disconnected (scene 19)
   };
 }
 const clone = w => JSON.parse(JSON.stringify(w));
 
 // geometry helpers
 const recTail = (w, i) => { const r = w.rec[i], dir = i === 0 ? 1 : -1; return { x: r.x + dir * 14 * r.tilt, dir }; };
+// the chain is stiff and pivots where it crosses the membrane, so the end outside swings
+// the opposite way to the tail inside. That is the whole of how an angle gets through a membrane.
+const recTop = (w, i) => w.rec[i].x - (i === 0 ? 1 : -1) * 6 * w.rec[i].tilt;
 function jakAnchor(w, i) {
   const j = w.jak[i]; if (!j.docked) return { x: j.x, y: j.y, dir: i === 0 ? 1 : -1 };
   const t = recTail(w, i); return { x: t.x, y: 322, dir: t.dir };
 }
+// JAK2 is drawn as an ARM and a WEDGE — the same two shapes the analogy panel uses.
+// JH1 is the arm: braked it is angled AWAY from the partner, open it swings into line.
+// JH2 is the wedge: braked its long face lies along the arm, open it has swung in to
+// meet the other wedge across the pair. The earlier drawing was two circles on a stick,
+// and a circle has no shape to be held out of — so the one claim this film is built on
+// lived in the captions and was absent from the picture. `dir` points inward, at the partner.
 function jakBeads(w, i) {
-  const a = jakAnchor(w, i), j = w.jak[i], open = j.brake === "open";
-  return { anchor: { x: a.x, y: a.y }, jh2: open ? { x: a.x - a.dir * 32, y: a.y + 30 } : { x: a.x, y: a.y + 44 },
-           jh1: { x: a.x, y: a.y + 92 }, y1007: { x: a.x + a.dir * 15, y: a.y + 106 }, dir: a.dir };
+  const a = jakAnchor(w, i), j = w.jak[i], open = j.brake === "open", d = a.dir;
+  const J = { x: a.x, y: a.y + 50 };                              // where the arm hangs off the chain
+  // the paired receptors stand 90 apart, so the open arm points inward WITHOUT the two
+  // tips touching: the gap it leaves is the one scene 8 reaches across.
+  const tip = open ? { x: a.x + d * 18, y: a.y + 104 }            // in line, pointing at the partner
+                   : { x: a.x - d * 26, y: a.y + 104 };           // angled away: the held shape
+  const armAt = y => J.x + (tip.x - J.x) * (y - J.y) / (tip.y - J.y);
+  const w1 = a.y + 58, w2 = a.y + 92, t = 22;                     // the wedge's extent along the arm, and its thickness
+  // open: swung in and UP, clear of the arm. The inner face sits 31 from the chain, which
+  // is exactly half the 62 the tails leave between them ONCE THE HORMONE HAS TURNED THEM —
+  // so in act I the two faces meet, and in act II, where nothing turned anything and the
+  // tails are 90 apart, the same swing leaves a gap. The drawing must keep that difference:
+  // a mutant brake is off its own arm and still has nothing to hold.
+  const wedge = open
+    ? [a.x + d * 31, a.y + 44, a.x + d * 31, a.y + 76, a.x + d * 9, a.y + 76, a.x + d * 9, a.y + 44, a.x + d * 31, a.y + 44]
+    : [armAt(w1), w1, armAt(w2), w2, armAt(w2) + d * t, w2, armAt(w1) + d * t, w1, armAt(w1), w1];
+  const wc = open ? { x: a.x + d * 20, y: a.y + 60 }
+                  : { x: (armAt(w1) + armAt(w2)) / 2 + d * t / 2, y: (w1 + w2) / 2 };
+  return { anchor: { x: a.x, y: a.y }, joint: J, tip, arm: [J.x, J.y, tip.x, tip.y], armAt, wedge, open,
+           jh2: wc, jh1: { x: (J.x + tip.x) / 2, y: (J.y + tip.y) / 2 },
+           y1007: { x: tip.x + d * 2, y: tip.y + 10 }, dir: d };
 }
 function hostPos(w, host) {
   if (host.startsWith("atp")) { const a = w.atp[+host[3]]; return { x: a.x + 22, y: a.y }; }
@@ -159,6 +207,8 @@ function layout(w) {
   if (w.level === "cell") layoutCell(w, push);
   if (w.level === "loop") layoutLoop(w, push);
   if (w.level === "marrow") layoutMarrow(w, push);
+  if (w.level === "sides") layoutSides(w, push);
+  if (w.level === "switch") layoutSwitch(w, push);
   if (w.grey) for (const p of out) p.opacity = (p.opacity ?? 1) * 0.45;
   if (w.again) push(TX("again", 500, 32, w.again, { size: 15, font: SERIF, fill: T.group, italic: true }));
   push({ id: "camera", k: "cam", ...w.camera });
@@ -175,11 +225,12 @@ function layoutMembrane(w, push) {
              push(TX("inL", 14, 206, "cytosol", { anchor: "start", size: 10, fill: T.soft })); }
   // receptors
   w.rec.forEach((r, i) => {
-    const t = recTail(w, i);
-    push(R(`rec${i}`, r.x - 18, 80, 36, 112, { rx: 8, fill: "#e4ecec", stroke: T.plain }));
-    push(C(`recCap${i}`, r.x, 72, 11, { fill: "#e4ecec", stroke: T.plain }));
+    const t = recTail(w, i), tp = recTop(w, i);
+    push(R(`rec${i}`, tp - 18, 80, 36, 112, { rx: 8, fill: "#e4ecec", stroke: T.plain }));
+    push(C(`recCap${i}`, tp, 72, 11, { fill: "#e4ecec", stroke: T.plain }));
     push(R(`tail${i}`, t.x - 16, 190, 32, 112, { rx: 8, fill: "#e4ecec", stroke: T.plain }));
-    if (lbl) push(TX(`recL${i}`, r.x, 120, "EpoR", { size: 10, fill: T.plain, weight: 500 }));
+    if (lbl) push(TX(`recL${i}`, tp, 120, "EpoR", { size: 10, fill: T.plain, weight: 500 }));
+    if (w.turn) push(L(`turn${i}`, t.x - t.dir * 50, 246, t.x - t.dir * 24, 246, { dash: "4 3", stroke: T.group, sw: 1.5, marker: 1 }));
     // tail sites, on the outer side: the STAT5 address (Y343) and the off address (Y429)
     for (const [site, y] of [["343", 250], ["429", 282]]) {
       const held = Object.values(w.P).includes(`rec${i}.${site}`);
@@ -189,10 +240,11 @@ function layoutMembrane(w, push) {
       }
     }
   });
+  if (w.turn) push(TX("turnL", recTail(w, 0).x - 58, 250, "held here \u00b7 every other angle now costs a grip", { anchor: "end", size: 8, fill: T.group }));
   // EPO
   if (w.epo.present) {
     if (w.epo.bridged) {
-      const x0 = w.rec[0].x, x1 = w.rec[1].x;
+      const x0 = recTop(w, 0), x1 = recTop(w, 1);
       push(R("epo", x0 - 12, 56, x1 - x0 + 24, 30, { rx: 15, fill: "#f3e3b1", stroke: T.hot }));
       push(TX("epoL", (x0 + x1) / 2, 76, "EPO", { size: 11, fill: "#8a6d10", weight: 500 }));
     } else {
@@ -207,36 +259,91 @@ function layoutMembrane(w, push) {
   }
   // kinases
   w.jak.forEach((j, i) => {
+    if (w.handoff && i === 1) return;          // the close-up is on one kinase alone
     const b = jakBeads(w, i), open = j.brake === "open";
-    push(L(`jl1_${i}`, b.anchor.x, b.anchor.y, b.jh2.x, b.jh2.y, { sw: 3, stroke: T.ink }));
-    push(L(`jl2_${i}`, b.jh2.x, b.jh2.y, b.jh1.x, b.jh1.y, { sw: 3, stroke: T.ink }));
+    push(L(`jl1_${i}`, b.anchor.x, b.anchor.y, b.joint.x, b.joint.y, { sw: 3, stroke: T.ink }));
     push(C(`anc${i}`, b.anchor.x, b.anchor.y, 15, { fill: "#f1ece0" }));
-    push(C(`jh2_${i}`, b.jh2.x, b.jh2.y, 17, { fill: open ? "#f1ece0" : "#d9d3c4" }));
-    push(C(`jh1_${i}`, b.jh1.x, b.jh1.y, 19, { fill: open ? "#dff0ee" : "#f1ece0", stroke: open ? T.plain : T.ink }));
+    // the arm (JH1). Held: angled away from the partner. Open: swung into line, pointing at it.
+    push(PL(`jh1_${i}`, b.arm, { sw: 4, stroke: open ? T.plain : T.ink }));
+    push(C(`jh1t_${i}`, b.tip.x, b.tip.y, 6, { fill: open ? "#dff0ee" : T.paper, stroke: open ? T.plain : T.ink, sw: 2 }));
+    // the wedge (JH2). Its long face is the face that holds: on the arm, or on the other wedge.
+    push(PL(`jh2_${i}`, b.wedge, { sw: 2, stroke: T.ink, fill: open ? "#f1ece0" : "#d9d3c4" }));
+    // scene 4 frame 5: the working shape, dashed, beside the arm the wedge is holding
+    if (w.armGhost && !open && i === 0) {
+      const gx = b.anchor.x + b.dir * 18, gy = b.anchor.y + 104;
+      push(PL(`ghost${i}`, [b.joint.x, b.joint.y, gx, gy], { sw: 2, stroke: T.group, dash: "4 3" }));
+      push(C(`ghostT${i}`, gx, gy, 5, { fill: "none", stroke: T.group, sw: 1.5, dash: "3 2" }));
+      push(TX(`ghostL${i}`, gx, gy + 18, "the shape it would take", { anchor: "middle", size: 6.5, fill: T.group, font: SERIF, italic: true }));
+    }
     const held = Object.values(w.P).includes(`jak${i}`);
-    push(C(`y1007_${i}`, b.y1007.x, b.y1007.y, 7, { fill: T.card, stroke: T.soft, sw: 1.5, dash: "2 2", opacity: held ? 0 : 1 }));
+    // scene 7 hides the spot: the subject there is the two wedges, and the dashed circles
+    // sat exactly where that scene's note has to go.
+    push(C(`y1007_${i}`, b.y1007.x, b.y1007.y, 7, { fill: T.card, stroke: T.soft, sw: 1.5, dash: "2 2", opacity: held || w.pair || (w.handoff && i === 0) ? 0 : 1 }));
     if (j.zoom) {
-      const lx = b.anchor.x - 26;   // labels go on the outer side, away from the second kinase
+      const right = i === 1, an = right ? "start" : "end", short = right || !!w.pair;   // the pair frames label both kinases briefly
+      const lx = b.anchor.x + (right ? 26 : -26);   // labels go on the outer side, away from the other kinase
       // the close-up: the contact between JH2 and JH1 is drawn, dashed — no model says how it works
-      if (w.jaw) {
-        push(L(`jawA${i}`, b.jh1.x - 26, b.jh1.y - 11, b.jh1.x - 8, b.jh1.y, { sw: 2.5, stroke: T.ink }));
-        push(L(`jawB${i}`, b.jh1.x - 26, b.jh1.y + 11, b.jh1.x - 8, b.jh1.y, { sw: 2.5, stroke: T.ink }));
-        push(TX(`jawL${i}`, lx - 2, b.jh1.y + 16, "the jaw: must close around ATP + target", { anchor: "end", size: 5.5, fill: T.soft }));
+      // the holding face itself — the wedge's long edge, lying on the arm
+      if (!open && w.showContact !== false) push(L(`contact${i}`, b.wedge[0] - b.dir * 2, b.wedge[1], b.wedge[2] - b.dir * 2, b.wedge[3], { dash: "4 3", stroke: T.group, sw: 2 }));
+      if (!short) {
+        push(TX(`molL${i}`, lx, b.anchor.y - 24, "JAK2 — one chain, three parts", { anchor: an, size: 7, fill: T.ink, weight: 500 }));
+        push(TX(`ancL${i}`, lx, b.anchor.y + 3, "anchor (FERM) — grips the receptor", { anchor: an, size: 6.5, fill: T.soft }));
       }
-      if (!open && w.showContact !== false) push(L(`contact${i}`, b.jh2.x - 14, b.jh2.y + 16, b.jh1.x + 14, b.jh1.y - 18, { dash: "4 3", stroke: T.group, sw: 2 }));
-      push(TX(`ancL${i}`, lx, b.anchor.y + 3, "anchor (FERM)", { anchor: "end", size: 6.5, fill: T.soft }));
-      push(TX(`jh2L${i}`, Math.min(lx, b.jh2.x - 24), b.jh2.y + 3, open ? "JH2 — the brake, off" : "JH2 — the brake, on", { anchor: "end", size: 6.5, fill: open ? T.plain : T.group }));
-      push(TX(`jh1L${i}`, lx - 2, b.jh1.y + 3, "JH1 — the kinase", { anchor: "end", size: 6.5, fill: T.soft }));
-      push(TX(`y1007L${i}`, b.y1007.x, b.y1007.y + 20, held ? "Y1007 — the lock, on" : "Y1007 — the lock, off", { anchor: "middle", size: 6.5, fill: held ? T.group : T.soft }));
+      push(TX(`jh2L${i}`, right ? Math.max(lx, b.jh2.x + 26) : Math.min(lx, b.jh2.x - 26), b.jh2.y + 3, open ? "JH2 — the wedge, off" : "JH2 — the wedge, holding", { anchor: an, size: 6.5, fill: open ? T.plain : T.group }));
+      if (w.handoff && i === 0) layoutHandoff(w, push, b.jh1);
+      else push(TX(`jh1L${i}`, lx + (right ? 14 : -14), b.tip.y + 4, short ? "JH1" : "JH1 — the arm, the working part", { anchor: an, size: 6.5, fill: T.soft }));
+      // the lock is introduced in scene 8; before that the spot is drawn and not named
+      if (w.lockKnown) push(TX(`y1007L${i}`, b.y1007.x, b.y1007.y + 20, held ? "Y1007 — the lock, on" : "Y1007 — the lock, off", { anchor: "middle", size: 6.5, fill: held ? T.group : T.soft }));
       if (j.res) push(TX(`resZ${i}`, b.jh2.x, open ? b.jh2.y + 30 : b.jh2.y - 24, `residue 617: ${j.res}`, { anchor: "middle", size: 6.5, fill: j.res === "F" ? T.group : T.soft }));
-      if (w.rebrake) push(TX(`rebrakeL${i}`, lx, b.anchor.y + 44 + 3, "put back? no rule does this", { anchor: "end", size: 6.5, fill: T.group }));
-      if (w.question) push(TX(`qL${i}`, b.jh1.x + 44, b.jh1.y - 14, "?", { size: 30, font: SERIF, fill: T.hot, italic: true }));
+      if (w.rebrake) push(TX(`rebrakeL${i}`, lx, b.anchor.y + 44 + 3, "put back? no rule does this", { anchor: an, size: 6.5, fill: T.group }));
+      if (w.question) push(TX(`qL${i}`, b.jh1.x + b.dir * 31, b.jh1.y + 11, "?", { size: 26, font: SERIF, fill: T.hot, italic: true }));
     } else if (lbl) {
-      push(TX(`jakL${i}`, b.jh1.x, b.jh1.y + 34, "JAK2", { size: 10, weight: 500 }));
+      push(TX(`jakL${i}`, b.anchor.x, b.tip.y + 28, "JAK2", { size: 10, weight: 500 }));
     }
     if (j.res && !j.zoom) push(TX(`res${i}`, b.jh2.x, b.jh2.y + 3.5, j.res, { size: 10, weight: 500, fill: j.res === "F" ? T.group : T.ink }));
-    if (w.rebrake) push(C(`rb${i}`, b.anchor.x, b.anchor.y + 44, 17, { fill: "none", stroke: T.group, dash: "4 3", sw: 1.5 }));
+    if (w.rebrake) push(C(`rb${i}`, b.jh2.x, b.jh2.y, 19, { fill: "none", stroke: T.group, dash: "4 3", sw: 1.5 }));
   });
+  // scene 6, frame 1: the hormone is ONE RIGID MOLECULE WITH TWO UNLIKE FACES, and the
+  // angle between them does not change. Drawn dashed-register (it is a shape, and no file
+  // here has a shape): the model has the binding as one rule, `bridge`, and says nothing
+  // about why only one arrangement of the pair will take it.
+  if (w.epoFaces) {
+    const G = T.group, y0 = 22, y1 = 48;
+    push(R("efBody", 438, y0, 124, y1 - y0, { rx: 6, fill: "#f3e3b1", stroke: T.hot, sw: 2 }));
+    push(TX("efL", 500, y0 + 17, "EPO", { size: 11, fill: "#8a6d10", weight: 500 }));
+    // the two feet: one reaches its chain and seats on it, the other barely gets there
+    push(PL("efTight", [447, y1, 447, 66, 463, 66, 463, y1], { fill: "#f3e3b1", stroke: T.hot, sw: 2 }));
+    push(PL("efLoose", [537, y1, 537, 58, 553, 58, 553, y1], { fill: "#f3e3b1", stroke: T.hot, sw: 2 }));
+    push(L("efTl", 434, 68, 450, 62, { stroke: T.faint, sw: 1 }));
+    push(TX("efTL", 432, 71, "grips this chain tightly", { anchor: "end", size: 7, fill: G }));
+    push(L("efLl", 566, 68, 550, 56, { stroke: T.faint, sw: 1 }));
+    push(TX("efLL", 568, 71, "barely holds this one", { anchor: "start", size: 7, fill: G }));
+    push(TX("efNote", 500, 4, "one molecule, two unlike faces — and the angle between them does not change", { size: 7, fill: G, font: SERIF, italic: true }));
+  }
+  // scene 6, frame 2: nothing is holding the pair at any angle. It is being turned through
+  // all of them by heat, and in a few of them the two kinases are briefly within reach.
+  if (w.rock) {
+    push(TX("rockL", 500, 56, "nothing is holding it — heat is turning the pair through every angle", { size: 11, fill: T.group, font: SERIF, italic: true }));
+    if (w.rock.reach) {
+      const b0 = jakBeads(w, 0), b1 = jakBeads(w, 1);
+      push(L("rockR", b0.jh2.x + b0.dir * 16, b0.jh2.y, b1.jh2.x + b1.dir * 16, b1.jh2.y, { dash: "4 3", stroke: T.hot, sw: 1.5 }));
+      push(TX("rockRL", 500, b0.tip.y + 46, "in this one the two wedges — not the arms — are briefly within reach", { size: 10, fill: T.hot, font: SERIF, italic: true }));
+    }
+  }
+  // scene 7, the pair up close: the two brakes fit each other (dashed), then hold each other (dashed)
+  if (w.pair) {
+    const b0 = jakBeads(w, 0), b1 = jakBeads(w, 1), G = T.group;
+    if (w.pair === "fit") {
+      push(L("pairFit", b0.jh2.x + b0.dir * 14, b0.jh2.y, b1.jh2.x + b1.dir * 14, b1.jh2.y, { dash: "3 3", stroke: G, sw: 1.5 }));
+      push(TX("pairNote", 500, b0.tip.y + 18, "along each arm, the hold it has \u00b7 across the middle, the hold on offer", { size: 6.5, fill: G, font: SERIF, italic: true }));
+      push(TX("pairNote2", 500, b0.tip.y + 29, "the one across fits better, and always did", { size: 6.5, fill: G, font: SERIF, italic: true }));
+    } else {
+      const cx = (b0.jh2.x + b1.jh2.x) / 2;
+      push({ id: "pairHold", k: "e", cx, cy: b0.jh2.y, rx: Math.abs(b1.jh2.x - b0.jh2.x) / 2 + 23, ry: 24, fill: "none", stroke: G, sw: 1.5, dash: "3 3" });
+      push(TX("pairNote", cx, b0.tip.y + 18, "each wedge now holds the other — and both arms have fallen into line", { size: 6.5, fill: G, font: SERIF, italic: true }));
+      push(TX("pairNote2", cx, b0.tip.y + 29, "nothing latched \u00b7 this is where they now spend their time", { size: 6.5, fill: G, font: SERIF, italic: true }));
+    }
+  }
   // ATP
   w.atp.forEach((a, i) => {
     if (!a.show) return;
@@ -278,6 +385,34 @@ function layoutMembrane(w, push) {
   }
 }
 
+// The pass, up close. The model has it as one rule (transphos: a phosphate leaves ATP
+// and lands on a site). What that looks like — JH1 holding ATP and a target side by
+// side, the jump, the letting go — is drawn here, dashed: it comes from structure work,
+// not from any file in this family. Ids carry the cycle number so that a new pass fades
+// in while the old one fades out, instead of the old parts sliding back.
+function layoutHandoff(w, push, j) {
+  const { phase, c } = w.handoff, cx = j.x, cy = j.y, G = T.group, id = k => `ho${c}${k}`;
+  const rel = phase === "release";
+  push(TX("jh1In", cx, cy + 2, "JH1", { size: 6, fill: T.soft, weight: 500 }));
+  // JH1 in the shape that lines the two up: a dashed cradle under both; it opens when they go
+  if (!rel) push(PL("hoCradle", [cx - 62, cy + 14, cx - 62, cy + 38, cx + 66, cy + 38, cx + 66, cy + 14], { dash: "3 2", stroke: G, sw: 1.2 }));
+  // ATP (two beads plus the phosphate it carries); after the pass it is ADP and drifts off
+  const ax = rel ? cx - 72 : cx - 45, ay = rel ? cy + 58 : cy + 28;
+  push(C(id("Aa"), ax - 10, ay, 4, { fill: T.plain, stroke: T.plain, sw: 1 }));
+  push(C(id("Ab"), ax, ay, 4, { fill: T.plain, stroke: T.plain, sw: 1 }));
+  push(TX(id("AL"), ax - 5, ay + 13, rel ? "ADP, leaves" : "ATP", { size: 4, fill: T.soft }));
+  // the target: some protein with a spot that can take the phosphate
+  const tx = rel ? cx + 64 : cx + 47, ty = rel ? cy + 56 : cy + 28;
+  push({ id: id("T"), k: "e", cx: tx, cy: ty, rx: 16, ry: 9, fill: T.paper, stroke: G, sw: 1.2, dash: "3 2" });
+  push(TX(id("TL"), rel ? tx + 16 : tx, ty + 17, rel ? "the target leaves, marked" : "a target protein", { size: 4, fill: G, anchor: rel ? "end" : "middle" }));
+  // the phosphate: on the ATP while held, on the target from the jump on
+  const px = phase === "hold" ? ax + 10 : tx - 16, py = phase === "hold" ? ay : ty;
+  push(C(id("P"), px, py, 4.5, { fill: G, stroke: G, sw: 1 }));
+  push(TX(id("Pt"), px, py + 2, "P", { size: 5, fill: T.paper, weight: 500 }));
+  const note = { hold: "held side by side, for an instant", pass: "one phosphate jumps across", release: "both let go — and again" }[phase];
+  push(TX("hoNote", cx, cy + 68, note, { size: 4.5, fill: G, font: SERIF, italic: true }));
+}
+
 function layoutCell(w, push) {
   push(C("cell", 500, 300, 235, { fill: "#f3eedf", stroke: T.ink, sw: 2.5 }));
   push(R("patch", 470, 62, 60, 14, { rx: 3, fill: "#e9e1cc", stroke: T.plain, sw: 1.5 }));
@@ -300,43 +435,111 @@ function layoutCell(w, push) {
   push(TX("cellL", 500, 548, "one red-cell precursor · the signal has left the membrane and found its gene", { size: 10, fill: T.soft }));
 }
 
+// ── the loop, as `erythropoiesis.strombild` has it ───────────────────────────────
+// Three stocks (EPO, progenitors, red cells), five externals, six edges. Two things to
+// get right, because the first version of this scene got both wrong.
+//
+// OXYGEN IS NOT IN THE MODEL. The file says so itself, in its closing comment: the
+// kidney there reads the red-cell count directly, and "at altitude or with lung disease
+// it reads less oxygen at the same hematocrit". So the solid feedback edge is
+// count → kidney, which is the model's, and oxygen is a DASHED annotation hung on that
+// edge rather than a node inside it.
+//
+// EPO IS A MODIFIER, NOT A FLOW. The maturation edge is `product(of = progenitors,
+// by = epo)`: EPO multiplies a flow it is not part of. Drawn as a thin line into the
+// middle of that arrow, ending in a ring, never with an arrowhead — the file's own
+// words are that the loop "uses EPO as the signal, not the material".
+const LP = { marrow: [195, 72], prog: [195, 165], apop: [195, 268],
+             cells: [430, 165], spleen: [430, 268],
+             epo: [312, 362], kidney: [312, 470], clear: [150, 430], oxy: [640, 250] };
 function layoutLoop(w, push) {
-  const pv = w.pv;
-  // the ring: kidney → EPO → marrow → red cells → oxygen ⊣ kidney
-  const n = { kidney: [150, 120], epo: [150, 300], marrow: [150, 480], cells: [420, 480], oxy: [420, 120] };
-  const box = (id, [x, y], t, o = {}) => { push(R(id, x - 60, y - 22, 120, 44, { fill: T.paper, ...o })); push(TX(id + "L", x, y + 4, t, { size: 11, weight: 500, fill: o.stroke || T.ink })); };
-  box("kidney", n.kidney, "kidney");
-  box("epoB", n.epo, "EPO", { stroke: T.hot, fill: "#f3e3b1" });
-  box("marrow", n.marrow, "marrow", pv ? { stroke: T.group } : {});
-  box("cells", n.cells, "red cells");
-  box("oxy", n.oxy, "oxygen");
-  const ar = (id, a, b, o = {}) => push(L(id, a[0], a[1] + 22, b[0], b[1] - 22, { ...o }));
-  ar("a1", n.kidney, n.epo, { marker: 1 }); ar("a2", n.epo, n.marrow, { marker: 1, stroke: pv ? T.faint : T.ink, dash: pv ? "4 3" : "" });
-  push(L("a3", 210, 480, 360, 480, { marker: 1 }));
-  push(L("a4", 420, 458, 420, 142, { marker: 1 }));
-  push(L("a5", 360, 120, 212, 120, { marker: 2, stroke: T.group }));
-  push(TX("a5L", 286, 108, "more oxygen ⊣ less EPO", { size: 9, fill: T.group }));
-  if (pv) { push(TX("brk", 230, 300, "the lever is not connected:", { anchor: "start", size: 9.5, fill: T.group })); push(TX("brk2", 230, 314, "the brake lets go without EPO", { anchor: "start", size: 9.5, fill: T.group })); }
-  else { push(TX("ok", 230, 300, "EPO is what releases the brake", { anchor: "start", size: 9.5, fill: T.soft })); }
-  // the traces: shape, not numbers — the numbers are in the Strombild model
-  const X0 = 560, X1 = 960, Y0 = 70, H = 110;
-  const trace = (id, ys, color, row) => {
+  const pv = w.pv, hi = !!w.loopHi, BW = 112, BH = 38;
+  const box = (id, [x, y], t, o = {}) => {
+    push(R(id, x - BW / 2, y - BH / 2, BW, BH, { fill: T.paper, rx: 3, ...o }));
+    push(TX(id + "L", x, y + 4, t, { size: 10.5, weight: 500, fill: o.stroke && o.stroke !== T.soft ? o.stroke : T.ink }));
+  };
+  // an external is a source or a sink: something the loop keeps no count of
+  const ext = (id, pt, t) => box(id, pt, t, { fill: T.card, stroke: T.soft });
+  ext("kidney", LP.kidney, "kidney");
+  ext("marrow", LP.marrow, "marrow");
+  ext("apop", LP.apop, "apoptosis");
+  ext("spleen", LP.spleen, "spleen");
+  ext("clear", LP.clear, "cleared");
+  box("prog", LP.prog, "progenitors", pv ? { stroke: T.group } : {});
+  box("cells", LP.cells, "red cells");
+  box("epoB", LP.epo, "EPO", { stroke: T.hot, fill: "#f3e3b1" });
+  push(TX("apopG", LP.apop[0], LP.apop[1] + 36, "most of them, within a day", { size: 9, fill: T.soft }));
+
+  const flow = (id, a, b, o = {}) => push(L(id, a[0], a[1], b[0], b[1], { marker: 1, ...o }));
+  flow("f1", [195, 91], [195, 146]);
+  flow("f2", [195, 184], [195, 249]);
+  flow("f3", [251, 165], [374, 165], hi ? { sw: 4.5, stroke: T.group } : {});
+  flow("f4", [430, 184], [430, 249]);
+  flow("f5", [312, 451], [312, 381]);
+  flow("f6", [262, 376], [208, 416]);
+
+  push(L("mod", 312, 343, 312, 180, { sw: 1.5, stroke: T.hot, dash: "1 3" }));
+  push(C("modEnd", 312, 174, 4.5, { fill: T.paper, stroke: T.hot, sw: 1.5 }));
+  push(TX("modL1", 325, 318, "how many survive = progenitors × EPO", { size: 9, anchor: "start", fill: T.soft }));
+  push(TX("modL2", 325, 331, "EPO is the signal, not the material", { size: 9, anchor: "start", fill: T.soft }));
+
+  push(PL("rep", [486, 165, 560, 165, 560, 528, 404, 528, 404, 470, 372, 470], { marker: 2, stroke: T.group }));
+  push(TX("repL", 470, 548, pv ? "the loop still does this, correctly" : "the more red cells, the less EPO", { size: 9.5, fill: T.group }));
+
+  push(R("oxy", LP.oxy[0] - 55, LP.oxy[1] - 19, 110, 38, { fill: T.card, stroke: T.ink, sw: 1.5, dash: "4 3", rx: 3 }));
+  push(TX("oxyL", LP.oxy[0], LP.oxy[1] + 4, "oxygen", { size: 10.5, weight: 500 }));
+  push(L("oxyTie", LP.oxy[0] - 55, LP.oxy[1], 562, LP.oxy[1], { sw: 1.5, stroke: T.soft, dash: "3 3" }));
+  push(TX("oxyN", LP.oxy[0], LP.oxy[1] + 34, "what the kidney reads", { size: 8.5, fill: T.soft }));
+
+  if (hi) push(TX("note1", 312, 132, "the one edge this film is inside", { size: 9.5, fill: T.group, weight: 500 }));
+  else if (pv) { push(TX("note1", 312, 126, "the lever is not connected:", { size: 9.5, fill: T.group }));
+                 push(TX("note2", 312, 140, "the brake lets go without EPO", { size: 9.5, fill: T.group })); }
+  else push(TX("note1", 312, 132, "EPO is what releases the brake", { size: 9.5, fill: T.soft }));
+
+  // the traces: shape, not numbers. The oxygen trace is dashed for the same reason the
+  // oxygen box is — the model has no oxygen in it.
+  const X0 = 720, X1 = 968, Y0 = 60, H = 100;
+  const trace = (id, ys, color, row, o = {}) => {
     const y0 = Y0 + row * 150;
     push(L(`ax${id}`, X0, y0 + H, X1, y0 + H, { sw: 1, stroke: T.faint })); push(L(`ay${id}`, X0, y0, X0, y0 + H, { sw: 1, stroke: T.faint }));
     const pts = []; ys.forEach((v, i) => pts.push(X0 + i * (X1 - X0) / (ys.length - 1), y0 + H - v * H));
-    push(PL(`tr${id}`, pts, { stroke: color, sw: 2.5 }));
+    push(PL(`tr${id}`, pts, { stroke: color, sw: 2.5, ...o }));
   };
   const lab = (id, t, row, color) => push(TX(`tl${id}`, X0, Y0 + row * 150 - 8, t, { anchor: "start", size: 9.5, fill: color, weight: 500 }));
   if (!pv) {
-    trace("o", [0.8, 0.8, 0.45, 0.42, 0.45, 0.55, 0.68, 0.78, 0.82, 0.8, 0.8], T.plain, 0); lab("o", "oxygen · a dip (blood loss, altitude)", 0, T.plain);
-    trace("e", [0.15, 0.15, 0.6, 0.75, 0.72, 0.6, 0.42, 0.25, 0.17, 0.15, 0.15], T.hot, 1); lab("e", "EPO from the kidney · rises, then falls back", 1, "#8a6d10");
-    trace("c", [0.5, 0.5, 0.42, 0.44, 0.52, 0.62, 0.7, 0.72, 0.7, 0.66, 0.62], T.group, 2); lab("c", "red cells · catch up, then settle", 2, T.group);
+    trace("c", [0.5, 0.5, 0.28, 0.3, 0.36, 0.44, 0.5, 0.52, 0.52, 0.5, 0.5], T.group, 0); lab("c", "red cells · a loss, then caught up", 0, T.group);
+    trace("e", [0.15, 0.15, 0.72, 0.8, 0.72, 0.58, 0.42, 0.26, 0.18, 0.15, 0.15], T.hot, 1); lab("e", "EPO · rises steeply, then falls back", 1, "#8a6d10");
+    trace("o", [0.8, 0.8, 0.5, 0.52, 0.58, 0.66, 0.74, 0.79, 0.8, 0.8, 0.8], T.plain, 2, { dash: "4 3" }); lab("o", "oxygen · not modelled: it tracks the count", 2, T.plain);
   } else {
-    trace("o", [0.8, 0.82, 0.85, 0.88, 0.9, 0.92, 0.93, 0.94, 0.95, 0.95, 0.95], T.plain, 0); lab("o", "oxygen · never short", 0, T.plain);
+    trace("c", [0.5, 0.54, 0.6, 0.66, 0.72, 0.78, 0.83, 0.87, 0.9, 0.93, 0.95], T.group, 0); lab("c", "red cells · keep climbing anyway", 0, T.group);
     trace("e", [0.15, 0.12, 0.09, 0.06, 0.05, 0.04, 0.03, 0.03, 0.02, 0.02, 0.02], T.hot, 1); lab("e", "EPO · turned down to almost nothing", 1, "#8a6d10");
-    trace("c", [0.5, 0.54, 0.6, 0.66, 0.72, 0.78, 0.83, 0.87, 0.9, 0.93, 0.95], T.group, 2); lab("c", "red cells · keep climbing anyway", 2, T.group);
+    trace("o", [0.8, 0.82, 0.85, 0.88, 0.9, 0.92, 0.93, 0.94, 0.95, 0.95, 0.95], T.plain, 2, { dash: "4 3" }); lab("o", "oxygen · never short", 2, T.plain);
   }
-  push(TX("shape", 760, 548, "shape, not numbers — the model linked under the caption runs the numbers", { size: 9, fill: T.soft }));
+  push(TX("shape", 834, 548, "shape, not numbers: the model runs those", { size: 9, fill: T.soft }));
+}
+
+// ── scene 0, frame 2: the one step the loop hides ─────────────────────────────
+// The membrane is dashed here and nowhere else in the film, because here the two sides
+// ARE the claim rather than the furniture. No model in this family has a place to put
+// anything — Schaltwerk has agents and rules and no compartments — so "the hormone
+// stays on one side of the membrane" is a fact none of these files can state.
+function layoutSides(w, push) {
+  push(R("memb", 60, 202, 880, 40, { fill: T.paper, stroke: T.ink, sw: 2, dash: "4 3", rx: 0 }));
+  push(TX("membL", 500, 227, "the cell's membrane", { size: 10, fill: T.soft }));
+  push(TX("outL", 70, 84, "outside the cell", { size: 12, anchor: "start", weight: 600, font: SERIF }));
+  push(TX("inL", 70, 300, "inside the cell", { size: 12, anchor: "start", weight: 600, font: SERIF }));
+  push(R("epoS", 430, 158, 140, 44, { fill: "#f3e3b1", stroke: T.hot, sw: 2, rx: 10 }));
+  push(TX("epoSL", 500, 185, "EPO", { size: 12, weight: 500 }));
+  push(TX("epoSN", 586, 180, "holding on to the outside, and staying there", { size: 9.5, anchor: "start", fill: T.soft }));
+  push(R("goal", 350, 372, 300, 80, { fill: T.card, stroke: T.group, sw: 2, rx: 4 }));
+  push(TX("goalA", 500, 402, "switch the survival", { size: 12, fill: T.group, weight: 500 }));
+  push(TX("goalB", 500, 424, "programme on", { size: 12, fill: T.group, weight: 500 }));
+  push(L("path", 500, 254, 500, 366, { dash: "4 3", stroke: T.soft, sw: 1.5, marker: 1 }));
+  push(L("x1", 482, 294, 518, 326, { stroke: T.group, sw: 3 }));
+  push(L("x2", 518, 294, 482, 326, { stroke: T.group, sw: 3 }));
+  push(TX("xA", 534, 304, "nothing crosses: not the hormone,", { size: 9.5, anchor: "start", fill: T.group }));
+  push(TX("xB", 534, 318, "not a message, nothing it brought", { size: 9.5, anchor: "start", fill: T.group }));
+  push(TX("sidesN", 500, 502, "no wire, no message and nobody to tell it — only chemistry", { size: 11, fill: T.soft, font: SERIF, italic: true }));
 }
 
 function layoutMarrow(w, push) {
@@ -356,6 +559,77 @@ function layoutMarrow(w, push) {
   push(TX("mL2", 500, 546, "drawn dashed: no model here counts deaths; the model behind this scene is one flow, not a count of cells", { size: 9, fill: T.group }));
 }
 
+// ───────────────────────── the analogy panel: a switch, not a molecule ─────────────────────────
+// Scenes 0 and 16b. The film's third register. Not a picture of a model, and not a hole
+// in one: a made object, borrowed to give the mechanism a shape. It is drawn flat and
+// grey on its own bordered panel, never dashed — dashed here means "real, and no model
+// in Hamburg says it", which this is not. Nothing in this function is a claim about any
+// molecule.
+//
+// One switch: two posts standing in a frame; from each, an arm that would carry the
+// current; between each arm and its own post, a wedge leaning on the arm and holding it
+// back. Push the posts together and the wedges — not the arms — are what comes within
+// reach. They fit each other better than either fits its arm, so each lets go and takes
+// the other, and the arms are free to meet.
+// Geometry, in stage coordinates. The rail is the switch's frame; the posts pass
+// through it; the joint is where each arm hangs; the contacts are at the arm tips.
+const SW = { P0: 128, P1: 62, RY: 130, J: 255, TIP: 400 };
+function layoutSwitch(w, push) {
+  if (w.sw.head) push(TX("swhead", 500, 34, w.sw.head, { size: 15, font: SERIF, fill: T.ink, italic: true }));
+  w.sw.panels.forEach((pn, k) => {
+    const id = t => `sw${k}${t}`;
+    const cx = pn.x, pw = pn.w ?? 580, RY = SW.RY;
+    push(R(id("box"), cx - pw / 2, RY - 80, pw, 400, { fill: T.paper, stroke: T.soft, sw: 1.5, rx: 2 }));
+    push(TX(id("an"), cx - pw / 2 + 14, RY - 58, "analogy · not a molecule", { size: 9.5, fill: T.soft, anchor: "start" }));
+    if (pn.tag) push(TX(id("tag"), cx + pw / 2 - 18, RY - 52, pn.tag, { size: 17, fill: T.group, weight: 600, font: SERIF }));
+    push(R(id("rail"), cx - pw / 2 + 30, RY - 5, pw - 60, 10, { fill: T.paper_deep ?? "#efe7d3", stroke: T.soft, sw: 1.5, rx: 0 }));
+    const P = SW.P0 - pn.push * (SW.P0 - SW.P1), free = pn.arms === "free";
+    for (const i of [0, 1]) {
+      const dir = i ? 1 : -1, inw = -dir, px = cx + dir * P;
+      // the arm: held back and angled away from the middle, or free and reaching it
+      const tipx = free ? cx + dir * 13 : px - inw * 32;
+      const arm = y => px + (tipx - px) * (y - SW.J) / (SW.TIP - SW.J);
+      push(L(id("post" + i), px, RY - 46, px, SW.J, { sw: 3 }));
+      push(C(id("joint" + i), px, SW.J, 4, { fill: T.ink }));
+      push(PL(id("arm" + i), [px, SW.J, tipx, SW.TIP], { sw: 3.5 }));
+      push(L(id("pad" + i), tipx, SW.TIP, free ? cx : tipx + inw * 26, SW.TIP, { sw: 6 }));
+      // The wedge, drawn as a slab: the long face is the face that holds. Leaning on its
+      // own arm, or swung to the middle with that same face against the other wedge, or
+      // slipped loose and hanging on its post, holding nothing.
+      const slab = pn.wedge === "hold"
+          ? [cx, 270, cx, 328, cx + dir * 24, 328, cx + dir * 24, 270, cx, 270]
+        : pn.wedge === "loose"
+          ? [px, 262, px - inw * 15, 304, px - inw * 37, 296, px - inw * 22, 254, px, 262]
+          : [arm(268), 268, arm(326), 326, arm(326) + inw * 24, 326, arm(268) + inw * 24, 268, arm(268), 268];
+      push(PL(id("wedge" + i), slab, { sw: 2, fill: T.card }));
+      if (pn.hand) push(L(id("hand" + i), cx + dir * (pw / 2 - 26), RY - 28, cx + dir * (P + 16), RY - 28, { stroke: T.group, sw: 2, marker: 1 }));
+      if (pn.pull) push(L(id("pull" + i), cx + dir * (P + 30), RY + 72, cx + dir * (P - 30), RY + 72, { stroke: T.group, sw: 2, marker: 1 }));
+    }
+    // frame 2: what the push brought within reach is the pair of wedges, not the pair of arms
+    if (pn.reach) {
+      push(L(id("reach"), cx - (P - 15), 297, cx + (P - 15), 297, { stroke: T.group, sw: 1.2 }));
+      for (const e of [-1, 1]) push(L(id("reachT" + e), cx + e * (P - 15), 289, cx + e * (P - 15), 305, { stroke: T.group, sw: 1.2 }));
+      push(L(id("reachL2"), cx + 104, 295, cx + (P - 8), 297, { stroke: T.group, sw: 1 }));
+      push(TX(id("reachL"), cx + 110, 299, "these two came within reach — not the arms", { size: 10.5, fill: T.group, italic: true, anchor: "start" }));
+    }
+    if (free) push(C(id("shut"), cx, SW.TIP, 6, { fill: T.hot, stroke: T.hot }));
+    if (pn.hand) push(TX(id("handL"), cx, RY - 52, "push the sides in", { size: 10.5, fill: T.group, italic: true }));
+    if (pn.pull) { const lx = cx - pw / 2 + 14;
+      ["no hand —", "the posts were pulled", "in from inside"].forEach((t, r) =>
+        push(TX(id("pullL" + r), lx, RY + 40 + r * 13, t, { size: 9.5, fill: T.group, italic: true, anchor: "start" }))); }
+    if (pn.labels) {
+      const lx = cx - P;
+      const lab = (t, ty, text, tx, ly) => { push(TX(id(t), lx - 44, ty, text, { size: 10.5, fill: T.soft, anchor: "end" }));
+                                             push(L(id(t + "l"), lx - 40, ty - 4, tx, ly, { stroke: T.faint, sw: 1 })); };
+      lab("lp", 180, "post", lx - 6, 172);
+      lab("lw", 312, "wedge", lx - 16, 308);
+      lab("la", 398, "arm", lx - 30, 394);
+      push(TX(id("lc"), cx, 430, "the two contacts", { size: 10.5, fill: T.soft }));
+    }
+    if (pn.note) push(TX(id("note"), cx, 486, pn.note, { size: 12.5, font: SERIF, fill: T.ink, italic: true }));
+  });
+}
+
 // ───────────────────────── the scenes: the script, as worlds ─────────────────────────
 const of = (tool, model, what) => ({ tool, model, what });
 const SCENES = [];
@@ -363,51 +637,123 @@ let prevW = null;
 function scene(s, build) {
   const w = build(prevW ? clone(prevW) : base());
   prevW = w;
-  SCENES.push({ ...s, w });
+  // a loop is a short cycle of worlds the film replays while the reader stays on this frame
+  const loop = s.loop ? s.loop.map(b => b(clone(w))) : null;
+  SCENES.push({ ...s, w, loop });
 }
-const Z_LEFT = { x: 236, y: 296, w: 290, h: 162.4 };
+const Z_LEFT = { x: 226, y: 282, w: 310, h: 173.6 };   // the left kinase with its labels; the picture is clipped to the camera
 const FULL = { x: 0, y: 0, w: 1000, h: 560 };
+const Z_PAIR = { x: 345, y: 282, w: 310, h: 173.6 };   // both kinases, after the tails have turned
+const Z_JH1 = { x: 360, y: 384, w: 190, h: 106.4 };   // JH1 of the left kinase, after scene 3
+const Z_EPO = { x: 325, y: -16, w: 350, h: 196 };     // the hormone itself, above the membrane
+
+const RN0 = "How to read this film. Every scene is a picture of a model — a short text of rules or edges that a program can run — and under each caption, “the model behind this scene” links to it. Solid means the model says it. Dashed means it is real and no model here says it; the oxygen in this frame is the first instance. A third kind arrives in frame 3: a borrowed object, flat and grey on its own panel, which is not a claim about molecules at all.";
+// ── What this is about ──
+// Four frames. The first two are pictures of models, at body scale and then at one
+// cell's membrane; the last two are the analogy panel, which sets the problem and
+// stops without solving it. The film reaches its first
+// molecule in scene 1. They are frames of scene 0 rather than scenes of their own,
+// the same shape scene 4 uses, so every scene from 1 to 24 keeps its number.
+const AN0 = "the switch itself: a made object borrowed to give the mechanism a shape — not a molecule, not a model, and not a hole in one";
+const AN16 = "the two readings of what the one letter does to the brake, drawn as two broken switches; the models in this film say neither";
+const B0 = "oxygen, which is what the kidney reads and is the one thing the stocks model says outright that it does not hold";
+const SWP = (o = {}) => ({ x: 500, w: 580, push: 0, wedge: "held", arms: "held", ...o });
+
+scene({ act: 0, n: 0, sub: "1/4", title: "The loop", of: [of("strombild", "erythropoiesis", "the whole pathway, body")], beyond: B0,
+  cap: "You hold a fairly exact number of red cells, and this is the loop that sets it. The kidney puts a hormone, EPO, into the blood. In the marrow, cells on their way to becoming red cells are dying — they are committed at a steady rate and most of them die within a day. EPO is what stops them dying. The survivors mature and carry oxygen, and the kidney makes less EPO. More red cells, less EPO, fewer survivors. The loop closes on itself, and it is the output this whole film is about.",
+  note: "Two things to be exact about, because both come back. EPO does not make red cells, it stops them dying — the marrow commits new ones at a rate the loop never touches, and the only lever the loop has is how many of them survive. So the waste is also the reserve: when you bleed, the cells that were going to die live instead. And the kidney is not counting cells, it is reading oxygen. Oxygen is dashed because the model does not contain it: the kidney in the file reads the red-cell count directly, which is the same thing at sea level with working lungs and not the same thing on a mountain.",
+  note2: RN0 },
+  () => { const w = base(); w.level = "loop"; w.camera = FULL; w.pv = false; return w; });
+
+scene({ act: 0, n: 0, sub: "2/4", title: "The one step that is not in the loop", of: [of("schaltwerk", "jak2-brake", "bridge: the hormone binds across both receptors")],
+  beyond: "the membrane having two sides at all: no model in this family has a place to put anything",
+  cap: "The loop hides one step and it is the hard one. The hormone is outside this cell and it stays outside. It is not carried in, nothing it brought gets in, and it never touches the thing that has to change. So the cell has to turn something is holding on to my outside into switch the survival programme on, inside — with no wire, no message, and nobody to tell it. That conversion is the subject of this film. When it works you make red cells on demand. When it is stuck on you make them when nobody has asked.",
+  note: "The sidedness is dashed for a reason worth knowing early. Schaltwerk has the binding as one rule, bridge, and has no inside and no outside at all — no model in this family has a place to put things. So “the hormone stays on one side of the membrane” is a fact about the cell that none of the files here can state. The membrane is drawn solid from scene 1 onward as furniture rather than as a claim, which is not consistent with this frame; the script carries that as an open note." },
+  () => { const w = base(); w.level = "sides"; w.camera = FULL; return w; });
+
+const swScene = (sub, title, cap, pn, extra = {}) =>
+  scene({ act: 0, n: 0, sub, title, of: [], analogy: AN0, cap, ...extra },
+    w => { const v = base(); v.level = "switch"; v.camera = FULL; v.sw = { panels: Array.isArray(pn) ? pn.map(SWP) : [SWP(pn)] }; return v; });
+
+swScene("3/4", "A switch that cannot close",
+  "So here is the shape of the thing that has to do that, borrowed, before any of its real parts. Two posts. From each, an arm that would carry the current. The arms are built, intact and ready, and they do not meet. What keeps them apart is not a gap and not a lack of power. It is the wedge on each side, leaning on its own arm. Each half of this switch carries its own off, built into it.",
+  { labels: true, note: "nothing is pushing · the contacts cannot meet" },
+  { note: "The rest of the film is this switch in its real parts, and the cell in frame 2 is where they are. The posts are two receptors standing through the membrane. The arms are the working part of each kinase, hanging below, inside. The wedge is a second part of the same chain, leaning on the first. The push is the hormone, holding on from outside. Nothing in the twenty-four scenes that follow is a different mechanism from this one." });
+
+swScene("4/4", "Push the sides in",
+  "Now push the two posts together. Watch what the push does and does not do. It does not touch either wedge. It does not force either arm. The only thing it changes is what is next to what. And the first parts to come within reach of each other are not the arms. It is the two wedges. The panel stops here, one move short of closing, because the move it stops short of is the one the rest of the film is for.",
+  { push: 1, hand: true, reach: true, note: "the push changes adjacency and nothing else" },
+  { note: "Two things to carry out of this panel, one of them a question. The question: two wedges are within reach of each other and nothing has yet made either let go of the arm it is holding. The film answers that in its own parts, in scene 7, and the part of the answer no model here states is drawn dashed. The other thing is what is missing from the drawing. A switch you can buy springs back when you let go of it. No spring is drawn on this panel, and that is not an omission \u2014 scene 13 is where the film goes looking for one.",
+    note2: "The answer has a shape worth naming, because it is not special to JAK2, and the name belongs on this panel rather than in the film\u2019s own cast. Call it a Griffwechsel, a change of grip: the output is already built and competent; it is held off by a part of itself; the signal does no work on the switch at all, and only changes what each brake is next to; and the brake lets go because it is offered a hold it prefers. Nothing broken, nothing spent, nothing made. It is a name in this register and not a term in a model \u2014 no Hamburg file says Griffwechsel, and the step it names is the dashed part of scene 7, not the rule." });
 
 // ── Act I ──
 scene({ act: 1, n: 1, title: "The parts", of: [of("schaltwerk", "jak2-brake", "the agent lines")],
-  cap: "Four kinds of part. Nothing is touching anything yet.",
-  note: "How to read this film. Every scene is a picture of a model: a short text of rules that a program can run, saying which molecules meet and what changes when they do. Under each caption, \"the model behind this scene\" links to it. When a caption says the model does not say something, it means exactly that: the rules do not contain it. Anything drawn that is not in a model is dashed." }, w => w);
+  cap: "Four kinds of part. Two receptors, called EpoR, stand through the cell's membrane. Under each hangs a kinase called JAK2: an enzyme whose job is to put a phosphate onto another protein. Outside the cell is EPO, the hormone. ATP is the molecule that carries phosphates. Nothing is touching anything yet.",
+  note: "The first molecules. The registers were set out in scene 0, frame 1; the one to keep hold of is that when a caption says the model does not say something, it means exactly that \u2014 the rules do not contain it." }, () => base());
 
 scene({ act: 1, n: 2, title: "Dock", of: [of("schaltwerk", "jak2-brake", "dock")],
   cap: "A kinase hangs on each receptor's tail, inside the cell. It will stay there." },
   w => { w.jak[0].docked = w.jak[1].docked = true; return w; });
 
 scene({ act: 1, n: 3, title: "Pair", of: [of("schaltwerk", "jak2-brake", "pair")],
-  cap: "The two receptors sit together before any hormone arrives. (The model says this; so does the structure work: EpoR is pre-paired.)" },
+  cap: "The two receptors stand together before any hormone arrives, and they stay that way. (The model says this; so does the structure work: EpoR is pre-paired.) Note what has NOT been settled by their standing together: nothing yet holds them at any particular angle to each other, and the angle is what the rest of this act turns on." },
   w => { w.rec[0].x = 455; w.rec[1].x = 545; return w; });
 
-scene({ act: 1, n: 4, sub: "1/3", title: "What a kinase needs to work", of: [of("schaltwerk", "jak2-brake", "the kinase domain, JH1")],
-  cap: "A kinase is an enzyme: its job is to move a phosphate onto another protein. To do it, its working part, JH1, has to close like a jaw around two things at once: the ATP that carries the phosphate, and the protein that will receive it. Jaw open, nothing happens. The whole question of on and off is whether this part is free to close. (The jaw is a picture, not a structure.)" },
-  w => { w.camera = Z_LEFT; w.jak[0].zoom = true; w.showContact = false; w.jaw = true; return w; });
+scene({ act: 1, n: 4, sub: "1/5", title: "What a kinase does", of: [of("schaltwerk", "jak2-brake", "the kinase domain, JH1")],
+  cap: "The kinase under each receptor, JAK2, is one long chain of amino acids folded into parts. Two of the parts matter here. JH1 is the working part, and its work is a hand-off it repeats over and over: hold an ATP and a target protein side by side for an instant, let one phosphate jump from the ATP onto the target, let both go, and do it again. A pass takes a fraction of a second; a working kinase makes thousands. It joins nothing permanently and keeps nothing: the only lasting result is the mark on the target. To make the pass the arm has to pull into one particular shape that lines the two up — and this arm is not in that shape. The wedge beside it is JH2, lying against it. Look at the angle. That is the whole of what \"off\" means here." },
+  w => { w.camera = Z_LEFT; w.jak[0].zoom = true; w.showContact = false; return w; });
 
-scene({ act: 1, n: 4, sub: "2/3", title: "The brake", of: [of("schaltwerk", "jak2-brake", "the brake has two values: braked, open")], beyond: "the contact between JH2 and JH1 (known from structures, not modelled here)",
-  cap: "JAK2 carries its own brake. JH2 is a second part of the same chain, shaped like a kinase but unable to work as one. It sits on JH1 across the hinge of the jaw and holds it where it is. It is a brake, not a lock: nothing is bolted. It holds by sticking, the way two shapes that fit stay together, and a kinase left alone is held this way nearly all the time. Nothing outside the kinase is doing this. Braked is its resting state." },
-  w => { w.showContact = true; return w; });
+const handoff = (phase, c) => w => { w.camera = Z_JH1; w.handoff = { phase, c }; return w; };
+scene({ act: 1, n: 4, sub: "2/5", title: "Side by side", of: [of("schaltwerk", "jak2-brake", "transphos: a phosphate leaves ATP and lands on a site")], beyond: "the pass drawn up close: the holding, the jump, the letting go (from structure work; the model has the pass as one rule)",
+  cap: "Closer, on the arm alone, with the wedge lifted away — so this is what the arm WOULD do if it were free, and in the frame before it was not. The model has this step as a single rule: a phosphate leaves an ATP and lands on a site. What that looks like is drawn dashed. The arm pulls into its working shape and takes hold of two things at once: an ATP, and a stretch of some target protein. It holds them for an instant with the ATP's last phosphate right against the spot on the target that will take it." },
+  handoff("hold", 1));
+scene({ act: 1, n: 4, sub: "3/5", title: "The pass", of: [of("schaltwerk", "jak2-brake", "transphos: a phosphate leaves ATP and lands on a site")], beyond: "the pass drawn up close: the holding, the jump, the letting go (from structure work; the model has the pass as one rule)",
+  cap: "The phosphate jumps. It leaves the ATP, which is now ADP, and bonds to the target. The arm did not do the joining. It brought the two together in the one position where the jump is easy, and held them there just long enough." },
+  handoff("pass", 1));
+scene({ act: 1, n: 4, sub: "4/5", title: "Let go, and again", of: [of("schaltwerk", "jak2-brake", "transphos, fired again and again")], beyond: "the pass drawn up close: the holding, the jump, the letting go (from structure work; the model has the pass as one rule)",
+  cap: "The arm lets both go. The ADP leaves, and the target leaves carrying its mark. Nothing stays bound to it. A fresh ATP and a fresh target take their places at once, and the pass happens again. This is one of thousands. The picture keeps repeating while you watch; it is the one frame in the film that moves on its own. Step on when you have seen enough.",
+  loop: [2, 3].flatMap(c => ["hold", "pass", "release"].map(ph => handoff(ph, c))) },
+  handoff("release", 1));
 
-scene({ act: 1, n: 4, sub: "3/3", title: "What the models track, and what is known", of: [of("schaltwerk", "jak2-brake", "the brake has two values: braked, open")], beyond: "the contact between JH2 and JH1 (known from structures, not modelled here)",
-  cap: "In the models behind this film the brake is one fact with two values: on or off. On, the jaw cannot close. Off, it can. That is all the models track. Where JH2 touches JH1 is known from solved structures; how that hold is tipped from on to off is still argued about. Neither is in the models, which track states, not shapes, so the contact is drawn dashed. Dashed means not modelled here. It does not mean unknown." },
-  w => w);
+scene({ act: 1, n: 4, sub: "5/5", title: "The brake", of: [of("schaltwerk", "jak2-brake", "the brake has two values: braked, open")], beyond: "the contact between JH2 and JH1 (known from structures, not modelled here)",
+  cap: "JAK2 carries its own brake, and the brake is the wedge. JH2 is a second part of the same chain, shaped like a kinase but unable to work as one. Its long face lies against the arm and holds it at an angle that cannot make the pass, so no phosphate moves — the dashed arm is the shape it would take if nothing were on it. Note what the wedge is NOT doing: it is not keeping ATP away. ATP is in the mix the whole time, right there beside the arm; what is missing is a hand in the shape to close round it. And it is a brake, not a lock — nothing is bolted. It holds by sticking, the way two shapes that fit stay together, and a kinase left alone is held this way nearly all the time. Nothing outside the kinase is doing it. Braked is its resting state." },
+  w => { w.camera = Z_LEFT; w.handoff = null; w.showContact = true; w.armGhost = true; return w; });
 
 scene({ act: 1, n: 5, title: "Nothing happens", of: [of("schaltwerk", "jak2-brake", "what can happen next: nothing")],
   cap: "Everything is in place and nothing fires. A braked kinase is intact and waiting. This is the resting state of a healthy cell, and it is held by nothing but the kinase's own brake." },
-  w => { w.camera = FULL; w.jak[0].zoom = false; delete w.showContact; delete w.jaw; w.inset = { x: 24, y: 380, lines: ["enabled firings: none", "release needs EPO on the receptor", "transphos needs an open brake"] }; return w; });
+  w => { w.camera = FULL; w.jak[0].zoom = false; delete w.showContact; w.armGhost = false; w.inset = { x: 24, y: 380, lines: ["enabled firings: none", "release needs EPO on the receptor", "transphos needs an open brake"] }; return w; });
 
-scene({ act: 1, n: 6, title: "EPO", of: [of("schaltwerk", "jak2-brake", "bridge")], beyond: "the tails turning",
-  cap: "The hormone binds across both receptors. The model records only \"EPO is bound\". That the tails turn and bring the kinases into reach is from structure studies, not from any model here." },
-  w => { w.inset = null; w.epo.bridged = true; w.rec[0].tilt = w.rec[1].tilt = 1; return w; });
+const B6 = "the shape of the hormone, and the pair turning through its angles (from structure work; the model has the binding as one rule and says nothing about shape or motion)";
+scene({ act: 1, n: 6, sub: "1/3", title: "Two faces, not one", of: [of("schaltwerk", "jak2-brake", "bridge: the hormone binds across both receptors")], beyond: B6,
+  cap: "Camera up, above the membrane, onto the hormone itself. EPO is one small protein and it has two binding faces that are not the same. One grips a receptor chain tightly. The other barely holds the second chain at all. Both are parts of one rigid molecule, so the angle between them does not change. That asymmetry is the whole of what follows: a hormone that was the same on both sides could hold the two chains in any arrangement. This one can only hold them in one." },
+  w => { w.camera = Z_EPO; w.inset = null; w.epoFaces = true; w.labels = false; return w; });
 
-scene({ act: 1, n: 7, title: "Release", of: [of("schaltwerk", "jak2-brake", "release")], beyond: "the two brakes taking hold of each other (the structural story)",
-  cap: "With the hormone on its receptor, the brake lets go. In the model this is a single rule, called release: a braked kinase whose receptor has the hormone bound becomes open. The model states it; it does not explain it. The explanation from structure work is that the hormone turns the paired receptors so the two kinases meet, and the two brake domains take hold of each other across the gap, which pulls each one off its kinase. That story is drawn dashed." },
-  w => { w.jak[0].brake = w.jak[1].brake = "open"; return w; });
+// The pair turning through its angles: the film's second and last loop, because "nothing
+// is holding it" is the one thing a still frame cannot say. tilt 1 is the angle EPO will
+// take, and it is the only one in the cycle where the two kinases come within reach.
+const rock = t => w => { w.camera = FULL; w.epoFaces = false; w.labels = true; w.rec[0].tilt = w.rec[1].tilt = t; w.rock = { reach: t >= 1 }; return w; };
+scene({ act: 1, n: 6, sub: "2/3", title: "Nothing is holding it", of: [of("schaltwerk", "jak2-brake", "pair: the two receptors are together — no rule says at what angle")], beyond: B6,
+  cap: "Camera back out, and no hormone has arrived. The two receptors are already side by side, as scene 3 said. What scene 3 did not say is that nothing holds them at any particular angle. They are stiff chains through a membrane, and heat is turning them, so the pair is working its way through every arrangement it can reach, over and over, and the tails and the kinases swing with them. Watch the two wedges, not the arms. In most of these arrangements they are nowhere near each other. In one of them they pass briefly within reach. Nothing has chosen it; it is one of the angles the pair visits, and it is visiting all of them anyway. This picture keeps moving while you watch; step on when you have seen it.",
+  loop: [-1.0, 0.4, 1.0, -0.6, 0.1, -0.9].map(rock) },
+  rock(0.2));
+
+scene({ act: 1, n: 6, sub: "3/3", title: "One of them is the one EPO fits", of: [of("schaltwerk", "jak2-brake", "bridge")], beyond: B6,
+  cap: "The hormone arrives and binds, its tight face to one chain and its loose face to the other, both at once. Nothing was pushed, nothing was turned, and no gap was closed — the gap you have just watched was opening and shutting on its own, over and over, long before the hormone came. What changed is at the top, and it is a matter of cost. To turn into any of the other arrangements the pair would now have to let go of one of the two chains the hormone is holding, and letting go costs something, so it mostly does not happen. The pair stays in the one arrangement that fits the angle between EPO's two faces — and that is the one where the two wedges are in reach of each other. The hormone did not bring anything together. It made every other arrangement cost something, and this is the one that was left.\n\nThat is how you cause something when you are not allowed to push.",
+  note: "Two things this frame deliberately does not say. It does not say the pair is now FIXED: the chains are held at the top, the tails below them still swing, and heat has not stopped. In reach means in reach and staying there, instead of in reach for an instant every once in a while — the difference is how long, not whether. And it does not say anything has been released. BOTH BRAKES ARE STILL ON in this picture. Being in reach is not letting go; the next scene is why being in reach turns out to be enough, and it is the hinge of the whole film." },
+  w => { w.rock = null; w.epo.bridged = true; w.rec[0].tilt = w.rec[1].tilt = 1; w.turn = true; return w; });
+
+scene({ act: 1, n: 7, sub: "1/2", title: "Within reach", of: [of("schaltwerk", "jak2-brake", "release: what it needs, a braked kinase on a receptor with the hormone bound")], beyond: "the two brakes fitting each other (the structural story)",
+  cap: "Closer, on the pair. Both brakes are still on — each wedge still lying along its own arm, exactly as in scene 4, and both arms still at the angle that cannot make the pass. Nothing inside either kinase has changed. What has changed is what each wedge is next to.\n\nSo here is the thing the whole film turns on. Each wedge has two things it could be holding: its own arm, or the other wedge. It fits the other wedge better. That is a fact about the two shapes, and it was true in scene 4, and in scene 1, and before any hormone existed. Nothing about it is new and nothing made it so. What is new is that the better hold is ON OFFER, and stays on offer. Before the hormone the two wedges swept past each other for an instant every so often, and an instant is not long enough to trade a grip you are already holding." },
+  w => { w.camera = Z_PAIR; w.jak[0].zoom = w.jak[1].zoom = true; w.turn = false; w.pair = "fit"; return w; });
+
+scene({ act: 1, n: 7, sub: "2/2", title: "Release", of: [of("schaltwerk", "jak2-brake", "release")], beyond: "the two brakes taking hold of each other (the structural story)",
+  cap: "The brakes let go, and this is what pulls them. The two wedges take hold of each other across the middle. Each is now held by the other instead of lying on its own arm — and with nothing on them, both arms swing into line, into the shape you saw one of them take in scene 4. Nothing broke and nothing was pushed; one hold was traded for a better one.\n\nAnd traded is the right word where snapped is not. Nothing locked and nothing latched. Heat is still shaking both wedges, each is still letting go and taking hold again many times a second, and all that has changed is the proportion: a wedge now spends almost all of its time on the other wedge and almost none on its arm, because that is the better fit. Open is not a state the kinase was put into. It is where the kinase now spends its time.",
+  note: "That is what every hold in this film means — a rate of staying, never a bolt. On the registers: that the hormone's arrival opens the brake is in the model. What does the pulling — the two brakes holding each other — is from structure work, drawn dashed. From here on the open geometry is the same everywhere in the film: wedge swung in, arm in line." },
+  w => { w.jak[0].brake = w.jak[1].brake = "open"; w.pair = "hold"; return w; });
 
 scene({ act: 1, n: 8, title: "Reach across", of: [of("schaltwerk", "jak2-brake", "transphos, fired twice")],
-  cap: "Each open kinase reaches the other and moves one phosphate from an ATP onto it, at a spot called Y1007. It cannot reach that spot on itself; it can reach it on the far kinase only because the hormone brought them together. The ATP that gave up its phosphate is shown emptied: in these models nothing is made from nothing, and the picture keeps the books. Both kinases now carry a phosphate at Y1007." },
-  w => { w.P.P1 = "jak1"; w.P.P2 = "jak0"; return w; });
+  cap: "Each open kinase reaches the other and moves one phosphate from an ATP onto it, at a spot called Y1007. It cannot reach that spot on itself; it can reach it on the far kinase only because the pair is being held at the one angle that puts the two of them in reach. The ATP that gave up its phosphate is shown emptied: in these models nothing is made from nothing, and the picture keeps the books. Both kinases now carry a phosphate at Y1007." },
+  w => { w.camera = FULL; w.jak[0].zoom = w.jak[1].zoom = false; w.pair = null; w.P.P1 = "jak1"; w.P.P2 = "jak0"; w.lockKnown = true; return w; });
 
 scene({ act: 1, n: 9, title: "Brake off, lock on", of: [of("schaltwerk", "jak2-brake", "the reach-across rule"), of("schaltwerk", "jak2-stat5", "the first downstream rule")],
   cap: "Two different things have happened to this kinase. The brake came off in scene 7, because the hormone arrived; that is what let it reach across. And in scene 8 the other kinase put a phosphate at its Y1007. Call that the lock: once it is on, every later rule asks for the phosphate and none of them asks about the brake. Keep these two apart; act III is about a kinase that has the lock without the brake off." },
@@ -424,9 +770,9 @@ scene({ act: 1, n: 11, title: "The cell", of: [of("strangschrift", "stat5-target
   cap: "The pair finds its site on the DNA and turns on the genes that keep this cell alive. A precursor that gets this signal survives and goes on to become a red cell. One that does not, dies." },
   w => { w.level = "cell"; w.inset = null; return w; });
 
-scene({ act: 1, n: 12, title: "The loop", of: [of("strombild", "erythropoiesis", "the feedback loop")],
-  cap: "The kidney makes EPO when oxygen is low and stops when it is not. More EPO, more survivors, more red cells, more oxygen, less EPO. The loop closes on itself. This is the normal output, and the brake is the first thing in it." },
-  w => { w.level = "loop"; w.pv = false; return w; });
+scene({ act: 1, n: 12, title: "The loop, closed", of: [of("strombild", "erythropoiesis", "the whole pathway, body")], beyond: B0,
+  cap: "This is the picture the film opened on, and you have now been inside the one edge that mattered. That arrow — how many of the dying cells live — is everything from scene 2 to scene 11: the kinase hanging on the tail, the hormone holding on across both receptors from outside, the two brakes trading grip, the kinases reaching across, the mark written on the tail, the messenger pair, the genes that keep the cell alive. One arrow out of six, and the only part of this loop that happens inside a cell. Everything else here is plumbing, and the plumbing is not what breaks." },
+  w => { w.level = "loop"; w.pv = false; w.loopHi = true; return w; });
 
 scene({ act: 1, n: 13, sub: "1/2", title: "Off", of: [of("schaltwerk", "jak2-off", "tail429 · recruit_shp · off")],
   cap: "This is the off, as the model has it. The kinase marks a second address on the tail; a phosphatase docks there and strips the lock. The phosphate is not lost, it goes to water. After this the kinase has no lock." },
@@ -443,7 +789,7 @@ scene({ act: 1, n: 13, sub: "2/2", title: "Off — what is missing", of: [of("sc
 scene({ act: 2, n: 14, title: "617", of: [of("schaltwerk", "jak2-v617f", "the site res617{V, F}")], beyond: "what the residue does at the contact",
   cap: "One residue in the brake changes from valine to phenylalanine. The phenylalanine is bigger. It sits where the brake touches the kinase. That is the whole difference between this act and the last." },
   w => { const f = base(); f.rec = [{ x: 455, tilt: 0 }, { x: 545, tilt: 0 }]; f.jak[0].docked = f.jak[1].docked = true; f.epo.present = true; f.epo.bridged = false; f.epo.x = 150; f.epo.y = 70;
-         f.jak[0].res = "F"; f.jak[1].res = "F"; f.camera = Z_LEFT; f.jak[0].zoom = true; return f; });
+         f.jak[0].res = "F"; f.jak[1].res = "F"; f.camera = Z_LEFT; f.jak[0].zoom = true; f.lockKnown = true; return f; });
 
 scene({ act: 2, n: 15, title: "No hormone", of: [of("schaltwerk", "jak2-v617f", "the starting molecules")],
   cap: "The starting set of molecules is the healthy one with the hormone removed and the letter changed. Every rule is the same as in act I. Put the two models side by side and that one line is the only difference." },
@@ -451,14 +797,25 @@ scene({ act: 2, n: 15, title: "No hormone", of: [of("schaltwerk", "jak2-v617f", 
          w.inset = { x: 24, y: 380, lines: ["mix : JAK2(res617=F) * 2,", "      EpoR * 2, ATP * 2", "no EPO anywhere in the picture"] }; return w; });
 
 scene({ act: 2, n: 16, title: "The brake lets go on its own", of: [of("schaltwerk", "jak2-v617f", "V617F")],
-  cap: "The rule for the mutation needs one molecule and nothing else. The brake releases without the hormone, without the receptor, without anything having happened. That is what \"stuck on\" means here: the trigger has been bypassed by something that needs less." },
-  w => { w.jak[0].brake = w.jak[1].brake = "open"; w.rec[0].tilt = w.rec[1].tilt = 1;
+  cap: "The brake comes off with no hormone anywhere, and this is why \u2014 it is the same contest as scene 7, with the other term changed.\n\nScene 7 was a contest between two holds: a wedge on its own arm, or a wedge on the other wedge. The hormone won that contest WITHOUT TOUCHING EITHER HOLD. It changed how often the better one was on offer, and nothing else. The letter cannot do that. 617 is buried in the wedge, nowhere near the receptor and nowhere near the hormone, so it has no way to change what is next to what. It does the only other thing there is to do to a contest between two holds: it changes the holds. Either the wedge now grips its own arm worse, or the two wedges now grip each other better.\n\nAnd that is enough, because the opportunity was already there. NOTHING NEW HAS BEEN ADDED TO THIS CELL. The receptors were already standing side by side before any hormone \u2014 scene 3. The pair was already turning through its angles and the two wedges were already sweeping past each other, now and then, for an instant \u2014 scene 6, with no hormone in the picture. In a healthy kinase those instants come to nothing: the trade is barely worth making and the encounter is far too short. Change one letter and the same brief encounter is now worth it. The hormone\u2019s job has not been done by something else. The hormone\u2019s job has stopped being necessary.",
+  note: "That is what \"stuck on\" means here: not a kinase holding on to something, but a kinase that spends its time open with nothing having asked. Notice the pair: the tails are where scene 3 left them. Nothing has arrived to hold the receptors at any angle, so the film does not draw them turned in \u2014 doing that would take a side on the question scene 16b is about to put to you.",
+  note2: "One place the rule is blunter than the cell, and the film will not quietly correct it. Read literally, V617F needs one molecule and nothing else, which would mean a mutant kinase releases its own brake anywhere, in free solution, with no receptor at all. That is not what happens: the mutation still needs a standing receptor pair to act on, which is why one letter in a kinase that is in every cell produces a disease of the marrow rather than of everything. The file says as much in its own prose \u2014 it declines to claim the brake is only in cis, and notes that the two wedges may pair \u2014 but the rule it ships does not. This is not a hole in the models of the kind the closing card lists: it is the opposite, a model saying more than the cell does, and this film has no register for that. The fix belongs to Schaltwerk." },
+  w => { w.jak[0].brake = w.jak[1].brake = "open";
          w.inset = { x: 24, y: 380, lines: ["enabled at step 0: V617F × 2", "left side: one molecule", "release (two molecules) never needed"], color: T.group }; return w; });
+
+scene({ act: 2, n: "16b", title: "The same switch, broken", of: [], analogy: AN16,
+  cap: "Two ways to break the same switch \u2014 and they are not two unrelated guesses. They are the two terms of the contest scene 16 just described, one each.\n\nA hold loses either because it got worse or because its rival got better, and that is the whole list. In A the hold on the arm got worse: the wedge no longer grips. Nothing is holding the arms apart, so they fall together on their own, and no push was ever needed. In B the hold on the arm is as good as it ever was and the rival got better: the two wedges have become sticky to each other, so they reach across with nothing bringing them and let go of the arms as they pair up \u2014 the push is coming from inside. Both end closed with no hand anywhere. Both end closed for good. The letter that changed in scene 14 sits exactly where you would go to cause either one, and the structure literature carries both readings.",
+  note: "The models in this film say neither. They have one rule that opens the brake on one molecule, and that rule is silent about which of these two pictures it is drawing. This is the only place in the film where you are shown two answers instead of one, because two is the honest number." },
+  w => { w.level = "switch"; w.camera = FULL; w.inset = null;
+         w.sw = { head: "two ways to break the same switch \u00b7 no hand in either picture",
+                  panels: [SWP({ x: 268, w: 400, tag: "A", wedge: "loose", arms: "free", note: "the wedge has let go of its arm \u00b7 the posts never moved" }),
+                           SWP({ x: 732, w: 400, tag: "B", push: 1, wedge: "hold", arms: "free", pull: true, note: "the wedges have taken hold of each other" })] };
+         return w; });
 
 const AGAIN = "again, without the hormone";
 scene({ act: 2, n: 17, sub: "1/4", title: "Same as before", of: [of("schaltwerk", "jak2-v617f", "transphos, fired twice")],
   cap: "From here the film is act I again, frame for frame. Phosphate across, lock on, tail, messenger, nucleus, survive. Nothing new is happening; the only difference is that nothing asked for it." },
-  w => { w.inset = null; w.grey = true; w.again = AGAIN; w.P.P1 = "jak1"; w.P.P2 = "jak0"; return w; });
+  w => { w.level = "membrane"; w.sw = null; w.inset = null; w.grey = true; w.again = AGAIN; w.P.P1 = "jak1"; w.P.P2 = "jak0"; return w; });
 scene({ act: 2, n: 17, sub: "2/4", title: "Same as before", of: [of("schaltwerk", "jak2-v617f", "the reach-across rule")],
   cap: "Brake off, lock on. The same two marks as scene 9, on a kinase that was never asked." },
   w => { w.camera = Z_LEFT; w.jak[0].zoom = true; return w; });
@@ -476,9 +833,9 @@ scene({ act: 2, n: 18, title: "Off does not help", of: [of("schaltwerk", "jak2-o
          w.P.P7 = "rec0.429"; w.shp1 = { docked: 0 }; w.water = true; w.P.P1 = "water"; w.P.P2 = "water"; w.P.P8 = "jak1"; w.P.P9 = "jak0";
          w.inset = { x: 24, y: 380, lines: ["off: Y1007 → water  ✓", "transphos: enabled again at once", "both brakes still open"], color: T.group }; return w; });
 
-scene({ act: 2, n: 19, title: "The loop, ignored", of: [of("strombild", "erythropoiesis-pv", "the feedback loop with the plant disconnected")],
+scene({ act: 2, n: 19, title: "The loop, ignored", of: [of("strombild", "erythropoiesis-pv", "the feedback loop with the plant disconnected")], beyond: B0,
   cap: "The feedback loop is intact and does its job: EPO goes to almost zero. The marrow ignores it. High red cell mass with low EPO is the signature of this disease, and this is why: the loop pulls the lever and the lever is not connected." },
-  w => { w.level = "loop"; w.pv = true; return w; });
+  w => { w.level = "loop"; w.pv = true; w.loopHi = false; return w; });
 
 scene({ act: 2, n: 20, title: "Not fast, just not dying", of: [of("strombild", "erythropoiesis-pv", "the one edge that differs")], beyond: "the dying precursors",
   cap: "The cells are not dividing faster. Precursors that would have died for lack of hormone now survive, because the survival signal is on all the time. Too many red cells is mostly too few deaths." },
@@ -488,7 +845,7 @@ scene({ act: 2, n: 20, title: "Not fast, just not dying", of: [of("strombild", "
 scene({ act: 3, n: 21, title: "One of each", of: [of("schaltwerk", "jak2-v617f", "a mix of one V and one F, no EPO")],
   cap: "Most clones start this way: one copy mutant, one copy normal, under the same receptor pair. The F kinase lets go of its own brake. The V kinase does not." },
   w => { const f = base(); f.rec = [{ x: 455, tilt: 1 }, { x: 545, tilt: 1 }]; f.jak[0].docked = f.jak[1].docked = true; f.epo.present = false;
-         f.jak[0].res = "V"; f.jak[1].res = "F"; f.jak[1].brake = "open";
+         f.jak[0].res = "V"; f.jak[1].res = "F"; f.jak[1].brake = "open"; f.lockKnown = true;
          f.inset = { x: 24, y: 380, lines: ["mix : JAK2(res617=V), JAK2(res617=F),", "      EpoR * 2, ATP * 2", "enabled: V617F on the F kinase only"] }; return f; });
 
 scene({ act: 3, n: 22, title: "The favour", of: [of("schaltwerk", "jak2-v617f", "transphos, fired once")],
@@ -501,7 +858,7 @@ scene({ act: 3, n: 23, title: "Two definitions of active", of: [of("schaltwerk",
   w => { w.camera = Z_LEFT; w.jak[0].zoom = true; w.question = true; w.inset = null; return w; });
 
 scene({ act: 3, n: 24, title: "What the film drew that no model says", of: [], card: true,
-  cap: "Dashed in this film, each linked to its scene. Everything else drawn here is a picture of a model you can open." },
+  cap: "Two different kinds of thing on this card. Above: drawn dashed, because no Hamburg model says it. These are not unknowns. Most are well studied and simply live at a level these tools do not have. Everything else drawn in this film is a picture of a model you can open." },
   w => { w.camera = FULL; w.jak[0].zoom = false; w.question = false; w.grey = true; return w; });
 
 // ───────────────────────── tween + render ─────────────────────────
@@ -537,12 +894,13 @@ function frame(from, to, t) {
 function draw(prims) {
   const seen = new Set();
   for (const p of prims) {
-    if (p.k === "cam") { svg.setAttribute("viewBox", `${p.x} ${p.y} ${p.w} ${p.h}`); continue; }
+    if (p.k === "cam") { svg.setAttribute("viewBox", `${p.x} ${p.y} ${p.w} ${p.h}`);
+                         for (const [k, v] of [["x", p.x], ["y", p.y], ["width", p.w], ["height", p.h]]) camRect.setAttribute(k, v); continue; }
     seen.add(p.id);
     let el = nodes.get(p.id);
     const tag = { c: "circle", r: "rect", l: "line", t: "text", p: "polyline", e: "ellipse" }[p.k];
     if (!el || el.tagName !== tag) { if (el) el.remove(); el = document.createElementNS(NS, tag); nodes.set(p.id, el); }
-    svg.appendChild(el);
+    world.appendChild(el);
     const set = (k, v) => { if (v !== undefined && v !== null) el.setAttribute(k, v); else el.removeAttribute(k); };
     if (p.k === "c") { set("cx", p.cx); set("cy", p.cy); set("r", Math.max(0, p.r)); }
     if (p.k === "e") { set("cx", p.cx); set("cy", p.cy); set("rx", p.rx); set("ry", p.ry); }
@@ -558,56 +916,79 @@ function draw(prims) {
 }
 // markers for the loop's arrows
 svg.innerHTML = `<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${T.ink}"/></marker>
-<marker id="bar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M8 0 L8 10" stroke="${T.group}" stroke-width="3"/></marker></defs>`;
-const defs = svg.firstChild;
+<marker id="bar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M8 0 L8 10" stroke="${T.group}" stroke-width="3"/></marker>
+<clipPath id="camClip" clipPathUnits="userSpaceOnUse"><rect id="camRect" x="0" y="0" width="1000" height="560"/></clipPath></defs><g clip-path="url(#camClip)"></g>`;
+const defs = svg.firstChild, world = svg.lastChild, camRect = document.getElementById("camRect");
 const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
-let cur = 0, shown = null, anim = null;
+let cur = 0, shown = null, anim = null, loopTimer = null;
+function tweenTo(to, D, done) {
+  if (anim) cancelAnimationFrame(anim);
+  const from = shown, t0 = performance.now();
+  const step = now => {
+    const t = Math.min(1, (now - t0) / D);
+    shown = frame(from, to, ease(t)); draw(shown); svg.prepend(defs);
+    if (t < 1) anim = requestAnimationFrame(step); else { shown = to; anim = null; if (done) done(); }
+  };
+  anim = requestAnimationFrame(step);
+}
+// a frame's loop: replay its cycle of worlds until the reader moves; it never advances the scene
+function startLoop(s) {
+  let k = 0;
+  const next = () => tweenTo(layout(s.loop[k]), 650, () => { k = (k + 1) % s.loop.length; loopTimer = setTimeout(next, 450); });
+  loopTimer = setTimeout(next, 700);
+}
 function go(i, instant) {
   i = Math.max(0, Math.min(SCENES.length - 1, i));
   const s = SCENES[i], to = layout(s.w);
   cur = i; writeCaption(s, i);
-  if (anim) cancelAnimationFrame(anim);
-  if (!shown || instant) { shown = to; draw(to); svg.prepend(defs); return; }
-  const from = shown, t0 = performance.now(), D = 900;
-  const step = now => {
-    const t = Math.min(1, (now - t0) / D);
-    const f = frame(from, to, ease(t)); draw(f); svg.prepend(defs);
-    if (t < 1) anim = requestAnimationFrame(step); else { shown = to; anim = null; }
-  };
-  anim = requestAnimationFrame(step);
+  if (anim) cancelAnimationFrame(anim); anim = null;
+  if (loopTimer) clearTimeout(loopTimer); loopTimer = null;
+  const arrived = () => { if (s.loop) startLoop(s); };
+  if (!shown || instant) { shown = to; draw(to); svg.prepend(defs); arrived(); return; }
+  tweenTo(to, 900, arrived);
   history.replaceState(null, "", "?scene=" + s.n + (s.sub ? "&sub=" + s.sub[0] : ""));
 }
 const byId = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const ACTS = ["", "Act I — healthy", "Act II — one letter", "Act III — the seam"];
+const ACTS = ["What this is about", "Act I — healthy", "Act II — one letter", "Act III — the seam"];
 function writeCaption(s, i) {
   byId("num").textContent = `Scene ${s.n}${s.sub ? " · " + s.sub : ""}`;
   byId("act").textContent = ACTS[s.act];
   byId("tag").textContent = `${ACTS[s.act]} · ${s.n}${s.sub ? " (" + s.sub + ")" : ""}`;
   byId("title").textContent = s.title;
   byId("beyondTag").classList.toggle("show", !!s.beyond);
-  let cap = `<p${s.question ? ' class="q"' : ""}>${esc(s.cap)}</p>` + (s.note ? `<p class="note">${esc(s.note)}</p>` : "");
+  byId("analogyTag").classList.toggle("show", !!s.analogy);
+  const para = (t, cls) => t.split("\n\n").map(x => `<p${cls ? ` class="${cls}"` : ""}>${esc(x)}</p>`).join("");
+  let cap = para(s.cap, s.question ? "q" : "") + (s.note ? para(s.note, "note") : "")
+            + (s.note2 ? para(s.note2, "note") : "");
   if (s.card) {
-    const items = SCENES.map((x, j) => x.beyond ? [x, j] : null).filter(Boolean);
-    cap += "<ul>" + items.map(([x, j]) => `<li><a href="?scene=${j + 1}" data-go="${j}">${x.n}</a> — ${esc(x.beyond)}</li>`).join("") +
-           `<li><a href="?scene=${SCENES.findIndex(x => x.question) + 1}" data-go="${SCENES.findIndex(x => x.question)}">23</a> — one open question the models hold between them</li></ul>`;
+    // two lists, kept apart: the holes, and the one thing that is not a hole at all
+    const run = (key) => { const seen = new Set();
+      return SCENES.map((x, j) => x[key] && !seen.has(x[key]) && seen.add(x[key]) ? [x, j] : null).filter(Boolean); };
+    const li = ([x, j], text) => `<li><a href="?scene=${x.n}" data-go="${j}">${x.n}</a> — ${esc(text)}</li>`;
+    cap += "<ul>" + run("beyond").map(it => li(it, it[0].beyond)).join("") +
+           li([SCENES.find(x => x.question), SCENES.findIndex(x => x.question)], "one open question the models hold between them") + "</ul>";
+    cap += `<p class="note">And one thing on this card that is not a hole. An analogy is not a claim about molecules, so it is drawn flat and grey on its own panel instead of dashed:</p>` +
+           "<ul>" + run("analogy").map(it => li(it, it[0].analogy)).join("") + "</ul>";
   }
   byId("caption").innerHTML = cap;
   for (const a of byId("caption").querySelectorAll("a[data-go]")) a.addEventListener("click", ev => { ev.preventDefault(); go(+a.dataset.go); });
-  byId("of").innerHTML = (s.of.length ? "the model behind this scene: " + s.of.map(o => `<a href="${PLAYER[o.tool](o.model)}" target="_blank">${esc(o.model)}</a> (${o.tool}) · ${esc(o.what)}`).join("<br>and: ") : "a closing card: no model") +
-    (s.beyond ? `<br><span class="b">beyond the models, dashed: ${esc(s.beyond)}</span>` : "");
+  byId("of").innerHTML = (s.of.length ? "the model behind this scene: " + s.of.map(o => `${PLAYER[o.tool] ? `<a href="${PLAYER[o.tool](o.model)}" target="_blank">${esc(o.model)}</a>` : esc(o.model)} (${o.tool}) · ${esc(o.what)}`).join("<br>and: ")
+    : s.analogy ? "no model behind this scene: nothing here is a claim about a molecule" : "a closing card: no model") +
+    (s.beyond ? `<br><span class="b">beyond the models, dashed: ${esc(s.beyond)}</span>` : "") +
+    (s.analogy ? `<br><span class="a">an analogy, drawn on its own panel: ${esc(s.analogy)}</span>` : "");
   byId("count").textContent = `${i + 1} / ${SCENES.length}`;
   byId("prev").disabled = i === 0; byId("next").disabled = i === SCENES.length - 1;
   for (const b of byId("acts").querySelectorAll("button")) b.classList.toggle("on", +b.dataset.act === s.act);
 }
-byId("acts").innerHTML = [1, 2, 3].map(a => `<button data-act="${a}">${ACTS[a]}</button>`).join("");
+byId("acts").innerHTML = [0, 1, 2, 3].map(a => `<button data-act="${a}">${ACTS[a]}</button>`).join("");
 for (const b of byId("acts").querySelectorAll("button")) b.addEventListener("click", () => go(SCENES.findIndex(s => s.act === +b.dataset.act)));
 byId("prev").addEventListener("click", () => go(cur - 1));
 byId("next").addEventListener("click", () => go(cur + 1));
 document.addEventListener("keydown", e => { if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); go(cur + 1); } if (e.key === "ArrowLeft") { e.preventDefault(); go(cur - 1); } });
-const q = new URLSearchParams(location.search), qn = +(q.get("scene") || 1), qs = +(q.get("sub") || 1);
-let start = SCENES.findIndex(s => s.n === qn && (!s.sub || +s.sub[0] === qs)); if (start < 0) start = 0;
+const q = new URLSearchParams(location.search), qn = q.get("scene") ?? "0", qs = +(q.get("sub") || 1);
+let start = SCENES.findIndex(s => String(s.n) === qn && (!s.sub || +s.sub[0] === qs)); if (start < 0) start = 0;
 go(start, true);
 })();
 </script>
