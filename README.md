@@ -263,3 +263,37 @@ is not a special case.
   move short of solving it, because the solving is the film's own job. Every act including this one has a
   button in the header — act 0 did not, which made the opening unreachable once you had
   left it.
+
+## Review
+
+**A film is finished when a second reader can say the mechanism back, and that reader
+is the only instrument that measures it.** Rule 2 already says the author is the first
+test subject; the author is also the one person who cannot be a fresh one. So outside
+notes are a measurement this project needs, not a courtesy it tolerates.
+
+The contract is **report, don't rewrite**, and the reason is the registers. The
+register-correct sentence is reliably the clumsier one — "no model here says how the
+brake lets go" against "the brake lets go" — so a well-meant edit upgrades a hole into
+a fact, which is rule 3 broken from the outside by someone trying to help. A reader
+reports; the author decides which register the fix belongs in.
+
+The machinery is deliberately one form and no wiki. Films have single authors and a
+voice; "anyone may edit" is a property that would have to be undone by hand, and a
+GitHub wiki would sit outside the repository's history, which contradicts *the repo is
+the artifact*.
+
+- Every scene carries a **something wrong here?** link under the next button, which
+  opens `.github/ISSUE_TEMPLATE/film-note.yml` with the film, the scene and a permalink
+  back to it already filled in. Readers notice while reading, so that is where the
+  button has to be.
+- `CONTRIBUTING.md` is written for someone with neither git nor biology: what a useful
+  note looks like, why *"I lost it in scene 9"* is a complete report, and the three
+  registers in plain language.
+- Two labels do the routing the project already needs. **`script`** — the sentence is
+  wrong or unclear; fix it, redraw if the drawing was the problem. **`finding`** — the
+  film is right and *the model* is wrong, or has no way to say the thing at all. Since
+  Laufbild is the family's test bench, `finding` is the output and goes to the model's
+  own repo with the rung it needs, exactly like the closing card's two lists.
+
+Reviewing needs a free GitHub account, once, and nothing else. No write access to this
+repo is involved — filing an issue never required it.

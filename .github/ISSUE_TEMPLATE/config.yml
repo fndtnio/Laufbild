@@ -1,0 +1,7 @@
+# Blank issues stay on: the author files his own notes without going through a form,
+# and a reader with something that fits no field should not be turned away by one.
+blank_issues_enabled: true
+contact_links:
+  - name: How to review a film — read this first
+    url: https://github.com/fndtnio/Laufbild/blob/main/CONTRIBUTING.md
+    about: What a useful note looks like, and the three registers (solid, dashed, analogy) a film draws in.

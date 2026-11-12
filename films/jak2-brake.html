@@ -54,6 +54,10 @@
   button:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
   button:disabled { opacity: 0.4; cursor: default; box-shadow: 3px 3px 0 var(--ink); transform: none; }
   .hint { font-size: 10.5px; color: var(--ink-soft); font-style: italic; font-family: 'Fraunces', serif; }
+  /* the reader is the instrument: the place to report a scene is on the scene */
+  .flag { font-size: 10.5px; color: var(--ink-soft); font-family: 'IBM Plex Mono', monospace;
+          text-decoration: none; border-bottom: 1px dotted var(--ink-soft); align-self: flex-start; }
+  .flag:hover { color: var(--group); border-bottom-color: var(--group); }
   @media (max-width: 900px) { main { grid-template-columns: 1fr; grid-template-rows: minmax(300px, 52vh) auto; } }
 </style>
 </head>
@@ -79,6 +83,7 @@
     </div>
     <div class="nav"><button id="prev">◂ back</button><span class="count" id="count"></span><button id="next">next ▸</button></div>
     <div class="hint">each scene moves in, then stops and waits · arrow keys step · dashed lines are drawn past what any model says</div>
+    <a class="flag" id="flag" href="#" target="_blank" rel="noopener">something wrong here? ↗</a>
   </aside>
 </main>
 <script>
@@ -101,6 +106,17 @@ const PLAYER = HOSTED ? {
   strombild:     m => `${ROOT}strombild/player.html?model=${m}.strombild&play`,
   strangschrift: m => `${ROOT}Strangschrift/player.html?model=${m}.strang`,
 };
+
+// Where a reader reports a scene. A note belongs to a scene, so the link that files one
+// carries the scene: the issue form's text fields prefill from the query string by their
+// own ids. Two things worth knowing before editing this:
+//   · GitHub prefills TEXT fields only, which is why "what kind of problem" is a dropdown
+//     the reader picks rather than something this link can guess.
+//   · Never add &labels= here. Setting a label by query parameter needs write permission
+//     on the repo, so the URL would 404 for exactly the outside reader it is built for.
+//     The label comes from the form's own `labels:` key instead.
+const REPO = "https://github.com/fndtnio/Laufbild";
+const FILM = location.pathname.split("/").pop().replace(/\.html$/, "") || "jak2-brake";
 
 // ───────────────────────── primitives: what one frame is made of ─────────────────────────
 // A frame is a list of prims keyed by id. Between scenes every numeric field is tweened,
@@ -978,6 +994,15 @@ function writeCaption(s, i) {
     : s.analogy ? "no model behind this scene: nothing here is a claim about a molecule" : "a closing card: no model") +
     (s.beyond ? `<br><span class="b">beyond the models, dashed: ${esc(s.beyond)}</span>` : "") +
     (s.analogy ? `<br><span class="a">an analogy, drawn on its own panel: ${esc(s.analogy)}</span>` : "");
+  // Built here, not read off location.href: go() rewrites the URL after this runs, and
+  // on the first scene it does not rewrite it at all. A file:// reader gets no link field.
+  const where = `${s.n}${s.sub ? " (" + s.sub + ")" : ""}`;
+  const here = /^https?:$/.test(location.protocol)
+    ? location.origin + location.pathname + "?scene=" + s.n + (s.sub ? "&sub=" + s.sub[0] : "") : "";
+  byId("flag").href = `${REPO}/issues/new?template=film-note.yml`
+    + `&film=${encodeURIComponent(FILM)}&scene=${encodeURIComponent(where)}`
+    + (here ? `&link=${encodeURIComponent(here)}` : "");
+  byId("flag").title = `file a note on scene ${where} of ${FILM} — no git needed`;
   byId("count").textContent = `${i + 1} / ${SCENES.length}`;
   byId("prev").disabled = i === 0; byId("next").disabled = i === SCENES.length - 1;
   for (const b of byId("acts").querySelectorAll("button")) b.classList.toggle("on", +b.dataset.act === s.act);

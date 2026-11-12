@@ -1,0 +1,91 @@
+# A note on a film. One form, deliberately: a reader reports, the author writes.
+# See CONTRIBUTING.md for why that split exists and what it protects.
+#
+# The first three fields are filled in for you by the "something wrong here?" link
+# inside a film, which carries the film, the scene and a link straight back to it.
+# GitHub prefills TEXT fields only (the query key is the field's id), which is why
+# `kind` is a dropdown you pick yourself and the rest are plain inputs.
+name: A note on a film
+description: Something in a film is wrong, confusing, or missing. No git, no code, no biology degree required.
+title: "[note] "
+labels: ["script"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **You are reviewing, not rewriting — and that is the harder job.**
+
+        A film is correct when someone who has never studied this can say the mechanism
+        back. The author cannot test that on himself. So the most useful note you can
+        file is not a better sentence: it is **the exact place you fell off**, even if
+        you cannot say why. "I lost it in scene 9" is a complete and valuable report.
+
+        One thing to avoid: if you think something is missing, say it is missing. Please
+        don't supply a plausible answer to fill the gap — a known hole is worth more
+        here than a confident guess, and the films mark their holes on purpose.
+  - type: input
+    id: film
+    attributes:
+      label: Which film
+      description: Filled in for you if you came from the film. Otherwise its name, e.g. `jak2-brake`.
+      placeholder: jak2-brake
+    validations:
+      required: true
+  - type: input
+    id: scene
+    attributes:
+      label: Which scene
+      description: The scene number shown in the panel, e.g. `9`, or `4 (frame 2)`. "The closing card" is fine too.
+      placeholder: "9"
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link to the scene
+      description: Filled in for you if you came from the film. Leave blank otherwise.
+    validations:
+      required: false
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of problem
+      description: Nearest one. If two fit, pick either and say so below.
+      options:
+        - I could not follow it
+        - It says something that is wrong
+        - The caption and the picture disagree
+        - Something important is missing
+        - This is a problem with the model, not with the film
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, in your own words
+      description: |
+        Plain language is the right register here. If you got lost, say what you
+        expected the next sentence to say. If a word did the damage, name the word.
+      placeholder: |
+        I followed it up to the point where the brake lets go, and then I could not tell
+        what was holding what. I expected the hormone to be doing it, and the caption
+        says it is not.
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: What it should say instead
+      description: Only if you already know. Blank is a perfectly good answer.
+    validations:
+      required: false
+  - type: textarea
+    id: source
+    attributes:
+      label: If a fact is wrong — where does the right version come from
+      description: |
+        A paper, a textbook, a database entry, or "this is what I was taught and I would
+        have to look it up". All three are useful; they just get handled differently.
+        Say which it is rather than making it sound more settled than it is.
+    validations:
+      required: false
