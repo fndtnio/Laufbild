@@ -29,13 +29,13 @@
   .stage-wrap { position: relative; border: 2px solid var(--ink); background: var(--card); box-shadow: 4px 4px 0 var(--ink-faint); min-height: 0; display: flex; }
   svg { width: 100%; height: 100%; display: block; }
   .tag { position: absolute; left: 10px; top: 8px; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-soft); }
-  .beyond-tag { position: absolute; right: 10px; top: 8px; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--group); border: 1.5px dashed var(--group); padding: 3px 7px; display: none; }
+  .beyond-tag { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--group); border: 1.5px dashed var(--group); padding: 3px 7px; display: none; }
   .beyond-tag.show { display: block; }
-  .analogy-tag { position: absolute; right: 10px; top: 8px; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-soft); border: 1.5px solid var(--ink-soft); padding: 3px 7px; display: none; }
+  .analogy-tag { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-soft); border: 1.5px solid var(--ink-soft); padding: 3px 7px; display: none; }
   .analogy-tag.show { display: block; }
   /* the fourth register. SOLID, deliberately: dashing would say uncertain, and this is
      not uncertain — it is unmodelled. Blue because it is not ours. */
-  .sourced-tag { position: absolute; right: 10px; top: 8px; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #4f7fb3; border: 1.5px solid #4f7fb3; padding: 3px 7px; display: none; }
+  .sourced-tag { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #4f7fb3; border: 1.5px solid #4f7fb3; padding: 3px 7px; display: none; }
   .sourced-tag.show { display: block; }
   aside { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
   .panel-label { display: flex; justify-content: space-between; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-soft); }
@@ -49,6 +49,7 @@
   .cap .of .b { color: var(--group); }
   .cap .of .a { color: var(--ink-soft); }
   .cap .of .s { color: #4f7fb3; }
+  .tags { position: absolute; right: 10px; top: 8px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
   .cap ul { padding-left: 18px; margin: 0; font-size: 12.5px; line-height: 1.6; }
   .cap ul a { color: var(--plain); }
   .nav { display: flex; align-items: center; gap: 10px; }
@@ -76,9 +77,14 @@
   <div class="stage-wrap">
     <svg id="stage" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet"></svg>
     <div class="tag" id="tag"></div>
-    <div class="beyond-tag" id="beyondTag">dashed · not in any model here (which is not the same as unknown)</div>
-  <div class="analogy-tag" id="analogyTag">analogy · a made object, not a claim about molecules</div>
-  <div class="sourced-tag" id="sourcedTag">sourced · solid · published, and in no model here</div>
+    <!-- the register badges STACK: a scene may be in more than one at once (16b is an
+         analogy AND carries a citation), and absolutely positioning each at the same
+         corner put them on top of each other. -->
+    <div class="tags">
+      <div class="beyond-tag" id="beyondTag">dashed · not in any model here (which is not the same as unknown)</div>
+      <div class="analogy-tag" id="analogyTag">analogy · a made object, not a claim about molecules</div>
+      <div class="sourced-tag" id="sourcedTag">sourced · solid · published, and in no model here</div>
+    </div>
   </div>
   <aside>
     <div class="panel-label"><span id="num"></span><span id="act"></span></div>
@@ -629,7 +635,11 @@ function layoutMarrow(w, push) {
 // through it; the joint is where each arm hangs; the contacts are at the arm tips.
 const SW = { P0: 128, P1: 62, RY: 130, J: 255, TIP: 400 };
 function layoutSwitch(w, push) {
-  if (w.sw.head) push(TX("swhead", 500, 34, w.sw.head, { size: 15, font: SERIF, fill: T.ink, italic: true }));
+  // The head sits UNDER the panels, not above them. Scene 16b is the one frame carrying two
+  // register badges — it is an analogy AND it now carries a citation — and two stacked
+  // badges own the top-right corner. Below the panels it reads as what it now is: the line
+  // that says which of the two the measurements pick.
+  if (w.sw.head) push(TX("swhead", 500, 522, w.sw.head, { size: 15, font: SERIF, fill: T.ink, italic: true }));
   w.sw.panels.forEach((pn, k) => {
     const id = t => `sw${k}${t}`;
     const cx = pn.x, pw = pn.w ?? 580, RY = SW.RY;
@@ -667,7 +677,7 @@ function layoutSwitch(w, push) {
       push(TX(id("reachL"), cx + 110, 299, "these two came within reach — not the arms", { size: 10.5, fill: T.group, italic: true, anchor: "start" }));
     }
     if (free) push(C(id("shut"), cx, SW.TIP, 6, { fill: T.hot, stroke: T.hot }));
-    if (pn.hand) push(TX(id("handL"), cx, RY - 52, "push the sides in", { size: 10.5, fill: T.group, italic: true }));
+    if (pn.hand) push(TX(id("handL"), cx, RY - 52, "bring the two halves together", { size: 10.5, fill: T.group, italic: true }));
     if (pn.pull) { const lx = cx - pw / 2 + 14;
       ["no hand —", "the posts were pulled", "in from inside"].forEach((t, r) =>
         push(TX(id("pullL" + r), lx, RY + 40 + r * 13, t, { size: 9.5, fill: T.group, italic: true, anchor: "start" }))); }
@@ -716,8 +726,8 @@ const RN0 = "How to read this film. Every scene is a picture of a model — a sh
 // stops without solving it. The film reaches its first
 // molecule in scene 1. They are frames of scene 0 rather than scenes of their own,
 // the same shape scene 4 uses, so every scene from 1 to 24 keeps its number.
-const AN0 = "the switch itself: a made object borrowed to give the mechanism a shape — not a molecule, not a model, and not a hole in one";
-const AN16 = "the two readings of what the one letter does to the brake, drawn as two broken switches; the models in this film say neither";
+const AN0 = "the switch itself, in two halves and two locks: a made object borrowed to give the mechanism a shape — not a molecule, not a model, and not a hole in one";
+const AN16 = "the two readings of what the one letter does to the brake, drawn as two broken switches — B is the supported one, and the models in this film still say neither";
 const B0 = "oxygen, which is what the kidney reads and is the one thing the stocks model says outright that it does not hold";
 const SWP = (o = {}) => ({ x: 500, w: 580, push: 0, wedge: "held", arms: "held", ...o });
 
@@ -737,14 +747,14 @@ const swScene = (sub, title, cap, pn, extra = {}) =>
   scene({ act: 0, n: 0, sub, title, of: [], analogy: AN0, cap, ...extra },
     w => { const v = base(); v.level = "switch"; v.camera = FULL; v.sw = { panels: Array.isArray(pn) ? pn.map(SWP) : [SWP(pn)] }; return v; });
 
-swScene("3/4", "A switch that cannot close",
-  "So here is the shape of the thing that has to do that, borrowed, before any of its real parts. Two posts. From each, an arm that would carry the current. The arms are built, intact and ready, and they do not meet. What keeps them apart is not a gap and not a lack of power. It is the wedge on each side, leaning on its own arm. Each half of this switch carries its own off, built into it.",
-  { labels: true, note: "nothing is pushing · the contacts cannot meet" },
+swScene("3/4", "A switch in two halves",
+  "So here is the shape of the thing that has to do that, borrowed, before any of its real parts. Two posts, far apart. From each, an arm that would carry the current. The arms are built, intact and ready.\n\nTWO THINGS ARE WRONG WITH THIS SWITCH AND YOU HAVE TO FIX BOTH. First, the halves are nowhere near each other, and nothing is bringing them. Second, even if they were side by side, each arm is held back by the wedge leaning on it. Two locks, in series, and opening one does nothing on its own.\n\nEach half of this switch carries its own off, built into it \u2014 and the halves do not even share a bench.",
+  { labels: true, push: -1.0, note: "two locks · a distance, and a wedge on each arm" },
   { note: "The rest of the film is this switch in its real parts, and the cell in frame 2 is where they are. The posts are two receptors standing through the membrane. The arms are the working part of each kinase, hanging below, inside. The wedge is a second part of the same chain, leaning on the first. The push is the hormone, holding on from outside. Nothing in the twenty-four scenes that follow is a different mechanism from this one." });
 
-swScene("4/4", "Push the sides in",
-  "Now push the two posts together. Watch what the push does and does not do. It does not touch either wedge. It does not force either arm. The only thing it changes is what is next to what. And the first parts to come within reach of each other are not the arms. It is the two wedges. The panel stops here, one move short of closing, because the move it stops short of is the one the rest of the film is for.",
-  { push: 1, hand: true, reach: true, note: "the push changes adjacency and nothing else" },
+swScene("4/4", "Bring the halves together",
+  "Now bring the two halves together \u2014 that is lock one, and it is the whole of what the signal will turn out to do. Watch what it does and does not do. It does not touch either wedge. It does not force either arm. The only thing it changes is what is next to what.\n\nAnd the first parts to come within reach of each other are not the arms. It is the two wedges. The panel stops here, one move short of closing, because the move it stops short of is the one the rest of the film is for.",
+  { push: 1, hand: true, reach: true, note: "lock one is open · adjacency changed, and nothing else" },
   { note: "Two things to carry out of this panel, one of them a question. The question: two wedges are within reach of each other and nothing has yet made either let go of the arm it is holding. The film answers that in its own parts, in scene 7, and the part of the answer no model here states is drawn dashed. The other thing is what is missing from the drawing. A switch you can buy springs back when you let go of it. No spring is drawn on this panel, and that is not an omission \u2014 scene 13 is where the film goes looking for one.",
     note2: "The answer has a shape worth naming, because it is not special to JAK2, and the name belongs on this panel rather than in the film\u2019s own cast. Call it a Griffwechsel, a change of grip: the output is already built and competent; it is held off by a part of itself; the signal does no work on the switch at all, and only changes what each brake is next to; and the brake lets go because it is offered a hold it prefers. Nothing broken, nothing spent, nothing made. It is a name in this register and not a term in a model \u2014 no Hamburg file says Griffwechsel, and the step it names is the dashed part of scene 7, not the rule." });
 
@@ -886,19 +896,24 @@ scene({ act: 2, n: 15, title: "No hormone", of: [of("schaltwerk", "jak2-v617f", 
          w.inset = { x: 24, y: 380, lines: ["mix : JAK2(res617=F) * 2,", "      EpoR * 2, ATP * 2", "no EPO anywhere in the picture"] }; return w; });
 
 scene({ act: 2, n: 16, title: "The brake lets go on its own", of: [of("schaltwerk", "jak2-v617f", "V617F")],
-  cap: "The brake comes off with no hormone anywhere, and this is why \u2014 it is the same contest as scene 7, with the other term changed.\n\nScene 7 was a contest between two holds: a wedge on its own arm, or a wedge on the other wedge. The hormone won that contest WITHOUT TOUCHING EITHER HOLD. It changed how often the better one was on offer, and nothing else. The letter cannot do that. 617 is buried in the wedge, nowhere near the receptor and nowhere near the hormone, so it has no way to change what is next to what. It does the only other thing there is to do to a contest between two holds: it changes the holds. Either the wedge now grips its own arm worse, or the two wedges now grip each other better.\n\nAnd that is enough, because the opportunity was already there. NOTHING NEW HAS BEEN ADDED TO THIS CELL. The receptors were already standing side by side before any hormone \u2014 scene 3. The pair was already turning through its angles and the two wedges were already sweeping past each other, now and then, for an instant \u2014 scene 6, with no hormone in the picture. In a healthy kinase those instants come to nothing: the trade is barely worth making and the encounter is far too short. Change one letter and the same brief encounter is now worth it. The hormone\u2019s job has not been done by something else. The hormone\u2019s job has stopped being necessary.",
-  note: "That is what \"stuck on\" means here: not a kinase holding on to something, but a kinase that spends its time open with nothing having asked. Notice the pair: the tails are where scene 3 left them. Nothing has arrived to hold the receptors at any angle, so the film does not draw them turned in \u2014 doing that would take a side on the question scene 16b is about to put to you.",
+  sourced: "that the mutant pseudokinase does BOTH jobs — it is the hold that opens the brake and the hold that makes the pair",
+  cite: "Wilmes et al., Science 2020 · 10.1126/science.aaw3242 · Fig. 3: JAK2 V617F drives ligand-independent dimerisation of EpoR, TpoR and GHR, and it does so THROUGH THE PSEUDOKINASE DOMAIN — it even dimerises a TpoR whose whole extracellular domain has been deleted. Read with Bandaranayake 2012 at scene 14: the mutation stiffens α-helix C, which is part of that same interface",
+  cap: "The brake comes off with no hormone anywhere, and this is why — it is the same contest as scene 7, with the other term changed.\n\nScene 7 was a contest between two holds: a wedge on its own arm, or a wedge on the other wedge. The hormone won that contest WITHOUT TOUCHING EITHER HOLD — it made the pair, so that the better hold was on offer at all, and changed nothing else. The letter cannot do that. 617 sits where the two wedges would touch, and what it does is make that hold stronger.\n\nAND ONE CHANGE DOES BOTH JOBS, which is the whole of act II. A stickier wedge wins the contest against the arm — lock two. And because that same stickiness is one of the three holds from scene 6, a stickier wedge also pulls two receptors together and keeps them there — lock one. The hormone needed to be a separate object to open lock one. The mutation does not: it opens both with one letter, from the inside.",
+  note: "Notice the pair, and notice that nothing outside the cell is holding it. In act I the receptors were together because EPO was the third hold. Here there is no EPO and they are together anyway, because the mutant wedges are strong enough to be the hold themselves. That is not a guess the film is making to keep the picture tidy: it is measured, one molecule at a time, in living cells, and it works even on a receptor with its whole outside piece cut off — which is as clean a demonstration as this subject offers that the pulling is coming from the inside.",
   note2: "One place the rule is blunter than the cell, and the film will not quietly correct it. Read literally, V617F needs one molecule and nothing else, which would mean a mutant kinase releases its own brake anywhere, in free solution, with no receptor at all. That is not what happens: the mutation still needs a standing receptor pair to act on, which is why one letter in a kinase that is in every cell produces a disease of the marrow rather than of everything. The file says as much in its own prose \u2014 it declines to claim the brake is only in cis, and notes that the two wedges may pair \u2014 but the rule it ships does not. This is not a hole in the models of the kind the closing card lists: it is the opposite, a model saying more than the cell does, and this film has no register for that. The fix belongs to Schaltwerk." },
   w => { w.jak[0].brake = w.jak[1].brake = "open";
          w.inset = { x: 24, y: 380, lines: ["enabled at step 0: V617F × 2", "left side: one molecule", "release (two molecules) never needed"], color: T.group }; return w; });
 
 scene({ act: 2, n: "16b", title: "The same switch, broken", of: [], analogy: AN16,
-  cap: "Two ways to break the same switch \u2014 and they are not two unrelated guesses. They are the two terms of the contest scene 16 just described, one each.\n\nA hold loses either because it got worse or because its rival got better, and that is the whole list. In A the hold on the arm got worse: the wedge no longer grips. Nothing is holding the arms apart, so they fall together on their own, and no push was ever needed. In B the hold on the arm is as good as it ever was and the rival got better: the two wedges have become sticky to each other, so they reach across with nothing bringing them and let go of the arms as they pair up \u2014 the push is coming from inside. Both end closed with no hand anywhere. Both end closed for good. The letter that changed in scene 14 sits exactly where you would go to cause either one, and the structure literature carries both readings.",
-  note: "The models in this film say neither. They have one rule that opens the brake on one molecule, and that rule is silent about which of these two pictures it is drawing. This is the only place in the film where you are shown two answers instead of one, because two is the honest number." },
+  sourced: "which of the two readings is the supported one: B",
+  cite: "Wilmes et al., Science 2020 · 10.1126/science.aaw3242 · Fig. 3: JAK2 V617F drives ligand-independent dimerisation of EpoR, TpoR and GHR, and it does so THROUGH THE PSEUDOKINASE DOMAIN — it even dimerises a TpoR whose whole extracellular domain has been deleted. Read with Bandaranayake 2012 at scene 14: the mutation stiffens α-helix C, which is part of that same interface",
+  cap: "Two ways to break the same switch — and they are not two unrelated guesses. They are the two terms of the contest scene 16 just described, one each.\n\nA hold loses either because it got worse or because its rival got better, and that is the whole list. In A the hold on the arm got worse: the wedge no longer grips. Nothing is holding the arms apart, so they fall together on their own, and no push was ever needed. In B the hold on the arm is as good as it ever was and the rival got better: the two wedges have become sticky to each other, so they reach across with nothing bringing them and let go of the arms as they pair up — the push is coming from inside. Both end closed with no hand anywhere. Both end closed for good.\n\nWHEN THIS PANEL WAS DRAWN THE FILM COULD NOT CHOOSE BETWEEN THEM. IT CAN NOW, AND THE ANSWER IS B. Measured one molecule at a time in living cells, the mutant drives receptors into pairs through the wedge, and it does it even to a receptor with its whole outside piece removed.",
+  note: "A has not been refuted and is probably also happening — the mutation does weaken the wedge’s hold on its own arm. What settles the panel is that A ALONE WOULD BE USELESS. A kinase whose brake has fallen off still needs a second kinase to reach, and A does nothing about finding one. B does both at once: the same stickiness that beats the arm is the thing that drags the two receptors together. The film drew the right answer as one of two guesses and had no way to tell; the blue line is how it can tell now.",
+  note2: "The models in this film still say neither. They have one rule that opens the brake on one molecule, and that rule is silent about which of these two pictures it is drawing — which is now a sharper complaint than it was, because the question is no longer open in the literature. This is a model that cannot express an answer somebody has." },
   w => { w.level = "switch"; w.camera = FULL; w.inset = null;
-         w.sw = { head: "two ways to break the same switch \u00b7 no hand in either picture",
+         w.sw = { head: "two ways to break the same switch \u00b7 no hand in either picture \u00b7 B is the one the measurements pick",
                   panels: [SWP({ x: 268, w: 400, tag: "A", wedge: "loose", arms: "free", note: "the wedge has let go of its arm \u00b7 the posts never moved" }),
-                           SWP({ x: 732, w: 400, tag: "B", push: 1, wedge: "hold", arms: "free", pull: true, note: "the wedges have taken hold of each other" })] };
+                           SWP({ x: 732, w: 400, tag: "B", push: 1, wedge: "hold", arms: "free", pull: true, note: "the wedges have taken hold of each other \u2014 and that same hold is what pulled the posts in" })] };
          return w; });
 
 const AGAIN = "again, without the hormone";

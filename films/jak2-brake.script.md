@@ -654,6 +654,81 @@ describes the resting contact as each pseudokinase sitting on **the partner's** 
 domain, with the ligand **separating** them (Brooks et al., *Science* 2014,
 10.1126/science.1249783), which is the mirror image of what scene 7 draws. Scene 7 is
 the next revision.
+## The analogy and act II, rebuilt 2026-11-13
+
+The last two pieces the mechanism correction reached. Both were drawing the old premise.
+
+### The analogy panel: one lock became two
+
+**Scene 0 frame 3 was "A switch that cannot close"** — two posts in one frame, and what
+keeps the arms apart is *the wedge on each side, leaning on its own arm*. One lock. It is
+now **"A switch in two halves"**, with the posts drawn far apart (`push: -1.0`, the same
+separation parameter run the other way, so no new drawing code):
+
+> **TWO THINGS ARE WRONG WITH THIS SWITCH AND YOU HAVE TO FIX BOTH.** First, the halves
+> are nowhere near each other, and nothing is bringing them. Second, even if they were
+> side by side, each arm is held back by the wedge leaning on it. Two locks, in series,
+> and opening one does nothing on its own.
+
+**Frame 4 needed almost nothing**, which is a good sign about the analogy: *"push the two
+posts together — it does not touch either wedge, it does not force either arm, the only
+thing it changes is what is next to what"* was already the right mechanism. It is now
+**"Bring the halves together"** and names itself as lock one.
+
+**And the analogy is better for it**, because the two locks map exactly onto the film:
+scene 3 is the distance, scenes 4–5 are the wedge, scene 6 opens lock one, scene 7 opens
+lock two. It also earns the panel's own rule — an analogy may not settle what the models
+leave open — more cleanly than before: it now poses *two* questions and answers neither.
+
+### Act II: panel B was right, and it is the one that does the work
+
+**Scene 16b offered two readings of what the one letter does** and said the models say
+neither. The measurements say **B**.
+
+> **Wilmes et al., Science 2020, Fig. 3.** JAK2 V617F drives ligand-independent
+> dimerisation of EpoR, TpoR and GHR, and it does so **through the pseudokinase domain** —
+> it even dimerises a TpoR whose entire extracellular domain has been deleted.
+
+Read with Bandaranayake 2012, already SOURCED at scene 14: the mutation stiffens
+**α-helix C**, which is part of that same interface. **Stiffer helix → better wedge-to-
+wedge hold → receptors pair without the hormone → signal.** One chain, every link
+published.
+
+**A is not refuted and is probably also happening.** What settles the panel is that **A
+alone would be useless**: a kinase whose brake has fallen off still needs a second kinase
+to reach, and A does nothing about finding one. B does both jobs at once. That argument
+is in the frame's note, because it is the kind of reasoning a reader should be able to
+check rather than take.
+
+### What that gave scene 16, and it is the best sentence act II has had
+
+The two acts now join through one quantity instead of two stories:
+
+> **AND ONE CHANGE DOES BOTH JOBS, which is the whole of act II.** A stickier wedge wins
+> the contest against the arm — lock two. And because that same stickiness is one of the
+> three holds from scene 6, a stickier wedge also pulls two receptors together and keeps
+> them there — lock one. The hormone needed to be a separate object to open lock one. The
+> mutation does not: it opens both with one letter, from the inside.
+
+Scene 16's note used to say *the tails are where scene 3 left them; nothing has arrived to
+hold the receptors at any angle*. Under the rebuilt scene 3 that would mean the receptors
+are far apart and nothing could happen at all. They are together in act II — and nothing
+outside the cell put them there.
+
+### The complaint about the models got sharper, not softer
+
+16b's closing note used to read *the models say neither, and two is the honest number.*
+It now reads: the models still say neither, **and that is a worse problem than it was**,
+because the question is no longer open in the literature. **This is a model that cannot
+express an answer somebody has** — which is the single most actionable item this film has
+produced for Schaltwerk.
+
+### One UI thing the register forced
+
+Scene 16b is the first frame to sit in **two registers at once** — an analogy that also
+carries a citation. The badges were each absolutely positioned at the same corner and
+landed on top of each other. They are now a flex column, and the switch panel's head line
+moved below the panels to make room.
 
 ## Notes for the review
 
