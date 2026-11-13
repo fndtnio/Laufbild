@@ -33,6 +33,10 @@
   .beyond-tag.show { display: block; }
   .analogy-tag { position: absolute; right: 10px; top: 8px; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-soft); border: 1.5px solid var(--ink-soft); padding: 3px 7px; display: none; }
   .analogy-tag.show { display: block; }
+  /* the fourth register. SOLID, deliberately: dashing would say uncertain, and this is
+     not uncertain — it is unmodelled. Blue because it is not ours. */
+  .sourced-tag { position: absolute; right: 10px; top: 8px; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #4f7fb3; border: 1.5px solid #4f7fb3; padding: 3px 7px; display: none; }
+  .sourced-tag.show { display: block; }
   aside { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
   .panel-label { display: flex; justify-content: space-between; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-soft); }
   .cap { flex: 1; min-height: 0; overflow: auto; background: var(--card); border: 2px solid var(--ink); padding: 14px 16px; box-shadow: 4px 4px 0 var(--ink-faint); }
@@ -44,6 +48,7 @@
   .cap .of a { color: var(--plain); }
   .cap .of .b { color: var(--group); }
   .cap .of .a { color: var(--ink-soft); }
+  .cap .of .s { color: #4f7fb3; }
   .cap ul { padding-left: 18px; margin: 0; font-size: 12.5px; line-height: 1.6; }
   .cap ul a { color: var(--plain); }
   .nav { display: flex; align-items: center; gap: 10px; }
@@ -73,6 +78,7 @@
     <div class="tag" id="tag"></div>
     <div class="beyond-tag" id="beyondTag">dashed · not in any model here (which is not the same as unknown)</div>
   <div class="analogy-tag" id="analogyTag">analogy · a made object, not a claim about molecules</div>
+  <div class="sourced-tag" id="sourcedTag">sourced · solid · published, and in no model here</div>
   </div>
   <aside>
     <div class="panel-label"><span id="num"></span><span id="act"></span></div>
@@ -91,6 +97,11 @@
 "use strict";
 const T = { paper: "#f7f2e6", card: "#fbf8ef", ink: "#22304a", soft: "#8a92a3", faint: "#d6d2c8",
             group: "#c8442a", plain: "#2a8a8c", hot: "#c9a227", water: "#4f7fb3", violet: "#7a5ea6", none: "none" };
+// The four registers, as strokes. Solid ink = a picture of a model. Dashed vermilion
+// (T.group) = BEYOND, past what any file says. Flat grey on its own panel = ANALOGY.
+// SOLID BLUE = SOURCED: published, checkable, and in no model here. Solid on purpose —
+// dashing it would file a crystal structure as a guess.
+const SRC = "#4f7fb3";
 const MONO = "'IBM Plex Mono', monospace", SERIF = "'Fraunces', serif";
 // Where the sibling players live. Served by ./serve.sh the Hamburg root is two
 // levels up. Hosted on fndtn.io the languages sit under /languages/<lang>/play/,
@@ -152,7 +163,8 @@ function base() {
     turn: false,         // scene 6: the tails turning in, dashed
     pair: null,          // scene 7: the two brakes up close: fit | hold (dashed)
     epoFaces: false,     // scene 6: the hormone's two unlike binding faces, up close (dashed)
-    rock: null,          // scene 6: the pair turning through its angles, unheld: {reach}
+    glues: null,         // scene 6: what would hold two receptors together: {n: 2|3}
+    drift: null,         // scene 3: two separate receptors meeting and parting: {apart}
     handoff: null,       // scene 4: the pass drawn up close on JH1, dashed: {phase: hold|pass|release, c}
     sw: null,            // scenes 0 and 16b: the analogy panel, {head, panels: [...]}
     armGhost: false,     // scene 4 frame 5: the working shape drawn dashed beside the held arm
@@ -186,11 +198,12 @@ function jakBeads(w, i) {
                    : { x: a.x - d * 26, y: a.y + 104 };           // angled away: the held shape
   const armAt = y => J.x + (tip.x - J.x) * (y - J.y) / (tip.y - J.y);
   const w1 = a.y + 58, w2 = a.y + 92, t = 22;                     // the wedge's extent along the arm, and its thickness
-  // open: swung in and UP, clear of the arm. The inner face sits 31 from the chain, which
-  // is exactly half the 62 the tails leave between them ONCE THE HORMONE HAS TURNED THEM —
-  // so in act I the two faces meet, and in act II, where nothing turned anything and the
-  // tails are 90 apart, the same swing leaves a gap. The drawing must keep that difference:
-  // a mutant brake is off its own arm and still has nothing to hold.
+  // REVERTED 2026-11-13, the same day, after three papers arrived — see the script's review
+  // notes. Held: the wedge lies along ITS OWN arm (the PK–TK inhibitory complex). Open: it
+  // swings IN and UP, clear of the arm, to meet the other wedge. The inner face sits 31 from
+  // the chain, half the 62 the tails leave once the hormone has brought them together, so in
+  // act I the two faces meet; in act II, where the tails are 90 apart, the same swing leaves
+  // a gap, and the drawing must keep that difference.
   const wedge = open
     ? [a.x + d * 31, a.y + 44, a.x + d * 31, a.y + 76, a.x + d * 9, a.y + 76, a.x + d * 9, a.y + 44, a.x + d * 31, a.y + 44]
     : [armAt(w1), w1, armAt(w2), w2, armAt(w2) + d * t, w2, armAt(w1) + d * t, w1, armAt(w1), w1];
@@ -256,7 +269,7 @@ function layoutMembrane(w, push) {
       }
     }
   });
-  if (w.turn) push(TX("turnL", recTail(w, 0).x - 58, 250, "held here \u00b7 every other angle now costs a grip", { anchor: "end", size: 8, fill: T.group }));
+  if (w.turn) push(TX("turnL", recTail(w, 0).x - 58, 250, "held together \u00b7 and it is a sum, not a push", { anchor: "end", size: 8, fill: T.group }));
   // EPO
   if (w.epo.present) {
     if (w.epo.bridged) {
@@ -320,11 +333,12 @@ function layoutMembrane(w, push) {
     if (w.rebrake) push(C(`rb${i}`, b.jh2.x, b.jh2.y, 19, { fill: "none", stroke: T.group, dash: "4 3", sw: 1.5 }));
   });
   // scene 6, frame 1: the hormone is ONE RIGID MOLECULE WITH TWO UNLIKE FACES, and the
-  // angle between them does not change. Drawn dashed-register (it is a shape, and no file
-  // here has a shape): the model has the binding as one rule, `bridge`, and says nothing
-  // about why only one arrangement of the pair will take it.
+  // angle between them does not change. SOURCED, not dashed, as of 2026-11-13: this is
+  // not a hole, it is a 1.9 A crystal structure with two measured affinities a thousand
+  // apart (Syed 1998), and the model's silence about it is OUR gap and not the field's.
+  // The labels take the sourced colour; the hormone's body keeps its cast gold.
   if (w.epoFaces) {
-    const G = T.group, y0 = 22, y1 = 48;
+    const G = SRC, y0 = 22, y1 = 48;
     push(R("efBody", 438, y0, 124, y1 - y0, { rx: 6, fill: "#f3e3b1", stroke: T.hot, sw: 2 }));
     push(TX("efL", 500, y0 + 17, "EPO", { size: 11, fill: "#8a6d10", weight: 500 }));
     // the two feet: one reaches its chain and seats on it, the other barely gets there
@@ -336,28 +350,52 @@ function layoutMembrane(w, push) {
     push(TX("efLL", 568, 71, "barely holds this one", { anchor: "start", size: 7, fill: G }));
     push(TX("efNote", 500, 4, "one molecule, two unlike faces — and the angle between them does not change", { size: 7, fill: G, font: SERIF, italic: true }));
   }
-  // scene 6, frame 2: nothing is holding the pair at any angle. It is being turned through
-  // all of them by heat, and in a few of them the two kinases are briefly within reach.
-  if (w.rock) {
-    push(TX("rockL", 500, 56, "nothing is holding it — heat is turning the pair through every angle", { size: 11, fill: T.group, font: SERIF, italic: true }));
-    if (w.rock.reach) {
-      const b0 = jakBeads(w, 0), b1 = jakBeads(w, 1);
-      push(L("rockR", b0.jh2.x + b0.dir * 16, b0.jh2.y, b1.jh2.x + b1.dir * 16, b1.jh2.y, { dash: "4 3", stroke: T.hot, sw: 1.5 }));
-      push(TX("rockRL", 500, b0.tip.y + 46, "in this one the two wedges — not the arms — are briefly within reach", { size: 10, fill: T.hot, font: SERIF, italic: true }));
-    }
+  // SCENE 3: they are not a pair. Two separate molecules drifting in a two-dimensional
+  // liquid, meeting and parting. The measure says how far apart, because the distance is
+  // the whole of why nothing happens.
+  if (w.drift) {
+    const t0 = recTail(w, 0), t1 = recTail(w, 1);
+    push(L("driftM", t0.x + 26, 120, t1.x - 26, 120, { dash: "4 3", stroke: T.soft, sw: 1.2, marker: 1 }));
+    push(TX("driftL", 500, 108, w.drift.near ? "close, for a moment" : "two separate molecules \u00b7 they meet and part all day",
+            { size: 10, fill: T.soft, font: SERIF, italic: true }));
   }
-  // scene 7, the pair up close: the two brakes fit each other (dashed), then hold each other (dashed)
+  // SCENE 6, FRAME 2: WHAT WOULD HOLD TWO OF THEM TOGETHER. Three weak glues, drawn as
+  // brackets where each one acts. Two of them exist already and are not enough; the
+  // hormone is the third. This frame is the film's arithmetic, and it replaced a frame
+  // that drew a pre-formed pair rocking through angles — which no pair does, because at
+  // rest there is no pair. See the script's review notes, 2026-11-13.
+  if (w.glues) {
+    const b0 = jakBeads(w, 0), b1 = jakBeads(w, 1), G = T.group, on = w.glues.n;
+    const bracket = (id, x0, x1, y, lbl, col, lift) => {
+      push(L(id + "a", x0, y, x0, y + lift, { stroke: col, sw: 1.5, dash: "3 2" }));
+      push(L(id + "b", x1, y, x1, y + lift, { stroke: col, sw: 1.5, dash: "3 2" }));
+      push(L(id + "c", x0, y, x1, y, { stroke: col, sw: 1.5, dash: "3 2" }));
+      push(TX(id + "L", (x0 + x1) / 2, lift < 0 ? y + 11 : y - 7, lbl, { size: 8, fill: col, font: SERIF, italic: true }));
+    };
+    bracket("g1", b0.jh2.x + b0.dir * 12, b1.jh2.x + b1.dir * 12, b0.jh2.y - 26,
+            "1 \u00b7 the two brakes, when they touch", SRC, 20);
+    bracket("g2", recTail(w, 0).x + 20, recTail(w, 1).x - 20, 236,
+            "2 \u00b7 the chains, where they cross the membrane", SRC, 16);
+    if (on >= 3) bracket("g3", recTop(w, 0) - 10, recTop(w, 1) + 10, 98, "3 \u00b7 the hormone, across both heads", T.hot, -11);
+    push(TX("glueSum", 500, b0.tip.y + 40,
+            on >= 3 ? "three weak holds, added together \u2014 and now it is enough to stay"
+                    : "two weak holds, and together they are not enough to stay",
+            { size: 10.5, fill: on >= 3 ? T.hot : T.group, font: SERIF, italic: true }));
+    if (on < 3) push(TX("glueSum2", 500, b0.tip.y + 54,
+            "not because they are feeble \u2014 because two receptors are almost never in the same place",
+            { size: 8.5, fill: T.soft, font: SERIF, italic: true }));
+  }
   if (w.pair) {
     const b0 = jakBeads(w, 0), b1 = jakBeads(w, 1), G = T.group;
     if (w.pair === "fit") {
-      push(L("pairFit", b0.jh2.x + b0.dir * 14, b0.jh2.y, b1.jh2.x + b1.dir * 14, b1.jh2.y, { dash: "3 3", stroke: G, sw: 1.5 }));
-      push(TX("pairNote", 500, b0.tip.y + 18, "along each arm, the hold it has \u00b7 across the middle, the hold on offer", { size: 6.5, fill: G, font: SERIF, italic: true }));
-      push(TX("pairNote2", 500, b0.tip.y + 29, "the one across fits better, and always did", { size: 6.5, fill: G, font: SERIF, italic: true }));
+      push(L("pairFit", b0.jh2.x + b0.dir * 14, b0.jh2.y, b1.jh2.x + b1.dir * 14, b1.jh2.y, { dash: "3 3", stroke: SRC, sw: 1.5 }));
+      push(TX("pairNote", 500, b0.tip.y + 18, "along each arm, the hold it has · across the middle, the hold on offer", { size: 6.5, fill: G, font: SERIF, italic: true }));
+      push(TX("pairNote2", 500, b0.tip.y + 29, "the one across fits better, and always did", { size: 6.5, fill: SRC, font: SERIF, italic: true }));
     } else {
       const cx = (b0.jh2.x + b1.jh2.x) / 2;
-      push({ id: "pairHold", k: "e", cx, cy: b0.jh2.y, rx: Math.abs(b1.jh2.x - b0.jh2.x) / 2 + 23, ry: 24, fill: "none", stroke: G, sw: 1.5, dash: "3 3" });
-      push(TX("pairNote", cx, b0.tip.y + 18, "each wedge now holds the other — and both arms have fallen into line", { size: 6.5, fill: G, font: SERIF, italic: true }));
-      push(TX("pairNote2", cx, b0.tip.y + 29, "nothing latched \u00b7 this is where they now spend their time", { size: 6.5, fill: G, font: SERIF, italic: true }));
+      push({ id: "pairHold", k: "e", cx, cy: b0.jh2.y, rx: Math.abs(b1.jh2.x - b0.jh2.x) / 2 + 23, ry: 24, fill: "none", stroke: SRC, sw: 1.5, dash: "3 3" });
+      push(TX("pairNote", cx, b0.tip.y + 18, "each wedge now holds the other — and both arms have fallen into line", { size: 6.5, fill: SRC, font: SERIF, italic: true }));
+      push(TX("pairNote2", cx, b0.tip.y + 29, "nothing latched · this is where they now spend their time", { size: 6.5, fill: G, font: SERIF, italic: true }));
     }
   }
   // ATP
@@ -651,6 +689,11 @@ const of = (tool, model, what) => ({ tool, model, what });
 const SCENES = [];
 let prevW = null;
 function scene(s, build) {
+  // THE FOURTH REGISTER CARRIES A CITATION OR IT IS NOT THE FOURTH REGISTER.
+  // Without this check `sourced` decays into "things the author is fairly sure of",
+  // which is what `beyond` already covers honestly. Same rule as Nordstern's `src`:
+  // a claim that says it is sourced has to carry what it read.
+  if (s.sourced && !s.cite) throw new Error(`scene ${s.n}${s.sub ? " " + s.sub : ""}: \`sourced\` with no \`cite\` — mark it \`beyond\` or find the paper`);
   const w = build(prevW ? clone(prevW) : base());
   prevW = w;
   // a loop is a short cycle of worlds the film replays while the reader stays on this frame
@@ -659,7 +702,10 @@ function scene(s, build) {
 }
 const Z_LEFT = { x: 226, y: 282, w: 310, h: 173.6 };   // the left kinase with its labels; the picture is clipped to the camera
 const FULL = { x: 0, y: 0, w: 1000, h: 560 };
-const Z_PAIR = { x: 345, y: 282, w: 310, h: 173.6 };   // both kinases, after the tails have turned
+const Z_PAIR = { x: 345, y: 282, w: 310, h: 173.6 };   // both kinases, after the tails have turned.
+// Dropped 18px on 2026-11-13: the revised scene 7 puts its two stage lines BELOW the arm
+// tips (the subject moved from the middle of the pair to the tips), and at the old height
+// they sat on top of the arms. Same size, same aspect, lower.
 const Z_JH1 = { x: 360, y: 384, w: 190, h: 106.4 };   // JH1 of the left kinase, after scene 3
 const Z_EPO = { x: 325, y: -16, w: 350, h: 196 };     // the hormone itself, above the membrane
 
@@ -711,9 +757,20 @@ scene({ act: 1, n: 2, title: "Dock", of: [of("schaltwerk", "jak2-brake", "dock")
   cap: "A kinase hangs on each receptor's tail, inside the cell. It will stay there." },
   w => { w.jak[0].docked = w.jak[1].docked = true; return w; });
 
-scene({ act: 1, n: 3, title: "Pair", of: [of("schaltwerk", "jak2-brake", "pair")],
-  cap: "The two receptors stand together before any hormone arrives, and they stay that way. (The model says this; so does the structure work: EpoR is pre-paired.) Note what has NOT been settled by their standing together: nothing yet holds them at any particular angle to each other, and the angle is what the rest of this act turns on." },
-  w => { w.rec[0].x = 455; w.rec[1].x = 545; return w; });
+const drift = (a, near) => w => { w.camera = FULL; w.labels = true; w.rec[0].x = 500 - a; w.rec[1].x = 500 + a;
+                                  w.drift = { near }; return w; };
+scene({ act: 1, n: 3, sub: "1/2", title: "Not a pair", of: [of("schaltwerk", "jak2-brake", "pair: a rule that makes a pair \u2014 and says nothing about when")],
+  sourced: "that the receptors are SEPARATE before the hormone, at the density a real cell carries",
+  cite: "Abraham et al., Sci Adv 2024 \u00b7 10.1126/sciadv.adl2097 \u00b7 counted one molecule at a time on living cells at ~2\u20133.5 complexes per \u00b5m\u00b2: 100% monomeric before Epo, 50% dimeric after. Same answer for three receptors in Wilmes et al., Science 2020 \u00b7 10.1126/science.aaw3242",
+  cap: "There is no pair. Each receptor is a separate molecule, and the membrane it sits in is a liquid \u2014 so it is drifting, all the time, in a sheet two molecules thick. The two of them meet, and part, and meet again, all day.\n\nAnd they are thin on the ground. Counted on a living cell there are a couple of these per square micrometre, which means a receptor spends almost all of its life with no other receptor anywhere near it. THAT is the thing standing between the hormone and the cell, and it is not a lock or a clamp. It is a distance.\n\nThis picture keeps moving while you watch; step on when you have seen it.",
+  note: "THIS FRAME REPLACED ONE THAT SAID THE OPPOSITE, on 2026-11-13. The film used to open act I with the two receptors standing together before any hormone arrived, on the strength of a crystal structure of the receptor's outside piece on its own. Counted in living cells, that is wrong: they are monomers. The correction matters more than a detail, because the old version made the hormone's job a matter of ANGLE, and the real job is to make a pair at all.",
+  loop: [drift(195, false), drift(110, false), drift(55, true), drift(140, false), drift(210, false), drift(85, true)] },
+  drift(200, false));
+
+scene({ act: 1, n: 3, sub: "2/2", title: "A moment together", of: [of("schaltwerk", "jak2-brake", "pair")],
+  cap: "Here is one of those moments. Two receptors happen to be side by side, each with its kinase hanging underneath, and for as long as it lasts everything the next four scenes look at is inside it.\n\nNothing is holding them there. In a moment they drift apart again, and the question the rest of act I answers is how a cell makes a moment like this last long enough to be worth something.",
+  note: "The model has one rule, `pair`, and it says two receptors can come together. It does not say when, or how often, or for how long \u2014 and how often and how long are the whole mechanism. The rule is true and it is not the answer." },
+  w => { w.rec[0].x = 455; w.rec[1].x = 545; w.drift = { near: true }; return w; });
 
 scene({ act: 1, n: 4, sub: "1/5", title: "What a kinase does", of: [of("schaltwerk", "jak2-brake", "the kinase domain, JH1")],
   cap: "The kinase under each receptor, JAK2, is one long chain of amino acids folded into parts. Two of the parts matter here. JH1 is the working part, and its work is a hand-off it repeats over and over: hold an ATP and a target protein side by side for an instant, let one phosphate jump from the ATP onto the target, let both go, and do it again. A pass takes a fraction of a second; a working kinase makes thousands. It joins nothing permanently and keeps nothing: the only lasting result is the mark on the target. To make the pass the arm has to pull into one particular shape that lines the two up — and this arm is not in that shape. The wedge beside it is JH2, lying against it. Look at the angle. That is the whole of what \"off\" means here." },
@@ -731,40 +788,53 @@ scene({ act: 1, n: 4, sub: "4/5", title: "Let go, and again", of: [of("schaltwer
   loop: [2, 3].flatMap(c => ["hold", "pass", "release"].map(ph => handoff(ph, c))) },
   handoff("release", 1));
 
-scene({ act: 1, n: 4, sub: "5/5", title: "The brake", of: [of("schaltwerk", "jak2-brake", "the brake has two values: braked, open")], beyond: "the contact between JH2 and JH1 (known from structures, not modelled here)",
+scene({ act: 1, n: 4, sub: "5/5", title: "The brake", of: [of("schaltwerk", "jak2-brake", "the brake has two values: braked, open")], beyond: "the contact between JH2 and JH1 — a CANDIDATE for the blue register: it is known from structures and this film has not yet put a paper against it",
   cap: "JAK2 carries its own brake, and the brake is the wedge. JH2 is a second part of the same chain, shaped like a kinase but unable to work as one. Its long face lies against the arm and holds it at an angle that cannot make the pass, so no phosphate moves — the dashed arm is the shape it would take if nothing were on it. Note what the wedge is NOT doing: it is not keeping ATP away. ATP is in the mix the whole time, right there beside the arm; what is missing is a hand in the shape to close round it. And it is a brake, not a lock — nothing is bolted. It holds by sticking, the way two shapes that fit stay together, and a kinase left alone is held this way nearly all the time. Nothing outside the kinase is doing it. Braked is its resting state." },
   w => { w.camera = Z_LEFT; w.handoff = null; w.showContact = true; w.armGhost = true; return w; });
 
 scene({ act: 1, n: 5, title: "Nothing happens", of: [of("schaltwerk", "jak2-brake", "what can happen next: nothing")],
-  cap: "Everything is in place and nothing fires. A braked kinase is intact and waiting. This is the resting state of a healthy cell, and it is held by nothing but the kinase's own brake." },
+  cap: "Everything is in place and nothing fires. A braked kinase is intact and waiting. This is the resting state of a healthy cell.",
+  note: "And it is held shut by TWO things, not one, which the film used to get wrong here. The brake is the obvious one. The other is scene 3: this arrangement is a passing accident, and in a moment the two receptors drift apart again. A cell at rest is not a machine with the handbrake on. It is a machine whose two halves are hardly ever in the same place, each of which ALSO has the handbrake on." },
   w => { w.camera = FULL; w.jak[0].zoom = false; delete w.showContact; w.armGhost = false; w.inset = { x: 24, y: 380, lines: ["enabled firings: none", "release needs EPO on the receptor", "transphos needs an open brake"] }; return w; });
 
-const B6 = "the shape of the hormone, and the pair turning through its angles (from structure work; the model has the binding as one rule and says nothing about shape or motion)";
-scene({ act: 1, n: 6, sub: "1/3", title: "Two faces, not one", of: [of("schaltwerk", "jak2-brake", "bridge: the hormone binds across both receptors")], beyond: B6,
+const B6 = "the pair turning through its angles — the model has the binding as one rule and says nothing about motion (the hormone's SHAPE left this list on 2026-11-13: it is sourced, see the blue list)";
+scene({ act: 1, n: 6, sub: "1/3", title: "Two faces, not one", of: [of("schaltwerk", "jak2-brake", "bridge: the hormone binds across both receptors")],
+  sourced: "the hormone's two unlike binding faces, and that orientation — not dimerisation — is what signals",
+  cite: "Syed et al., Nature 1998 · 10.1038/26773 · EPO–EPOR at 1.9 Å; site 1 Kd ~nM, site 2 Kd ~1 µM; other ligands that merely dimerise the receptor work far less efficiently",
   cap: "Camera up, above the membrane, onto the hormone itself. EPO is one small protein and it has two binding faces that are not the same. One grips a receptor chain tightly. The other barely holds the second chain at all. Both are parts of one rigid molecule, so the angle between them does not change. That asymmetry is the whole of what follows: a hormone that was the same on both sides could hold the two chains in any arrangement. This one can only hold them in one." },
   w => { w.camera = Z_EPO; w.inset = null; w.epoFaces = true; w.labels = false; return w; });
 
 // The pair turning through its angles: the film's second and last loop, because "nothing
 // is holding it" is the one thing a still frame cannot say. tilt 1 is the angle EPO will
 // take, and it is the only one in the cycle where the two kinases come within reach.
-const rock = t => w => { w.camera = FULL; w.epoFaces = false; w.labels = true; w.rec[0].tilt = w.rec[1].tilt = t; w.rock = { reach: t >= 1 }; return w; };
-scene({ act: 1, n: 6, sub: "2/3", title: "Nothing is holding it", of: [of("schaltwerk", "jak2-brake", "pair: the two receptors are together — no rule says at what angle")], beyond: B6,
-  cap: "Camera back out, and no hormone has arrived. The two receptors are already side by side, as scene 3 said. What scene 3 did not say is that nothing holds them at any particular angle. They are stiff chains through a membrane, and heat is turning them, so the pair is working its way through every arrangement it can reach, over and over, and the tails and the kinases swing with them. Watch the two wedges, not the arms. In most of these arrangements they are nowhere near each other. In one of them they pass briefly within reach. Nothing has chosen it; it is one of the angles the pair visits, and it is visiting all of them anyway. This picture keeps moving while you watch; step on when you have seen it.",
-  loop: [-1.0, 0.4, 1.0, -0.6, 0.1, -0.9].map(rock) },
-  rock(0.2));
+scene({ act: 1, n: 6, sub: "2/3", title: "What would hold two of them together", of: [of("schaltwerk", "jak2-brake", "pair, bridge: two rules, and neither says how strongly")],
+  sourced: "the three holds, and that the two intracellular ones are too weak on their own at this density",
+  cite: "Wilmes et al., Science 2020 \u00b7 10.1126/science.aaw3242 \u00b7 Fig. 4C: without ligand the dimerisation from the JAK2 pseudokinase domains (1) and the TM/juxtamembrane region (2) is negligible because the 2-D dissociation constant substantially exceeds the receptor surface concentration; ligand binding supplies the extra binding energy (3) that shifts the equilibrium; oncogenic mutations that strengthen 1 or 2 shift it with no ligand",
+  cap: "Suppose two of them are side by side, as they are here. What is actually holding them?\n\nTwo things, and both are real. ONE: the two wedges, if they come close, do stick to each other a little \u2014 that is scene 7's whole subject, arriving early. TWO: the chains stick to each other a little where they pass through the membrane. Add them up and it is still not enough. Not because either is feeble, but because of the distance in the last scene: these holds can only act when two receptors are already touching, and two receptors are almost never already touching.\n\nSo the resting cell is not a machine held shut. It is a machine whose parts are too thinly spread to find each other.",
+  note: "This frame replaced a loop of the pair rocking through its angles while the hormone picked one. There is no pair at rest to rock, so the frame was describing a thing that does not happen. What is drawn now is a sum: two weak holds against a distance." },
+  w => { w.camera = FULL; w.epoFaces = false; w.labels = true; w.drift = null; w.rec[0].tilt = w.rec[1].tilt = 0; w.glues = { n: 2 }; return w; });
 
-scene({ act: 1, n: 6, sub: "3/3", title: "One of them is the one EPO fits", of: [of("schaltwerk", "jak2-brake", "bridge")], beyond: B6,
-  cap: "The hormone arrives and binds, its tight face to one chain and its loose face to the other, both at once. Nothing was pushed, nothing was turned, and no gap was closed — the gap you have just watched was opening and shutting on its own, over and over, long before the hormone came. What changed is at the top, and it is a matter of cost. To turn into any of the other arrangements the pair would now have to let go of one of the two chains the hormone is holding, and letting go costs something, so it mostly does not happen. The pair stays in the one arrangement that fits the angle between EPO's two faces — and that is the one where the two wedges are in reach of each other. The hormone did not bring anything together. It made every other arrangement cost something, and this is the one that was left.\n\nThat is how you cause something when you are not allowed to push.",
-  note: "Two things this frame deliberately does not say. It does not say the pair is now FIXED: the chains are held at the top, the tails below them still swing, and heat has not stopped. In reach means in reach and staying there, instead of in reach for an instant every once in a while — the difference is how long, not whether. And it does not say anything has been released. BOTH BRAKES ARE STILL ON in this picture. Being in reach is not letting go; the next scene is why being in reach turns out to be enough, and it is the hinge of the whole film." },
-  w => { w.rock = null; w.epo.bridged = true; w.rec[0].tilt = w.rec[1].tilt = 1; w.turn = true; return w; });
+scene({ act: 1, n: 6, sub: "3/3", title: "EPO is the third hold", of: [of("schaltwerk", "jak2-brake", "bridge")],
+  sourced: "that the hormone works by supplying the binding energy that tips a 2-D equilibrium, not by changing a shape",
+  cite: "Wilmes et al., Science 2020 \u00b7 10.1126/science.aaw3242 \u00b7 Fig. 4C and the bell-shaped dose\u2013dimerisation curve: dimerisation rises with ligand and FALLS again at high concentrations, matching the dose\u2013response of STAT5 phosphorylation \u2014 which is what a cross-linker does and is not what a shape-changer does",
+  cap: "The hormone binds, tight face to one chain, loose face to the other, and it is the third hold. Now there are three, and three is enough: the pair stays together long enough to matter.\n\nNothing was pushed and nothing was turned. EPO is a small sticky object that happens to have two unlike faces, and all it does is add its own binding energy to the two that were already there. The sum crosses a line.\n\nThat is how you cause something when you are not allowed to push: you do not move anything, you make one arrangement cheaper to stay in than to leave.",
+  note: "The proof that it works this way, and it is a strange one: give a cell MORE hormone and past a point it signals LESS. Dimerisation rises with EPO and then falls again, and the signal follows it down. A molecule that worked by changing a receptor's shape would not do that. A molecule that works by bridging two receptors would \u2014 because when hormone is plentiful every receptor gets its own, and a bridge with one end spare bridges nothing.",
+  note2: "Two things this frame still does not say. It does not say the pair is now FIXED: heat has not stopped, the hold is a rate of staying rather than a bolt, and the pair comes apart and goes back together. And it does not say anything has been released. BOTH BRAKES ARE STILL ON in this picture. Being near each other is not letting go \u2014 the next scene is why being near each other turns out to be enough, and it is the hinge of the whole film." },
+  w => { w.epo.bridged = true; w.glues = { n: 3 }; w.rec[0].tilt = w.rec[1].tilt = 1; w.turn = true; return w; });
 
-scene({ act: 1, n: 7, sub: "1/2", title: "Within reach", of: [of("schaltwerk", "jak2-brake", "release: what it needs, a braked kinase on a receptor with the hormone bound")], beyond: "the two brakes fitting each other (the structural story)",
-  cap: "Closer, on the pair. Both brakes are still on — each wedge still lying along its own arm, exactly as in scene 4, and both arms still at the angle that cannot make the pass. Nothing inside either kinase has changed. What has changed is what each wedge is next to.\n\nSo here is the thing the whole film turns on. Each wedge has two things it could be holding: its own arm, or the other wedge. It fits the other wedge better. That is a fact about the two shapes, and it was true in scene 4, and in scene 1, and before any hormone existed. Nothing about it is new and nothing made it so. What is new is that the better hold is ON OFFER, and stays on offer. Before the hormone the two wedges swept past each other for an instant every so often, and an instant is not long enough to trade a grip you are already holding." },
+scene({ act: 1, n: 7, sub: "1/2", title: "Within reach", of: [of("schaltwerk", "jak2-brake", "release: what it needs, a braked kinase on a receptor with the hormone bound")],
+  sourced: "that the two pseudokinases dimerise with each other, and that this is what drives activation",
+  cite: "Wilmes et al., Science 2020 · 10.1126/science.aaw3242 · single-molecule imaging in living cells: JAK2 dimerises through its pseudokinase domain, and oncogenic JAK2 drives ligand-independent receptor dimerisation through that same domain",
+  cap: "Closer, on the pair. Both brakes are still on — each wedge still lying along its own arm, exactly as in scene 4, and both arms still at the angle that cannot make the pass. Nothing inside either kinase has changed. What has changed is what each wedge is next to.\n\nSo here is the thing the whole film turns on. Each wedge has two things it could be holding: its own arm, or the other wedge. It fits the other wedge better. That is a fact about the two shapes and it was true in scene 4, and in scene 1, and before any hormone existed. Nothing about it is new and nothing made it so. What is new is that the better hold is ON OFFER, and stays on offer. Before the hormone the two wedges swept past each other for an instant every so often, and an instant is not long enough to trade a grip you are already holding.",
+  note: "This frame was rewritten on 2026-11-13 and then put back the same day, which is worth recording rather than hiding. A 2014 study of a related receptor describes the resting contact as each pseudokinase sitting on the PARTNER's kinase domain, with the ligand separating them; the film was redrawn to match it. Three papers arrived hours later and the redraw was wrong. In living cells the pseudokinase domains dimerise WITH EACH OTHER, and that dimer is what activation runs through — which is what this frame drew in the first place. The fourth register's own rule caught it: one citation is not a consensus, and the second citation was the one that mattered." },
   w => { w.camera = Z_PAIR; w.jak[0].zoom = w.jak[1].zoom = true; w.turn = false; w.pair = "fit"; return w; });
 
-scene({ act: 1, n: 7, sub: "2/2", title: "Release", of: [of("schaltwerk", "jak2-brake", "release")], beyond: "the two brakes taking hold of each other (the structural story)",
+scene({ act: 1, n: 7, sub: "2/2", title: "Release", of: [of("schaltwerk", "jak2-brake", "release")],
+  sourced: "the ORDER of it: each wedge first lets go of its own arm, and only then do the two wedges take each other",
+  cite: "Pogozheva et al., J Chem Inf Model 2024 · 10.1021/acs.jcim.4c00739 · the order of the steps: receptor-induced proximity of two JAK2s, then dissociation of the PK–TK inhibitory complex in EACH molecule, then dimerisation of the two pseudokinase domains, which stabilises the pair and lets the two kinase domains trans-phosphorylate. NOTE: this one is an AlphaFold-Multimer model, not a measurement",
   cap: "The brakes let go, and this is what pulls them. The two wedges take hold of each other across the middle. Each is now held by the other instead of lying on its own arm — and with nothing on them, both arms swing into line, into the shape you saw one of them take in scene 4. Nothing broke and nothing was pushed; one hold was traded for a better one.\n\nAnd traded is the right word where snapped is not. Nothing locked and nothing latched. Heat is still shaking both wedges, each is still letting go and taking hold again many times a second, and all that has changed is the proportion: a wedge now spends almost all of its time on the other wedge and almost none on its arm, because that is the better fit. Open is not a state the kinase was put into. It is where the kinase now spends its time.",
-  note: "That is what every hold in this film means — a rate of staying, never a bolt. On the registers: that the hormone's arrival opens the brake is in the model. What does the pulling — the two brakes holding each other — is from structure work, drawn dashed. From here on the open geometry is the same everywhere in the film: wedge swung in, arm in line." },
+  note: "That is what every hold in this film means — a rate of staying, never a bolt. And the blue line adds the one thing the film was guessing at: the ORDER. Each wedge comes off its own arm FIRST, and the two wedges pairing is what then holds the whole arrangement steady long enough for the arms to work. The film drew those as one motion; they are two, and the second one is the stabiliser rather than the trigger.",
+  note2: "On the registers: that the hormone's arrival opens the brake is in the model, as one rule. Everything about what does the pulling is blue — published, checkable, and in no file here. And the second citation carries a warning inside it, which is the first time this register has needed one: that paper is an AlphaFold-Multimer MODEL, not a measurement. It is sourced, it is not observed, and a register that cannot tell those apart is one register short again." },
   w => { w.jak[0].brake = w.jak[1].brake = "open"; w.pair = "hold"; return w; });
 
 scene({ act: 1, n: 8, title: "Reach across", of: [of("schaltwerk", "jak2-brake", "transphos, fired twice")],
@@ -802,8 +872,11 @@ scene({ act: 1, n: 13, sub: "2/2", title: "Off — what is missing", of: [of("sc
          w.inset = { x: 24, y: 380, lines: ["expected, not in any file:", "EPO leaves  — no rule", "brake back on  — no rule"], color: T.group }; return w; });
 
 // ── Act II ──
-scene({ act: 2, n: 14, title: "617", of: [of("schaltwerk", "jak2-v617f", "the site res617{V, F}")], beyond: "what the residue does at the contact",
-  cap: "One residue in the brake changes from valine to phenylalanine. The phenylalanine is bigger. It sits where the brake touches the kinase. That is the whole difference between this act and the last." },
+scene({ act: 2, n: 14, title: "617", of: [of("schaltwerk", "jak2-v617f", "the site res617{V, F}")],
+  sourced: "what the bigger residue does: it stiffens a helix inside the brake — and that helix is part of the surface the two brakes hold each other with",
+  cite: "Bandaranayake et al., Nat Struct Mol Biol 2012 · 10.1038/nsmb.2348 · the mutation rigidifies α-helix C in the N lobe of JH2, facilitating trans-phosphorylation of JH1 — read with Wilmes et al., Science 2020, which maps the pseudokinase dimerisation interface onto the αC helix among other regions, so a stiffer αC is a better grip between two brakes",
+  cap: "One residue in the brake changes from valine to phenylalanine. The phenylalanine is bigger. It sits where the brake touches the kinase. That is the whole difference between this act and the last.",
+  note: "The blue line is the film's fourth register and this is its first use in act II. Until now the caption here said only that the residue 'sits where the brake touches the kinase', and marked the rest a hole. It is not a hole. There are crystal structures of this exact mutant, and what they show is narrower and better than 'bigger gets in the way': the extra bulk STIFFENS a helix inside the brake — α-helix C, in the brake's own upper lobe — and a stiffer brake is one that holds its partner's arm less well. Nothing in any file here says that, which is a statement about this family's models and not about what is known." },
   w => { const f = base(); f.rec = [{ x: 455, tilt: 0 }, { x: 545, tilt: 0 }]; f.jak[0].docked = f.jak[1].docked = true; f.epo.present = true; f.epo.bridged = false; f.epo.x = 150; f.epo.y = 70;
          f.jak[0].res = "F"; f.jak[1].res = "F"; f.camera = Z_LEFT; f.jak[0].zoom = true; f.lockKnown = true; return f; });
 
@@ -874,7 +947,7 @@ scene({ act: 3, n: 23, title: "Two definitions of active", of: [of("schaltwerk",
   w => { w.camera = Z_LEFT; w.jak[0].zoom = true; w.question = true; w.inset = null; return w; });
 
 scene({ act: 3, n: 24, title: "What the film drew that no model says", of: [], card: true,
-  cap: "Two different kinds of thing on this card. Above: drawn dashed, because no Hamburg model says it. These are not unknowns. Most are well studied and simply live at a level these tools do not have. Everything else drawn in this film is a picture of a model you can open." },
+  cap: "Three different kinds of thing on this card, and until 2026-11-13 there were two — which was the problem. Above: drawn dashed, because no Hamburg model says it. These are not unknowns. Most are well studied and simply live at a level these tools do not have. Everything else drawn in this film is a picture of a model you can open." },
   w => { w.camera = FULL; w.jak[0].zoom = false; w.question = false; w.grey = true; return w; });
 
 // ───────────────────────── tween + render ─────────────────────────
@@ -975,6 +1048,7 @@ function writeCaption(s, i) {
   byId("title").textContent = s.title;
   byId("beyondTag").classList.toggle("show", !!s.beyond);
   byId("analogyTag").classList.toggle("show", !!s.analogy);
+  byId("sourcedTag").classList.toggle("show", !!s.sourced);
   const para = (t, cls) => t.split("\n\n").map(x => `<p${cls ? ` class="${cls}"` : ""}>${esc(x)}</p>`).join("");
   let cap = para(s.cap, s.question ? "q" : "") + (s.note ? para(s.note, "note") : "")
             + (s.note2 ? para(s.note2, "note") : "");
@@ -985,6 +1059,9 @@ function writeCaption(s, i) {
     const li = ([x, j], text) => `<li><a href="?scene=${x.n}" data-go="${j}">${x.n}</a> — ${esc(text)}</li>`;
     cap += "<ul>" + run("beyond").map(it => li(it, it[0].beyond)).join("") +
            li([SCENES.find(x => x.question), SCENES.findIndex(x => x.question)], "one open question the models hold between them") + "</ul>";
+    const src = run("sourced");
+    if (src.length) cap += `<p class="note">And a second list, which is not a hole either and is the one worth acting on first. These are <b>published</b> — somebody did the work and it is checkable — and no model in this family holds them. They are drawn solid, in blue, because they are not uncertain; they are just not ours. A model should say each of these, and the paper is already written:</p>` +
+           "<ul>" + src.map(it => li(it, `${it[0].sourced} — ${it[0].cite}`)).join("") + "</ul>";
     cap += `<p class="note">And one thing on this card that is not a hole. An analogy is not a claim about molecules, so it is drawn flat and grey on its own panel instead of dashed:</p>` +
            "<ul>" + run("analogy").map(it => li(it, it[0].analogy)).join("") + "</ul>";
   }
@@ -993,6 +1070,7 @@ function writeCaption(s, i) {
   byId("of").innerHTML = (s.of.length ? "the model behind this scene: " + s.of.map(o => `${PLAYER[o.tool] ? `<a href="${PLAYER[o.tool](o.model)}" target="_blank">${esc(o.model)}</a>` : esc(o.model)} (${o.tool}) · ${esc(o.what)}`).join("<br>and: ")
     : s.analogy ? "no model behind this scene: nothing here is a claim about a molecule" : "a closing card: no model") +
     (s.beyond ? `<br><span class="b">beyond the models, dashed: ${esc(s.beyond)}</span>` : "") +
+    (s.sourced ? `<br><span class="s">sourced, drawn solid: ${esc(s.sourced)} — ${esc(s.cite)}</span>` : "") +
     (s.analogy ? `<br><span class="a">an analogy, drawn on its own panel: ${esc(s.analogy)}</span>` : "");
   // Built here, not read off location.href: go() rewrites the URL after this runs, and
   // on the first scene it does not rewrite it at all. A file:// reader gets no link field.

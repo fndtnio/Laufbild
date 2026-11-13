@@ -19,9 +19,15 @@ Rules that hold here:
 - **Script first.** Write `films/<name>.script.md` (one caption per scene, each with
   `of:` naming the Hamburg model and rule it views) and stop for review before any
   drawing. The author is the first test subject; a sentence the reader cannot follow is a bug.
-- **Never draw past the models without marking it.** Anything no file says is
-  `BEYOND` in the script, dashed in the film, and listed in the film's last scene.
-  Never fill a hole with a plausible drawing.
+- **Never draw past the models without marking it, and mark it with the right one of
+  two.** Anything no file says is listed in the film's last scene. `BEYOND` — dashed —
+  means *nobody has this*. `SOURCED` — solid blue — means *somebody has this, with a
+  paper, and no model here does*. Never fill a hole with a plausible drawing.
+- **`SOURCED` carries a citation or it is not `SOURCED`.** A DOI and what the paper
+  says. `scene()` throws without it. If the paper cannot be found, the claim stays
+  dashed and says it is a candidate — do not promote it because it feels well known.
+  And one citation is not a consensus: where the field holds several accounts, draw one
+  and name the others in the caption.
 - **An analogy is a third register, not a dashed drawing.** A borrowed object (the
   brake film's switch) is `ANALOGY` in the script, flat and grey on its own panel in
   the film, and listed apart on the closing card. It never settles what the models

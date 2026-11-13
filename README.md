@@ -11,9 +11,11 @@ author. Not a language: the Hamburg languages say what is true; a film says
 2. **Captions before pictures.** A film starts as a script (`films/<name>.script.md`):
    one sentence per scene. The script is reviewed and corrected before anything is
    drawn. A wrong sentence is cheaper than a wrong animation.
-3. **Past the models is dashed.** A scene that draws what no file says is marked
-   **BEYOND** in the script and drawn dashed in the film, and the film ends with
-   the list. A film never fills a hole quietly.
+3. **Past the models is marked, and it splits two ways.** A scene that draws what no
+   file says is marked in the script and listed on the closing card; a film never fills
+   a hole quietly. **BEYOND** is dashed and means *nobody has this*. **SOURCED** is
+   solid blue, carries a citation, and means *somebody has this and we do not*. The
+   difference is a paper.
 
 ### A third register: **ANALOGY**
 
@@ -31,6 +33,77 @@ the closing card in a list of its own, apart from the holes. The rules it comes 
 - A name born in this register stays in it. Naming a pattern is cheap and useful, but
   the name is not a glossary term until a model declares it and a checker can test it.
   See the brake script's review notes for the chain that earns one.
+
+### A fourth register: **SOURCED**
+
+Added 2026-11-13, and **forced by the film's own text rather than by an idea.** Five
+BEYOND marks in the brake film were already apologising in parentheses — *"from
+structure work"*, *"known from structures, not modelled here"*, *"the structural
+story"* — and the corner badge had grown a defensive clause: *dashed · not in any model
+here (which is not the same as unknown)*. A register that needs a parenthesis to stop
+being read wrongly is the wrong number of registers.
+
+Because **BEYOND means two things and only looks like one.** *Nobody knows this* and
+*we have not modelled this* are opposite situations with the same dash, and the second
+one is a to-do list while the first is a frontier. Drawing a 1.9 Å crystal structure
+dashed tells a reader that knowledge runs out there. It does not. **Our files do.**
+
+**SOURCED** is for a claim that is established in the literature and absent from every
+Hamburg model. The rules it comes with:
+
+- **It carries a citation or it is not this register.** A DOI, and what the paper
+  actually says — enough that a reader can check it in a minute. The film's `scene()`
+  **throws** on a `sourced` with no `cite`, so this is enforced rather than hoped, the
+  same way Nordstern refuses a `src` mapping without a quote. No paper, no blue: it
+  stays dashed, and the dash now says it is a candidate waiting for one.
+- **Solid, never dashed.** Dashing says *uncertain*; this is not uncertain, it is
+  unmodelled. Drawn solid in blue (`#4f7fb3`), which is not a cast colour in the
+  brake film.
+- **One citation is not a consensus.** Where the literature holds more than one account
+  of the same thing, SOURCED draws one and the caption names the others. This rule
+  exists because of a live case: *what the brake is* has at least three published
+  answers — a steric contact in cis, a positional one in trans that the ligand separates,
+  and a catalytic one where JH2 phosphorylates Ser523 and Tyr570. The film drew the
+  first and recorded nowhere that it was a choice.
+- **It never quietly becomes solid ink.** The day a model says it, the mark comes off
+  and the line turns ink — and *that is a finding to record on the closing card*, not a
+  tidy-up. It is the test bench's unit of progress.
+- **Its list is the backlog worth acting on first.** The closing card now carries three
+  lists. Dashed items may need a new rung or a new language. Blue items need neither:
+  somebody already did the work and wrote it down, and a model could say it today.
+
+### What the test bench found, 2026-11-13 — the biggest one so far
+
+Three papers arrived after the film was drawn, and between them they **overturned the
+premise act I was built on** and **confirmed the frame the film had guessed**. Both
+directions in one day, which is the clearest argument yet that a film is a test and not
+an illustration.
+
+**Overturned.** The film opened act I with the two receptors already standing together,
+citing a crystal structure of the receptor's extracellular piece. Counted one molecule at
+a time on living cells, at the density a real cell carries, **EpoR is monomeric before
+the hormone** — 100% monomers, 50% dimers after Epo (Abraham 2024), with the same answer
+across three receptors (Wilmes 2020). Scenes 3 and 6 were rebuilt.
+
+**Confirmed.** Scene 7 had each wedge choosing between its own arm and the other wedge,
+and the wedges taking each other at the release. That is the supported mechanism: JAK2
+**dimerises through its pseudokinase domain**, and oncogenic JAK2 drives
+ligand-independent receptor dimerisation through that same domain (Wilmes). The film had
+it right and a redraw against an older study of a different receptor had it wrong; the
+redraw lasted one day.
+
+**And the mechanism that replaced the old one is arithmetic rather than geometry**, which
+is a better film. Three weak holds — the two pseudokinases, the chains at the membrane,
+and the hormone — added against a distance. Any two are not enough; all three are. The
+hormone adds binding energy; V617F strengthens the first hold; **both move the same
+quantity, which is how much of the time two receptors are together.** The film's own
+closing line about the brake, *a rate of staying, never a bolt*, turns out to describe
+the entire scene and not just the brake.
+
+**Three register findings came out of the same day**, and they are in the fourth
+register's section above and in the brake script: `BEYOND` was carrying two jobs; a
+citation that is a *model* rather than a *measurement* has no mark of its own; and *one
+citation is not a consensus* — a rule written two days earlier, which caught the redraw.
 
 ## What the chemistry can do, and what that allows
 

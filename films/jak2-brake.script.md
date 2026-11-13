@@ -151,19 +151,44 @@ Each kinase rises to a receptor tail and its anchor bead clicks on.
 *Caption:* A kinase hangs on each receptor's tail, inside the cell. It will stay
 there.
 
-### 3. Pair
-`of:` schaltwerk jak2-brake · `pair`
-The two receptors slide together and stand side by side. **This is the first of three
-times in the film that two things come together, and the three must never share a
-verb.** Here the receptors *stand together*: a sideways move, done once, permanent. In
-scene 6 the hormone *fixes the angle* — they are already together and only their
-orientation changes. In scene 7 the two brakes *take each other*. A reader who hears
-"they come together" three times will fuse them, which is the mistake this scene exists
-to prevent.
-*Caption:* The two receptors stand together before any hormone arrives, and they stay
-that way. (The model says this; so does the structure work: EpoR is pre-paired.) Note
-what has **not** been settled by their standing together: nothing yet holds them at any
-particular angle to each other, and the angle is what the rest of act I turns on.
+### 3. Not a pair / A moment together — two frames
+`of:` schaltwerk jak2-brake · `pair` — **SOURCED** (Abraham 2024; Wilmes 2020) for the
+receptors being separate at rest
+
+**REBUILT 2026-11-13. The scene this replaces said the opposite and had said it since
+the first draft:** *"the two receptors stand together before any hormone arrives, and
+they stay that way"*, with a parenthesis crediting the structure work. The structure
+work was a crystal of the extracellular piece on its own. Counted one molecule at a time
+on living cells, at ~2–3.5 complexes per µm², **EpoR is 100% monomeric before Epo and
+50% dimeric after** (Abraham), and the same answer holds across three receptors
+(Wilmes).
+
+*Frame 1 (Not a pair).* The two receptors far apart, with a dashed measure between them,
+**in a loop** — drifting closer and further and never staying. The loop is doing the job
+the old scene-6 loop did (*this keeps happening*) and now doing it about the right thing.
+
+**The sentence this frame exists for:** the thing standing between the hormone and the
+cell is not a lock or a clamp. **It is a distance.**
+
+*Frame 2 (A moment together).* They happen to be side by side. Everything scenes 4 to 7
+look at is inside one of these moments, and it will not last.
+
+**This reframes the film's own `of:` honestly.** The model has a `pair` rule, and it
+says two receptors can come together. It does not say *when*, *how often*, or *for how
+long* — and how often and how long are the entire mechanism. **The rule is true and it
+is not the answer**, which is the sharpest instance of this film's own thesis so far.
+
+### 4–5. unchanged, except what scene 5 is allowed to claim
+
+Scene 4's close-up is now *more* honest, not less: there is genuinely only one kinase in
+frame, because at rest there is usually only one anywhere nearby.
+
+Scene 5 used to say the resting state is *"held by nothing but the kinase's own brake."*
+That is half the answer and the film now says so: it is held shut by **two** things. The
+brake is the obvious one. The other is scene 3 — **a cell at rest is not a machine with
+the handbrake on; it is a machine whose two halves are hardly ever in the same place,
+each of which also has the handbrake on.**
+
 
 ### 4. What a kinase does, and the brake — five frames
 `of:` schaltwerk jak2-brake · the kinase domain, `transphos`, the site `jh2{braked, open}`
@@ -244,101 +269,126 @@ waiting. This is the resting state of a healthy cell, and it is held by nothing 
 the kinase's own brake.
 
 ### 6. EPO — three frames
-`of:` schaltwerk jak2-brake · `bridge`, and `pair` — **BEYOND** for the shape and the motion
-The old version of this scene said "the tails turn" as though the hormone turned them.
-Nothing in a cell turns anything. These three frames say what actually happens instead.
+`of:` schaltwerk jak2-brake · `bridge`, `pair` — **SOURCED** (Wilmes 2020) for the sum
 
-*Frame 1.* Camera up, above the membrane, onto the hormone alone. EPO is drawn as one
-rigid body with two unlike feet: a deep one seated on the first receptor's head, and a
-short one that barely reaches the second.
-*Caption 1 (Two faces, not one):* Camera up, above the membrane, onto the hormone
-itself. EPO is one small protein and it has two binding faces that are not the same.
-One grips a receptor chain tightly. The other barely holds the second chain at all.
-Both are parts of one rigid molecule, so the angle between them does not change. That
-asymmetry is the whole of what follows: a hormone that was the same on both sides could
-hold the two chains in any arrangement. This one can only hold them in one.
+*Frame 1 (Two faces, not one).* Unchanged, and already SOURCED to Syed 1998: one rigid
+molecule, a tight face and a loose one, a thousandfold apart in affinity.
 
-*Frame 2.* Camera back out, no hormone bound. **The second and last loop in the film.**
-The pair turns through a cycle of angles, tops and tails swinging opposite ways about
-the membrane, and the arms and wedges swinging with the tails. In one of the six **the
-two wedges** pass within reach, and the cue points at them. It used to run its line
-between the two JH1s, which contradicted the analogy panel's own label — *"these two
-came within reach — not the arms"* — and the wedges are the right answer: `release` in
-the Schaltwerk file flips `jh2` and says nothing about where JH1 is. **Fixed in the
-drawing 2026-11-08.**
-*Caption 2 (Nothing is holding it):* Camera back out, and no hormone has arrived. The
-two receptors are already standing together, as scene 3 said. What scene 3 did not say
-is that nothing holds them at any particular angle. They are stiff chains through a
-membrane, and heat is turning them, so the pair works its way through every arrangement
-it can reach, over and over, and the tails, the arms and the wedges swing with them.
-**Watch the two wedges, not the arms.** In most of these arrangements they are nowhere
-near each other. In one of them they pass briefly within reach. Nothing has chosen it;
-it is one of the angles the pair visits, and it is visiting all of them anyway. This
-picture keeps moving while you watch; step on when you have seen it.
+*Frame 2 (What would hold two of them together).* **NEW, and it replaces the loop of a
+pre-formed pair rocking through its angles** — a frame that drew something that does not
+happen. Two dashed brackets mark the holds that already exist: **(1) the two wedges,
+when they come close**, and **(2) the chains, where they cross the membrane**. The
+caption adds them up and they are not enough.
 
-*Frame 3.* EPO binds across both heads. The pair stops at the one angle, tails in. The
-stage label reads *held here · every other angle now costs a grip* — it used to read
-*held at this angle, and no other*, which asserted the rigidity the caption now denies.
-*Caption 3 (One of them is the one EPO fits):* The hormone arrives and binds, its tight
-face to one chain and its loose face to the other, both at once. Nothing was pushed,
-nothing was turned, and **no gap was closed** — the gap you have just watched was
-opening and shutting on its own, over and over, long before the hormone came. What
-changed is at the top, and it is a matter of cost. To turn into any of the other
-arrangements the pair would now have to let go of one of the two chains the hormone is
-holding, and letting go costs something, so it mostly does not happen. The pair stays in
-the one arrangement that fits the angle between EPO's two faces — and that is the one
-where the two wedges are in reach of each other. **The hormone did not bring anything
-together. It made every other arrangement cost something, and this is the one that was
-left.** That is how you cause something when you are not allowed to push.
-*Note:* Two things this frame deliberately does not say. It does not say the pair is
-*fixed*: the chains are held at the top, the tails below them still swing, and heat has
-not stopped. In reach means in reach **and staying there**, instead of in reach for an
-instant every once in a while — the difference is how long, not whether. And it does
-not say anything has been released. **Both brakes are still on in this picture.** Being
-in reach is not letting go. The next scene is why being in reach turns out to be
-enough, and it is the hinge of the whole film.
+Wilmes Fig. 4C, which is the paragraph the whole rebuild rests on: without ligand the
+dimerisation from the JAK2 pseudokinase domains (1) and the TM/juxtamembrane region (2)
+*is negligible because the 2-D dissociation constant substantially exceeds the receptor
+surface concentration in the plasma membrane.* **Not because the holds are feeble —
+because the receptors are too thinly spread for two of them to be touching.**
+
+*Frame 3 (EPO is the third hold).* The hormone binds and is glue number three, drawn in
+gold across both heads. Three is enough. **Nothing was pushed and nothing was turned.**
+
+**And the frame carries its own proof, which is a strange one and worth keeping:** give a
+cell *more* hormone and past a point it signals *less*. Dimerisation rises with EPO and
+then falls again, and STAT5 phosphorylation follows it down (Wilmes, bell-shaped
+dose–dimerisation curve). A molecule that worked by changing a receptor's shape would not
+do that. A molecule that works by **bridging two receptors** would — when hormone is
+plentiful, every receptor gets its own, and a bridge with one end spare bridges nothing.
+
+**What this does to the film's best line.** *A rate of staying, never a bolt* was written
+as a way of talking about the brake. It turns out to be the literal mechanism of the
+whole scene: signalling here is a binding equilibrium on a surface, and every lever in
+the film — the hormone, V617F, the receptor's shape — moves the same quantity, which is
+**how much of the time two receptors are together.**
+
 
 ### 7. Release — two frames
-`of:` schaltwerk jak2-brake · `release` — **BEYOND** for the physics
-*Frame 1.* Camera in on the pair. Both kinases labelled briefly. Each wedge still lying
-along its own arm with its holding face dashed against it, both arms still angled away,
-and a dashed line across the middle between the two wedges. **Both candidate holds are
-in the picture at once** and the stage says which is which: *along each arm, the hold it
-has · across the middle, the hold on offer* / *the one across fits better, and always
-did.*
-*Caption 1 (Within reach):* Closer, on the pair. Both brakes are still on — each wedge
-still lying along its own arm, exactly as in scene 4, and both arms still at the angle
-that cannot make the pass. Nothing inside either kinase has changed. What has changed
-is what each wedge is next to.
-So here is the thing the whole film turns on. **Each wedge has two things it could be
-holding: its own arm, or the other wedge. It fits the other wedge better.** That is a
-fact about the two shapes and it was true in scene 4, and in scene 1, and before any
-hormone existed. Nothing about it is new and nothing made it so. What is new is that
-the better hold is **on offer**, and stays on offer. Before the hormone, the two wedges
-swept past each other for an instant every so often, and an instant is not long enough
-to trade a grip you are already holding.
-*Frame 2.* On each kinase the wedge swings *in*, toward the other kinase, until the two
-meet in the middle of the pair, long face to long face; a dashed ring is drawn round
-them. **And with nothing left leaning on them, both arms fall into line** — into the
-working shape frames 2–4 of scene 4 showed, now pointing at each other across the pair.
-The arms' movement is the payoff of the scene and must be the thing that moves last.
-The stage adds a second line under the first: *nothing latched · this is where they now
-spend their time.*
-*Caption 2 (Release):* The brakes let go, and this is what pulls them. The two wedges
-take hold of each other across the middle. Each is now held by the other instead of
-lying on its own arm — and with nothing on them, **both arms swing into line**, into
-the shape you saw one of them take in scene 4. Nothing broke and nothing was pushed;
-one hold was traded for a better one.
-And *traded* is the right word where *snapped* is not. Nothing locked and nothing
-latched. Heat is still shaking both wedges, each is still letting go and taking hold
-again many times a second, and all that has changed is the proportion: a wedge now
-spends almost all of its time on the other wedge and almost none on its arm, because
-that is the better fit. **Open is not a state the kinase was put into. It is where the
-kinase now spends its time.** That is what every "hold" in this film means — a rate of
-staying, never a bolt.
-That the hormone's arrival opens the brake is in the model. What does the pulling — the
-two brakes holding each other — is from structure work, drawn dashed. From here on the
-open geometry is the same everywhere in the film: **wedge swung in, arm in line.**
+`of:` schaltwerk jak2-brake · `release` — **SOURCED** (Wilmes 2020; Pogozheva 2024) for
+what does the pulling and in what order
+
+**REWRITTEN AND THEN PUT BACK ON THE SAME DAY, 2026-11-13, and the round trip is worth
+recording rather than hiding.** The scene was redrawn against Brooks et al., *Science*
+2014 — a study of growth hormone receptor describing the resting contact as each
+pseudokinase sitting on the **partner's** kinase domain, with the ligand **separating**
+them. Three papers arrived hours later and the redraw was wrong.
+
+**What the papers say, and they agree across two independent single-molecule methods:**
+
+- **Wilmes et al., *Science* 2020** (10.1126/science.aaw3242). Single-molecule imaging
+  of three receptors in living cells. *"Spatial and spatiotemporal correlation of
+  individual receptor subunits showed **ligand-induced dimerization** and revealed that
+  the associated JAK2 **dimerizes through its pseudokinase domain**. Oncogenic receptor
+  and hyperactive JAK2 mutants promoted **ligand-independent dimerization**."*
+- **Abraham et al., *Sci Adv* 2024** (10.1126/sciadv.adl2097). The same question for
+  EpoR specifically, by super-resolution counting: **100% monomeric before Epo, 50%
+  dimeric after**, at a physiological density of ~2–3.5 complexes per µm².
+- **Pogozheva et al., *J Chem Inf Model* 2024** (10.1021/acs.jcim.4c00739). AlphaFold
+  Multimer models of the whole complex, giving the **order**: receptor-induced proximity
+  of two JAK2s → dissociation of the PK–TK inhibitory complex **in each molecule** →
+  dimerisation of the two pseudokinase domains, which **stabilises** the pair → trans-
+  phosphorylation of both activation loops.
+
+So the frame the film had drawn all along — *each wedge has two things it could hold,
+its own arm or the other wedge, and it fits the other wedge better* — is the supported
+one, and the redraw was the error. The register's own rule is what caught it: **one
+citation is not a consensus**, written two days before it was needed.
+
+**What the papers ADD, which the film was guessing at: the order is two steps, not one.**
+Each wedge lets go of its own arm **first**; the two wedges pairing is what then holds
+the arrangement steady. The film drew those as a single motion. The pairing is the
+**stabiliser**, not the trigger.
+
+**And one thing the register cannot yet say.** Pogozheva is an AlphaFold-Multimer
+*model*, not a measurement. It is sourced and it is not observed, and `SOURCED` has no
+way to mark the difference — so the citation carries the warning in its own text. That
+is a register short again, and it is the third time this film has found one.
+
+### The part that is actually wrong, and it is not scene 7
+
+**Scene 3 — "the two receptors stand together before any hormone arrives" — is wrong,
+and it has been wrong since the first draft.** It rested on a crystal structure of the
+isolated extracellular domain (Livnah 1999), and that parenthesis has now been removed
+from the caption. Counted in living cells at real densities, EpoR is **monomeric**
+before the hormone. Two independent methods, two labs, agreeing.
+
+The frame is left standing with a note on it saying so, because the whole of act I is
+built on the pre-paired premise and rebuilding it is the next unit of work:
+
+- **Scene 3** must become *they are separate, and they are rarely near each other*.
+- **Scene 6** currently has a pair rocking through angles with the hormone picking one.
+  There is no pair to rock. The real scene is two receptors diffusing in the plane of
+  the membrane, and the hormone catching a second one onto the first.
+- **The hormone's job changes from selecting an arrangement to making a pair at all** —
+  which is closer to the reader's first instinct than the film's current answer, and
+  the film talked them out of it.
+
+**And the mechanism that replaces it is better than what is there now**, because it is
+arithmetic rather than geometry. Wilmes's Fig. 4C: at rest, the dimer held by the
+JAK2 pseudokinase domains (1) and by the TM/juxtamembrane region (2) is *negligible,
+because the 2-D dissociation constant substantially exceeds the receptor surface
+concentration in the plasma membrane* — there simply are not enough receptors per square
+micron. **Ligand binding supplies a third binding energy (3) and tips the sum.**
+Oncogenic mutations that strengthen (1) or (2) tip the same sum with no ligand at all.
+
+Three weak glues, any two of which are enough. **That is what "more likely" means here,
+literally** — a binding equilibrium on a crowded-enough surface — and it makes the film's
+own closing line exact rather than figurative: *a rate of staying, never a bolt.*
+
+### What this does to act II, and it is good news
+
+Scene 16b draws two ways to break the same switch: **A**, the wedge's hold on its own
+arm got worse; **B**, the two wedges became sticky to each other. The film presented
+them as two unsettled readings. **B is now the supported one.** Wilmes Fig. 3B:
+ligand-independent dimerisation by JAK2 V617F **is driven by the pseudokinase domain**,
+for EpoR, TpoR and GHR, and even for a TpoR with its whole extracellular domain deleted.
+
+And it joins up with what scene 14 already cites. Bandaranayake 2012 says V617F
+**rigidifies α-helix C** in JH2; Wilmes maps the pseudokinase dimerisation interface
+onto regions including the **αC helix**. A stiffer αC is a better grip between two
+brakes. **Mutation → stiffer helix → better wedge-to-wedge hold → receptors pair without
+the hormone → signal.** That is a complete chain, end to end, every link published, and
+the film can now draw it as one.
 
 ### 8. Reach across
 `of:` schaltwerk jak2-brake · `transphos`, fired twice
@@ -564,6 +614,46 @@ at all — so no amount of work on those files would supply them. Below: the swi
 scene 0, which is not a claim about molecules at all, only a shape borrowed to make the
 rest readable. Everything else drawn in this film is a picture of a model you can open.
 ---
+
+## The fourth register — SOURCED (added 2026-11-13)
+
+`BEYOND` was carrying two jobs and this script shows it: five of its marks already
+apologise in a parenthesis — *"from structure work"*, *"known from structures, not
+modelled here"*, *"the structural story"*. Those are not holes in knowledge, they are
+holes in **our files**, and dashing them says the opposite.
+
+So scenes now mark one of two things when they go past the models:
+
+```
+BEYOND   — dashed vermilion. Nobody has this.
+SOURCED  — solid blue. Somebody has this, and no model here does.
+           Requires `cite:` — a DOI and what the paper says. scene() throws without it.
+```
+
+**First two uses, and one deliberate refusal:**
+
+- **6 (1/3), the hormone's two faces** → SOURCED. Syed et al., *Nature* 1998,
+  10.1038/26773. The EPO–EPOR structure at 1.9 Å, with the two affinities measured a
+  thousandfold apart (site 1 ~nM, site 2 ~1 µM) — and the paper's own title is the
+  film's thesis: *Efficiency of signalling through cytokine receptors depends critically
+  on receptor orientation.* It reports that other ligands which merely **dimerise** the
+  receptor signal far less efficiently. The film had this drawn dashed.
+- **14, what residue 617 does** → SOURCED. Bandaranayake et al., *Nat Struct Mol Biol*
+  2012, 10.1038/nsmb.2348. Crystal structures of JAK2 JH2 and of V617F: the mutation
+  **rigidifies α-helix C** in JH2's N lobe, facilitating trans-phosphorylation of JH1.
+  Narrower and better than *"bigger gets in the way"*, which is what the caption said.
+- **4 (5/5), the JH2–JH1 contact** → **stays dashed.** Its own text said *"known from
+  structures"* and no paper has been put against it yet, so the register refuses it.
+  The mark now says it is a candidate waiting for a citation. **This refusal is the
+  point of the rule:** the first thing the new register did was decline a promotion.
+
+**And one finding the register surfaced immediately.** Scene 7's marks — *"the two
+brakes fitting each other (the structural story)"* — could not produce a citation
+either, and the reason is worse than a missing lookup: the structural literature
+describes the resting contact as each pseudokinase sitting on **the partner's** kinase
+domain, with the ligand **separating** them (Brooks et al., *Science* 2014,
+10.1126/science.1249783), which is the mirror image of what scene 7 draws. Scene 7 is
+the next revision.
 
 ## Notes for the review
 
