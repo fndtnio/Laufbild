@@ -1,8 +1,210 @@
-# Laufbild — mechanisms, shown
+# Laufbild — diseases and processes, shown
 
-One-off films of biological mechanisms, for teaching. The first viewer is the
-author. Not a language: the Hamburg languages say what is true; a film says
-**look here, now**. A film is declared, all of it, like prose.
+**One film per subject: a disease, or a biological process.** *(Second kind
+proposed 2026-11-29 — see "Two kinds of film"; it reopens part of the 2026-11-13
+correction below and the old reasoning is kept.)* Not a language: the Hamburg languages say what is true; a
+film says **look here, now**. A film is declared, all of it, like prose, and the first
+viewer is the author.
+
+## Disease-first, and the first film was already one
+
+**Restated 2026-11-13, and it is a correction rather than a change of plan.** This file
+used to say *one-off films of biological mechanisms, for teaching*. The one film that
+exists outran that description a long time ago:
+
+- it pulls **three languages** — 33 `of:` references to Schaltwerk, 4 to Strombild, 2
+  to Strangschrift;
+- it has three acts — **healthy, one letter, the seam** — which is the shape of a
+  disease and not the shape of a mechanism, because a mechanism has no act II;
+- it opens on the whole-body EPO loop and closes it ten scenes later, which is
+  physiology wrapping chemistry.
+
+It was called `jak2-brake`, after a mechanism. **It is a film about polycythaemia
+vera**, and it has been renamed to say so.
+
+### What Laufbild is, in one line
+
+**The high-level wrapper around the other tools.** Schaltwerk says what one molecule
+does to another; Strombild says how much of something there is over time; Strangschrift
+says what a molecule is. None of them is a disease. A disease is all of those at once
+plus a person, and Laufbild is where they are assembled and pointed at one.
+
+So a film may reach into any of them, and the `of:` line per scene says which. Where
+the tools disagree or leave a seam, **the seam is a scene** — the first film's act III
+is literally called that.
+
+### Keyed to Nordstern, because a disease already has an address
+
+A disease in this family now lives in three registers and they share one key:
+
+| register | key | what it holds |
+|---|---|---|
+| **Nordstern** | `polycythaemia-vera` · `FND-D-0145` · `MONDO:0009891` | the **verdict** — axes, blockers, what is missing |
+| **Fallakte** | `polycythaemia-vera` · `FND-C-0001` | the **workspace** — who is working on it, what is open |
+| **Laufbild** | `films/polycythaemia-vera.html` | the **explanation** — the thing a person can follow |
+
+**A film's slug is the Nordstern slug.** That is the whole of the integration and it is
+deliberately thin: no imports, no shared code, a name.
+
+### And Rückgrat gives a film its skeleton
+
+**Corrected 2026-11-13, a few hours after it was first written here.** This section
+said the outline comes from a *Nordstern record*. It does not — Nordstern gives the
+**stakes and the verdict**. The running order comes from a **Rückgrat spine** (a
+sibling tool in the Hamburg family, not yet public): a disease written as a chain of steps from the first thing that goes wrong to
+the thing that harms, each with a level, a status, a falsifier, and a `watch:` naming
+the model where you can see it happen.
+
+**Rückgrat's levels are the film's camera positions**, and its `watch:` is this
+project's `of:`:
+
+| level | held by | where the camera is |
+|---|---|---|
+| `sequence` | Strangschrift | inside the gene |
+| `molecule` | Schaltwerk | one thing acting on another |
+| `cell` · `population` · `body` | Strombild, or nothing yet | pulled back |
+
+And it refuses the thing a disease film most wants to do. A spine that jumps from
+`sequence` straight to `body` is rejected by name — the rule is called **"bad gene"** —
+which is exactly the sentence a lay explanation reaches for. *One gene, fully penetrant,
+found in 1993* is not a mechanism; it is a correlation with a gene attached, and the
+checker says so.
+
+The Nordstern record still does real work, as the film's stakes rather than its
+structure:
+
+| record field | what the film draws |
+|---|---|
+| `mechanism` | what goes wrong, and how far down the chain is actually known |
+| `intervention` | what can be done, with the ladder rung visible |
+| `toll` / `residue` | what the treatment costs, and what the disease leaves anyway |
+| `window` | why timing decides the answer |
+| `blockers` | what stands in the way — the film's closing act |
+
+**So: Rückgrat is the running order, Nordstern is the stakes, and a film may not
+contradict either.** A reader who wants the arguable version opens the ratings; a
+reader who wants the chain opens the spine.
+
+And the spine is also where a film's honesty is cheapest to check. Rückgrat's `open`
+status *makes no claim* — it carries no evidence and no falsifier and the checker
+refuses both. **An `open` step is a scene the film must not resolve.**
+
+### What a film is allowed not to have drawn yet
+
+A disease is bigger than a mechanism, and `polycythaemia-vera` is a *simple* disease —
+one gene, one pathway, one phenotype — and it still runs to 41 frames. So a film may
+say **this act is not drawn yet** in the same voice it says *no model says this*. An
+undrawn act is a hole in a film exactly as a missing rating is a hole in a record, and
+it goes on the closing card with the rest.
+
+### The rule that keeps this from inverting
+
+If Laufbild is the wrapper and the films are what people see, there is quiet pressure
+to make the **film** right rather than the **model** right — which is the test bench
+upside down. The guard is the closing card's blue list: *published, checkable, and in
+no model here*. **A disease film that produces no blue items has not been built
+honestly**, and that is a rule of the form rather than a habit.
+
+## Two kinds of film — **proposed 2026-11-29, and it reopens the 2026-11-13 correction**
+
+**This section reverses part of a decision made sixteen days ago and the old
+reasoning is quoted above rather than deleted.** That correction was right about
+the film it was about: `polycythaemia-vera` is a disease film, it was wrongly
+named for a mechanism, and renaming it was correct. **What was over-generalised
+was the conclusion that a film can only ever be a disease.**
+
+The ask that reopened it: a book is being written, and at the point where prose
+becomes dense — transcription, translation, mitochondria — the reader should be
+sent to **walk through the process and watch it**, instead of being asked to
+decode a paragraph. The book links out, the film links into the Glossary, the
+Glossary is defined by the models. **Each one makes the others checkable, which
+is the only kind of circularity worth having.**
+
+### The objection, and the answer
+
+> *"a mechanism has no act II"*
+
+**True of the mechanism. False of the teaching of it**, and that is the whole
+resolution. A disease film's acts are *healthy · the break · the consequence*. A
+process film has no break — nothing goes wrong in transcription. But it has
+something better, and it is the thing this corpus has spent a month being angry
+about:
+
+| act | a disease film | **a process film** |
+|---|---|---|
+| **I** | healthy | **the textbook cartoon** — what you were taught, drawn fairly and at its best |
+| **II** | the break | **the correction** — the measurements that show the cartoon is not merely simplified but wrong |
+| **III** | the consequence | **what nobody has** — the open questions, in the field's own words |
+
+**Act II is the refutation of act I.** For transcription: a factor binds and mRNA
+appears (I), against **bursts rather than streams, residence times in seconds
+rather than occupancy, factors clustering before activation and transcription
+feeding back on the cluster, and factors occupying a small fraction of their own
+motifs because nucleosomes cover the rest** (II). For mitochondria: the powerhouse
+(I) against a fusing and dividing network that signals and decides on cell death
+(II). **Every process has a cartoon and a measured reality that contradicts it,
+and the gap is the drama.**
+
+### Why this makes the test bench stronger rather than weaker
+
+The standing guard is that *a film that produces no blue items has not been built
+honestly* — the closing card's `SOURCED` list is how a film turns into a model.
+
+**A disease film is held honest by a register that can contradict it.** A process
+film has no Nordstern record above it, so that guard is gone, and **that is the
+real risk of this change.**
+
+But act II is *made of* published findings that no model here holds. **A process
+film cannot have an act II without producing blue items** — the structure forces
+the output that the guard asks for. Where a disease film is kept honest from
+above, a process film is kept honest by its own middle act, and **a process film
+whose act II is thin is a film that did not look.**
+
+### What a process film has instead of a spine
+
+A disease film is keyed to a Nordstern slug, takes its stakes from the record and
+its running order from a Rückgrat spine. A process has none of those. The
+substitutions, one for one:
+
+| a disease film gets | a process film gets instead |
+|---|---|
+| a Nordstern slug as its key | **a Glossary term or a model as its key**, and the film is named for the process |
+| stakes from the record | **stakes by reference** — *when this breaks, it is these records* — pointing at diseases without being one |
+| a running order from a spine | **the model set is the running order.** Strangschrift says what the molecule is, Schaltwerk what binds what, Strombild how much over time — the tour is the structure |
+| confidence from the spine's `status` | **no substitute, and it must be said in the film.** A process film has no `status` field anywhere, so where act II rests on one paper the caption says *one paper*, in words, and the lit pass is what establishes it |
+| `open` steps it must not resolve | **act III, which is the same prohibition under another name** |
+
+**The registers do not change.** `BEYOND` dashed, `SOURCED` blue with a citation,
+`ANALOGY` grey and apart. Those carry the weight in a process film exactly as
+they do in a disease film, and they are now carrying more of it.
+
+### The naming rule, and the one hard constraint
+
+`films/<name>.html` for both. **A disease film's name is the Nordstern slug; a
+process film's name is the process.** The script header declares which kind it is
+so the two can never be confused, and **a process film may not use a Nordstern
+slug as its name** — that address is taken and means something else.
+
+**And the constraint that keeps this from becoming decoration:** a process film is
+not finished until **something links to it** — a disease film, or a section of the
+book. **A film nobody arrives at is a film that did not need making.** That is
+weaker than a register saying no, and it is the only accountability available.
+
+### The circularity, and the one rule that makes it safe
+
+Book → film → Glossary → model → register → book. The failure mode of any such
+loop is that every citation is internal and nothing touches data: the book cites
+the film, the film cites the card, the card cites the Glossary, the Glossary cites
+a model, and no step touches a measurement.
+
+The family already guards each hop — the Glossary requires that **a model name the
+term**, Nordstern requires a `src`, and `SOURCED` requires a DOI. Stated as one
+rule for the loop:
+
+**Every cycle must be grounded at least once.** A reference ring with no external
+anchor is the failure, and it is checkable by walking the ring and asking which
+hop carries a citation or a runnable file. **If none does, the ring is prose
+agreeing with itself.**
 
 ## The three rules
 
@@ -161,35 +363,49 @@ allowed to reach in and pull it?* Each answer is a different pattern:
 
 Those four are listed as slots, not claims: nothing here has been checked against a
 file. A name only becomes a term when a model declares it and a checker can test it —
-the chain for that is in `films/jak2-brake.script.md`, in the review notes.
+the chain for that is in `films/polycythaemia-vera.script.md`, in the review notes.
 
 ### Coverage — which moves have actually been filmed
 
-**The move list is the matrix, and it is how the next film gets chosen.** Before starting
-one, say which moves it exercises that no existing film does. The rule is borrowed from
-Prüfstand, where the same discipline governs which paper enters the corpus: *selection is
-by structural diversity, not prestige.* An interesting mechanism that re-exercises three
-moves already covered teaches the reader something and teaches the languages nothing.
+**The move list no longer chooses the next film — Nordstern does.** Under disease-first,
+selection is by burden, by open case, or by who is asking, and that is the register's
+job rather than this one's. What the matrix is now is an **instrument**: for a given
+disease, which moves does its mechanism use, and which of our languages can say them?
+A film that exercises a move nothing has drawn is where the languages get tested, so
+the table is still the gap-finder. It just does not pick.
+
+*(Until 2026-11-13 this paragraph said the matrix was how the next film gets chosen,
+borrowed from Prüfstand's rule that selection is by structural diversity rather than
+prestige. That rule still governs which **mechanism within a disease** is worth the
+frames; it stopped governing which disease.)*
 
 | move | covered by |
 |---|---|
-| 1. change a shape | `jak2-brake` — the brake is the whole film |
-| 2. change adjacency | `jak2-brake` — the hormone, and the trade |
-| 3. make more, or less | `jak2-brake` — scenes 10-12, the survival programme |
-| **4. destroy** | **`nfkb-ikb`, next** |
-| 5. mark | `jak2-brake` — Y1007, and scene 13 is the eraser |
-| **6. change how much is free** | **nothing yet** |
-| **7. cut** | **nothing yet** |
+| 1. change a shape | `polycythaemia-vera` — the brake |
+| 2. change adjacency | `polycythaemia-vera` — the hormone, and the trade |
+| 3. make more, or less | `polycythaemia-vera` — scenes 10-12, the survival programme |
+| **4. destroy** | **nothing yet** — the NF-κB/IκB mechanism, in whichever disease carries it |
+| 5. mark | `polycythaemia-vera` — Y1007, and scene 13 is the eraser |
+| **6. change how much is free** | **nothing yet** — and IκB is this move, not only move 4: its job is to HOLD NF-κB out of the nucleus |
+| **7. cut** | **nothing yet** — HIV integration cuts host DNA and joins viral DNA into it |
 
-**Four of seven after one film.** `destroy` is next and the case picks itself: the brake
-film's review notes already name IkB as the contrast — *"a brake can also be destroyed
-rather than traded, as IkB is, and that is a different pattern wanting a different
-name."* Same question as the first film, *how do you get a brake off when you are not
-allowed to reach in and pull it*, and a different answer, which is the only way the first
-film's name comes to mean anything. It exercises **4** and should also exercise **3**,
-since IkB's own transcription is the negative feedback that makes the system oscillate —
-so it will put Schaltwerk's creation and destruction rung in front of a reader for the
-first time.
+**Four of seven after one film, and the next one takes it to six.** The NF-κB/IκB
+mechanism covers **4** and **6** at once, and the second is the one this table kept
+missing: IκB's actual job is to *hold NF-κB out of the nucleus*, which is
+**change how much is free**; destroying IκB is how that holding ends. After it, only
+**cut** is uncovered, and HIV integration is the obvious case — integrase cuts host DNA
+and joins viral DNA into it.
+
+**But the matrix no longer picks, so neither of those is scheduled.** They are the
+mechanisms worth drawing; which *disease* carries them into a film is Nordstern's call.
+NF-κB sits under sepsis, Crohn's and rheumatoid arthritis, all three of which have
+records.
+
+**And that raises the first real argument for shared code here.** One mechanism under
+four diseases means drawing it four times, which is exactly the forcing case the
+no-abstraction rule was waiting for — scenes a disease film can cite, or a mechanism
+film it points at. Not built, and not to be built until a second disease actually needs
+the same mechanism.
 
 ### Why the names are the last thing, not the first
 
@@ -323,19 +539,44 @@ is not a special case.
 
 ## Films
 
-- **Next: `nfkb-ikb` — a brake that is destroyed rather than traded.** Chosen by the
-  coverage table above, not by interest: it is the first film to exercise **destroy**,
-  and it is the contrast case that earns the first film's pattern name. Not started.
-- `films/jak2-brake.script.md` — the brake (healthy / one letter / the seam): the script.
-- `films/jak2-brake.html` — the film of it: 40 frames over scenes 0 to 24, stepped,
-  `?scene=N` opens one (`?scene=0`, `?scene=16b`, `?scene=4&sub=3`). Serve the Hamburg root (`./serve.sh`) so the "a view of" links
-  reach the sibling players.
+One per disease, named for the disease, keyed to the Nordstern slug.
+
+- `films/polycythaemia-vera.script.md` — **polycythaemia vera** (healthy / one letter /
+  the seam): the script, and the review notes, which are where the findings live.
+- `films/polycythaemia-vera.html` — the film of it: **41 frames over scenes 0 to 24**,
+  stepped. `?scene=N` opens one (`?scene=0`, `?scene=16b`, `?scene=4&sub=3`). Serve the
+  Hamburg root (`./serve.sh`) so the "a view of" links reach the sibling players.
   **Scene 0 is the opening act and is four frames**, not a prologue to skip: the
-  whole-body loop the mechanism serves, then the one step of that loop that happens
+  whole-body loop the disease deranges, then the one step of that loop that happens
   inside a cell, then the analogy switch in two — which poses the problem and stops one
-  move short of solving it, because the solving is the film's own job. Every act including this one has a
-  button in the header — act 0 did not, which made the opening unreachable once you had
-  left it.
+  move short of solving it, because the solving is the film's own job. Every act
+  including this one has a button in the header.
+  *Renamed from `jak2-brake` on 2026-11-13: it was named after a mechanism and it is a
+  film about a disease.*
+- `films/huntington.script.md` · `films/huntington.html` — **Huntington's disease**:
+  the script, and the film of it. **14 frames over scenes 0 to 12**, keyed to the
+  Nordstern slug `huntington` and built against that disease's Rückgrat spine
+  (`huntington.rueckgrat`, in a sibling tool not yet public) —
+  one scene per spine step, in the spine's order.
+  **It is the first film of an unsolved disease, and it looks different for that
+  reason.** The PV film is a view of models that exist; this one's spine has **ten steps
+  and not one `watch`**, so the closing card is not a disclaimer, it is the build order.
+  Two scenes are spine steps rated `open` and are built to *refuse*: scene 7 shows three
+  theories with one lit and says in the frame that lighting one is a reading, not a
+  rating; scene 8 shows two that contradict and lights neither.
+- `papers/` — the primary literature a film's blue marks cite. Added when three papers
+  overturned one scene and confirmed another on the same day; a film that carries
+  citations should carry what it read.
+
+**Chosen from Nordstern, which is the point of disease-first.** Huntington's was picked
+because it is the only one of three candidates the register calls **unsolved** —
+`mechanism: partial`, `intervention: symptomatic`, reach 0, survival gain **+0.00**, and
+every blocker `knowledge`, which trips the derived *money cannot move it at any price*
+flag. TB and pancreatic cancer are both rated `curable`; they are delivery and timing
+films and they are still worth making.
+
+**The next one after it comes from Nordstern too** — by burden, by open Fallakte case, or by who is asking — not from this list.
+The mechanisms most worth drawing when one is chosen are in the coverage table above.
 
 ## Review
 

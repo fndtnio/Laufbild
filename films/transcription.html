@@ -1,0 +1,1053 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laufbild · Transcription</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f7f2e6; --paper-deep: #efe7d3; --card: #fbf8ef;
+    --ink: #22304a; --ink-soft: rgba(34,48,74,0.55); --ink-faint: rgba(34,48,74,0.18);
+    --group: #c8442a; --plain: #2a8a8c; --hot: #c9a227; --water: #4f7fb3;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--paper); color: var(--ink); font-family: 'IBM Plex Mono', monospace; font-size: 13px;
+         display: flex; flex-direction: column; padding: 14px 16px; gap: 10px; }
+  header { display: flex; align-items: baseline; gap: 12px; border-bottom: 2px solid var(--ink); padding-bottom: 8px; flex: none; flex-wrap: wrap; }
+  header h1 { font-family: 'Fraunces', serif; font-weight: 600; font-size: 22px; margin: 0; letter-spacing: 0.01em; }
+  header h1 em { font-weight: 500; font-style: italic; margin-left: 8px; }
+  header .v { font-size: 12px; color: var(--ink-soft); margin-left: 6px; font-weight: 400; }
+  header .sub { font-size: 12px; color: var(--ink-soft); }
+  header .acts { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .acts button { font-size: 10px; padding: 5px 9px; box-shadow: 2px 2px 0 var(--ink); }
+  .acts button.on { background: var(--ink); color: var(--paper); }
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 14px; }
+  .stage-wrap { position: relative; border: 2px solid var(--ink); background: var(--card); box-shadow: 4px 4px 0 var(--ink-faint); min-height: 0; display: flex; }
+  svg { width: 100%; height: 100%; display: block; }
+  .tag { position: absolute; left: 10px; top: 8px; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-soft); }
+  .tags { position: absolute; right: 10px; top: 8px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .beyond-tag, .analogy-tag, .sourced-tag, .loop-tag { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; padding: 3px 7px; display: none; }
+  .beyond-tag { color: var(--group); border: 1.5px dashed var(--group); }
+  .analogy-tag { color: var(--ink-soft); border: 1.5px solid var(--ink-soft); }
+  .sourced-tag { color: var(--water); border: 1.5px solid var(--water); }
+  .loop-tag { color: var(--hot); border: 1.5px solid var(--hot); }
+  .show { display: block !important; }
+  aside { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .panel-label { display: flex; justify-content: space-between; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-soft); }
+  .cap { flex: 1; min-height: 0; overflow: auto; background: var(--card); border: 2px solid var(--ink); padding: 14px 16px; box-shadow: 4px 4px 0 var(--ink-faint); }
+  .cap h2 { font-family: 'Fraunces', serif; font-style: italic; font-weight: 500; font-size: 21px; margin: 0 0 10px; }
+  .cap p { font-family: 'Fraunces', serif; font-size: 15.5px; line-height: 1.5; margin: 0 0 12px; }
+  .cap p.note { font-size: 13px; color: var(--ink-soft); border-top: 1px solid var(--ink-faint); padding-top: 10px; font-family: 'IBM Plex Mono', monospace; line-height: 1.6; }
+  .cap .of { font-size: 11.5px; color: var(--ink-soft); line-height: 1.6; border-top: 1px solid var(--ink-faint); padding-top: 8px; }
+  .cap .of a { color: var(--plain); }
+  .cap .of .b { color: var(--group); } .cap .of .a { color: var(--ink-soft); } .cap .of .s { color: var(--water); }
+  .cap ol, .cap ul { padding-left: 20px; margin: 0 0 12px; font-size: 12.5px; line-height: 1.7; }
+  .cap ul a, .cap ol a { color: var(--plain); }
+  .nav { display: flex; align-items: center; gap: 10px; }
+  .nav .count { flex: 1; text-align: center; color: var(--ink-soft); font-size: 11px; }
+  button { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; padding: 7px 12px; border: 2px solid var(--ink);
+           background: var(--paper); color: var(--ink); cursor: pointer; box-shadow: 3px 3px 0 var(--ink); }
+  button:hover { background: var(--paper-deep); }
+  button:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
+  button:disabled { opacity: 0.4; cursor: default; box-shadow: 3px 3px 0 var(--ink); transform: none; }
+  .hint { font-size: 10.5px; color: var(--ink-soft); font-style: italic; font-family: 'Fraunces', serif; }
+  .flag { font-size: 10.5px; color: var(--ink-soft); text-decoration: none; border-bottom: 1px dotted var(--ink-soft); align-self: flex-start; }
+  .flag:hover { color: var(--group); border-bottom-color: var(--group); }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; grid-template-rows: minmax(300px, 52vh) auto; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Laufbild <span class="v">v0.1</span><em>processes, shown</em></h1>
+  <div class="sub">Transcription — the cartoon, the correction, and what nobody has</div>
+  <div class="acts" id="acts"></div>
+</header>
+<main>
+  <div class="stage-wrap">
+    <svg id="stage" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="tag" id="tag"></div>
+    <div class="tags">
+      <div class="beyond-tag" id="beyondTag">dashed · drawn past the evidence · nobody has this</div>
+      <div class="analogy-tag" id="analogyTag">analogy · a made object, not a claim about molecules</div>
+      <div class="sourced-tag" id="sourcedTag">solid blue · somebody measured this and published it</div>
+      <div class="loop-tag" id="loopTag">loop · this keeps happening · it never advances the scene</div>
+    </div>
+  </div>
+  <aside>
+    <div class="panel-label"><span id="num"></span><span id="act"></span></div>
+    <div class="cap">
+      <h2 id="title"></h2>
+      <div id="caption"></div>
+      <div class="of" id="of"></div>
+    </div>
+    <div class="nav"><button id="prev">&#9666; back</button><span class="count" id="count"></span><button id="next">next &#9656;</button></div>
+    <div class="hint">each scene moves in, then stops and waits · arrow keys step · dashed is drawn past what anyone can show, blue is measured and published</div>
+    <a class="flag" id="flag" href="#" target="_blank" rel="noopener">something wrong here? &#8599;</a>
+  </aside>
+</main>
+<script>
+(function () {
+"use strict";
+const T = { paper: "#f7f2e6", card: "#fbf8ef", ink: "#22304a", soft: "#8a92a3", faint: "#d6d2c8",
+            group: "#c8442a", plain: "#2a8a8c", hot: "#c9a227", water: "#4f7fb3", violet: "#7a5ea6", none: "none" };
+const SRC = T.water;
+const MONO = "'IBM Plex Mono', monospace", SERIF = "'Fraunces', serif";
+const HOSTED = /(^|\.)fndtn\.io$/.test(location.hostname);
+const ROOT = "../../";
+const PLAYER = HOSTED ? {
+  schaltwerk: null,
+  strombild: m => `/languages/strombild/play/player.html?model=${m}.strombild&play`,
+  strangschrift: m => `/languages/strangschrift/play/player.html?model=${m}.strang`,
+} : {
+  schaltwerk: m => `${ROOT}Schaltwerk/index.html?model=${m}&editor=0`,
+  strombild: m => `${ROOT}strombild/player.html?model=${m}.strombild&play`,
+  strangschrift: m => `${ROOT}Strangschrift/player.html?model=${m}.strang`,
+};
+const REPO = "https://github.com/fndtnio/Laufbild";
+const FILM = location.pathname.split("/").pop().replace(/\.html$/, "") || "transcription";
+
+// ─── primitives ───────────────────────────────────────────────────────────────
+const C  = (id, cx, cy, r, o = {}) => ({ id, k: "c", cx, cy, r, fill: T.card, stroke: T.ink, sw: 2, ...o });
+const R  = (id, x, y, w, h, o = {}) => ({ id, k: "r", x, y, w, h, rx: 4, fill: T.card, stroke: T.ink, sw: 2, ...o });
+const L  = (id, x1, y1, x2, y2, o = {}) => ({ id, k: "l", x1, y1, x2, y2, stroke: T.ink, sw: 2, ...o });
+const TX = (id, x, y, text, o = {}) => ({ id, k: "t", x, y, text, size: 11, fill: T.ink, font: MONO, anchor: "middle", ...o });
+const PL = (id, pts, o = {}) => ({ id, k: "p", pts, stroke: T.ink, sw: 2, fill: "none", ...o });
+const CAM = (x, y, w, h) => ({ id: "cam", k: "cam", x, y, w, h });
+const FULL = CAM(0, 0, 1000, 560);
+const of_ = (tool, model, what) => ({ tool, model, what });
+const BASECOL = { A: T.plain, C: T.water, G: T.hot, T: T.group, U: T.violet };
+
+// the real sequences, from the real files
+const SW  = "GGCACGTGAATGACGTCCGGATGGCATTTGGGTGCTAA";   // strangschrift: dna switch
+const TG  = "CCTGACGTAAGCGGCATGAAATTTTGCTAA";           // strangschrift: dna target
+const TPL = "TACCGTAAACCCACGATT";                        // schaltwerk: strand target (template)
+const PAIR = { T: "A", A: "U", G: "C", C: "G" };
+const base = () => ({ level: "none" });
+const clone = w => JSON.parse(JSON.stringify(w));
+const lerp = (a, b, t) => a + (b - a) * t;
+
+// ─── layout: one function per kind of world ───────────────────────────────────
+function strandRow(push, id, seq, x0, y, tw, o = {}) {
+  const { mark = [], dim = [], label, lw = 11 } = o;
+  for (let i = 0; i < seq.length; i++) {
+    const x = x0 + i * tw, hit = mark.some(m => i >= m[0] && i <= m[1]), faded = dim.some(m => i >= m[0] && i <= m[1]);
+    push(R(`${id}t${i}`, x, y, tw - 1.5, 22, { fill: hit ? BASECOL[seq[i]] : T.card, stroke: T.ink, sw: hit ? 2 : 1,
+      opacity: faded ? 0.25 : 1 }));
+    push(TX(`${id}x${i}`, x + (tw - 1.5) / 2, y + 16, seq[i], { size: lw, fill: hit ? T.paper : T.ink, opacity: faded ? 0.3 : 1 }));
+  }
+  if (label) push(TX(`${id}lab`, x0, y - 9, label, { anchor: "start", size: 10.5, fill: T.soft }));
+}
+function geneBar(push, id, x, y, w, promW, name, o = {}) {
+  const { closed = false, motifs = [] } = o;
+  push(R(`${id}p`, x, y, promW, 20, { fill: closed ? T.faint : T.paper, dash: closed ? "4 3" : null,
+    stroke: closed ? T.group : T.ink }));
+  push(R(`${id}e`, x + promW, y, w - promW, 20, { fill: T.card }));
+  push(TX(`${id}pl`, x + promW / 2, y + 14, "promoter", { size: 8.5, fill: closed ? T.group : T.soft }));
+  push(TX(`${id}el`, x + promW + (w - promW) / 2, y + 14, "exon", { size: 8.5, fill: T.soft }));
+  push(TX(`${id}n`, x - 10, y + 15, name, { anchor: "end", size: 11, weight: 500 }));
+  motifs.forEach((m, i) => push(R(`${id}m${i}`, x + m * promW, y + 3, 14, 14, { rx: 2, fill: T.hot, stroke: T.ink, sw: 1, opacity: closed ? 0.25 : 1 })));
+  if (closed) push(TX(`${id}c`, x + promW / 2, y - 7, "closed(1..18)", { size: 9, fill: T.group }));
+}
+function edge(push, id, x1, y1, x2, y2, o = {}) {
+  const { blocked = false, gone = false, src = false, bend = 0 } = o;
+  const col = blocked ? T.group : src ? SRC : T.ink;
+  if (bend) push(PL(id, [x1, y1, x1 + bend, y1 - 34, x2 - bend, y2 - 34, x2, y2],
+    { stroke: col, dash: blocked ? "5 4" : null, sw: 2, opacity: gone ? 0.14 : 1, marker: 1 }));
+  else push(L(id, x1, y1, x2, y2, { stroke: col, dash: blocked ? "5 4" : null, opacity: gone ? 0.14 : 1, marker: 1 }));
+  if (blocked) push(TX(id + "b", (x1 + x2) / 2, (y1 + y2) / 2 - 6, "blocked", { size: 9, fill: T.group }));
+}
+
+function layout(w) {
+  const out = []; const push = p => out.push(p);
+  push(w.cam || FULL);
+  if (w.head) push(TX("head", 500, 40, w.head, { size: 14, font: SERIF, italic: true, fill: T.ink }));
+  const f = ({
+    goal: layoutGoal, strand: layoutStrand, circuit: layoutCircuit, pol: layoutPol, latch: layoutLatch,
+    onstates: layoutOnStates, burst: layoutBurst, residence: layoutResidence,
+    flicker: layoutFlicker, queue: layoutQueue, cluster: layoutCluster, keyboard: layoutKeyboard,
+    door3: layoutDoor3, mark: layoutMark, toggle: layoutToggle, scale: layoutScale, card: layoutCard,
+  })[w.level];
+  if (f) f(w, push);
+  return out;
+}
+
+// I/0 — what transcription is for
+function layoutGoal(w, push) {
+  // the cell, and the nucleus inside it
+  push(R("cell", 60, 110, 560, 380, { rx: 64, fill: T.card, stroke: SRC, sw: 2 }));
+  push(TX("celll", 80, 478, "one cell", { anchor: "start", size: 10.5, fill: T.soft }));
+  push(C("nuc", 250, 300, 120, { fill: T.paper, stroke: SRC, sw: 2.5 }));
+  push(TX("nucl", 250, 456, "the nucleus", { size: 12.5, font: SERIF, italic: true }));
+
+  // the originals
+  const coil = (id, y) => {
+    const pts = [];
+    for (let i = 0; i <= 34; i++) pts.push(166 + i * 5, y + Math.sin(i * 0.52) * 10);
+    push(PL(id, pts, { stroke: T.ink, sw: 1.6 }));
+  };
+  coil("d1", 296); coil("d2", 324);
+  push(TX("orig", 250, 252, "the originals", { size: 12.5, font: SERIF, italic: true }));
+  push(TX("orig2", 250, 270, "every instruction the cell has", { size: 9.5, fill: T.soft }));
+
+  // a request arrives from outside the cell
+  push(L("sig", 16, 198, 148, 264, { stroke: T.plain, sw: 2, marker: 1 }));
+  push(TX("sigl", 16, 160, "a signal arrives from outside:", { anchor: "start", size: 10.5, fill: T.plain }));
+  push(TX("sigl2", 16, 177, "the cell needs something made", { anchor: "start", size: 10.5, fill: T.plain }));
+
+  // one copy leaves through a pore
+  push(R("pore", 362, 286, 17, 28, { rx: 2, fill: T.card, stroke: SRC, sw: 2.5 }));
+  push(TX("porel", 371, 336, "a checkpoint,", { size: 9, fill: SRC }));
+  push(TX("porel2", 371, 348, "not a hole", { size: 9, fill: SRC }));
+  const mp = [];
+  for (let i = 0; i <= 26; i++) mp.push(386 + i * 5, 300 + Math.sin(i * 0.55) * 9);
+  push(PL("mrna", mp, { stroke: T.violet, sw: 2.5, marker: 1 }));
+  push(TX("ml", 460, 258, "mRNA — one working copy", { size: 11, fill: T.violet }));
+  push(TX("ml2", 460, 275, "of one instruction", { size: 9.5, fill: T.soft }));
+
+  // where the copy gets used
+  push(C("rib", 558, 300, 25, { fill: T.card, stroke: T.ink, sw: 2 }));
+  push(TX("ribl", 556, 358, "read here, and", { size: 10, fill: T.ink }));
+  push(TX("ribl2", 556, 374, "the thing gets made", { size: 10, fill: T.ink }));
+  push(TX("ribl3", 556, 392, "(another film)", { size: 9, fill: T.soft, italic: true }));
+
+  push(TX("thesis", 340, 506, "the originals never leave \u00b7 only copies go out", { size: 13, font: SERIF, italic: true }));
+  push(TX("thesis2", 340, 532, "and a badly made copy does not get out at all", { size: 10.5, fill: SRC }));
+
+  // the analogy, flat and grey on its own panel
+  push(R("panel", 660, 110, 300, 380, { fill: T.paper, stroke: T.soft, sw: 2 }));
+  push(TX("pl", 810, 142, "an analogy \u2014 borrowed, and it settles nothing", { size: 9.5, fill: T.soft }));
+  for (let i = 0; i < 5; i++)
+    push(R(`bk${i}`, 708 + i * 40, 174, 30, 44, { fill: T.paper, stroke: T.soft, sw: 1.5 }));
+  push(R("shelf", 698, 218, 226, 9, { rx: 1, fill: T.soft, stroke: T.soft, sw: 1, opacity: 0.45 }));
+  push(TX("sh", 810, 248, "the original stays on the shelf", { size: 10.5, fill: T.soft }));
+  push(TX("inl", 810, 288, "a request goes in", { size: 9.5, fill: T.soft }));
+  push(L("in", 722, 302, 898, 302, { stroke: T.soft, sw: 1.8, marker: 1 }));
+  push(TX("outl", 810, 334, "a copy comes out", { size: 9.5, fill: T.soft }));
+  push(L("out", 898, 348, 722, 348, { stroke: T.soft, sw: 1.8, marker: 1 }));
+  push(TX("a1", 810, 402, "a reference library:", { size: 11.5, fill: T.soft }));
+  push(TX("a2", 810, 426, "you may read it,", { size: 11.5, fill: T.soft }));
+  push(TX("a3", 810, 448, "you may take a copy away,", { size: 11.5, fill: T.soft }));
+  push(TX("a4", 810, 468, "you may never take the book —", { size: 11.5, fill: T.soft }));
+  push(TX("a5", 810, 486, "and the desk checks what you copied", { size: 11.5, fill: T.soft }));
+}
+
+// I/1 — a factor finds its site
+function layoutStrand(w, push) {
+  const s = w.strand;
+  strandRow(push, "sw", SW, 90, 230, 23, { mark: s.lit ? [[2, 7]] : [], label: "a gene’s opening letters — the stretch where factors land" });
+  push(TX("mo", 90 + 4.5 * 23, 214, "CACGTG", { size: 9.5, fill: s.lit ? T.hot : T.soft }));
+  if (s.factor) {
+    const fx = s.docked ? 90 + 4.5 * 23 : 760, fy = s.docked ? 168 : 120;
+    push(R("fac", fx - 54, fy - 26, 108, 34, { fill: T.plain, stroke: T.ink }));
+    push(TX("facl", fx, fy - 4, "factor signal", { size: 10.5, fill: T.paper }));
+    push(PL("key", [fx - 10, fy + 8, fx, fy + 20, fx + 10, fy + 8], { stroke: T.plain, sw: 3 }));
+  }
+  if (s.read) {
+    push(L("rd", 500, 300, 500, 352, { marker: 1 }));
+    push(TX("rdl", 500, 376, "the gene is read", { size: 13, font: SERIF, italic: true }));
+    push(TX("rdq", 500, 400, "— and that sentence is six different claims (scene I/4a)", { size: 10, fill: T.soft }));
+  }
+}
+
+// I/2, I/5, II/1 — the wiring diagram
+function layoutCircuit(w, push) {
+  const c = w.circuit, Y = [150, 270, 390];
+  push(TX("sig", 120, Y[0] + 15, "signal", { anchor: "end", size: 11, weight: 500, fill: T.plain }));
+  geneBar(push, "g1", 300, Y[1], 420, 190, "switch", { closed: c.closed, motifs: [0.12, 0.56] });
+  geneBar(push, "g2", 300, Y[2], 330, 130, "target", { motifs: [0.16] });
+  edge(push, "e1", 130, Y[0] + 8, 340, Y[1] - 4, { blocked: c.closed, gone: c.thin });
+  edge(push, "e2", 420, Y[1] + 24, 560, Y[1] + 24, { blocked: c.closed, bend: 80, gone: c.thin });
+  push(TX("e2l", 490, Y[1] + 66, c.closed ? "self-loop blocked" : "its own product, on its own promoter", { size: 9.5, fill: c.closed ? T.group : T.soft }));
+  edge(push, "e3", 520, Y[1] + 24, 360, Y[2] - 4, { gone: c.thin });
+  push(TX("cmp", 500, 490, c.computed || "", { size: 11, fill: T.soft, italic: true, font: SERIF }));
+  if (c.nucleo) {
+    for (let i = 0; i < 9; i++) push(C(`nu${i}`, 320 + i * 44, Y[1] + 10, 16, { fill: SRC, stroke: T.ink, opacity: 0.8 }));
+    push(TX("nul", 500, Y[1] - 26, "nucleosomes — and they decide which motifs are usable", { size: 10.5, fill: SRC }));
+  }
+  if (c.deleted) push(TX("del", 500, 460, `${c.deleted}`, { size: 12, fill: SRC, font: SERIF, italic: true }));
+}
+
+// I/3 — the polymerase, one letter at a time
+function layoutPol(w, push) {
+  const p = w.pol, tw = 40, x0 = 120, y = 250;
+  strandRow(push, "tp", TPL, x0, y, tw, { label: "the template — eighteen letters to be copied", lw: 14 });
+  const n = p.i;
+  const made = TPL.slice(0, Math.max(0, n)).split("").map(ch => PAIR[ch]).join("");
+  strandRow(push, "tr", made + (p.i >= 0 && p.i < TPL.length ? "" : ""), x0, y + 110, tw,
+    { label: "transcript — written one letter at a time", lw: 14 });
+  if (p.i >= 0 && p.i <= TPL.length) {
+    const cx = x0 + Math.min(n, TPL.length - 1) * tw + tw / 2 - 0.75;
+    push(PL("curs", [cx - 11, y - 20, cx, y - 31, cx + 11, y - 20, cx, y - 9], { fill: T.hot, stroke: T.ink, sw: 1.5 }));
+    push(R("pol", cx - 58, y - 86, 116, 44, { fill: T.card, stroke: T.ink }));
+    push(TX("poll", cx, y - 68, "pol", { size: 12, weight: 500 }));
+    push(TX("poll2", cx, y - 53, "on<target> out<transcript>", { size: 8, fill: T.soft }));
+    push(L("dot", cx, y - 42, cx, y - 31, { dash: "2 2", sw: 1.2, stroke: T.soft }));
+    if (n < TPL.length) push(TX("rule", cx, y + 46, `read_${TPL[n]}`, { size: 10.5, fill: T.group }));
+  }
+  push(TX("why", 500, 448, p.i >= TPL.length ? "terminate — it lets go. And it may take hold again." :
+    "T answers A · A answers U · G answers C · C answers G — four rules, all declared", { size: 11, fill: T.soft }));
+  push(TX("pool", 500, 480, "where the four bases come from is not modelled — they arrive from an unmodelled pool",
+    { size: 10, fill: T.group, italic: true }));
+  push(PL("poolb", [250, 492, 750, 492], { stroke: T.group, dash: "5 4", sw: 1.5 }));
+}
+
+// I/4 — the latch
+function layoutLatch(w, push) {
+  const l = w.latch, bx = 420, by = 150, bw = 160, bh = 240;
+  push(R("tank", bx, by, bw, bh, { fill: T.paper }));
+  const fill = Math.max(0, Math.min(1, l.level / 50));
+  push(R("liq", bx + 3, by + bh - 3 - (bh - 6) * fill, bw - 6, (bh - 6) * fill, { fill: T.plain, stroke: "none", rx: 2 }));
+  push(TX("tl", bx + bw / 2, by - 12, "protein", { size: 11, weight: 500 }));
+  push(TX("tv", bx + bw / 2, by + bh + 20, `${l.level.toFixed(0)} of 50`, { size: 11, fill: T.soft }));
+  const ty = by + bh - (bh) * (25 / 50);
+  push(L("thr", bx - 40, ty, bx + bw + 40, ty, { stroke: T.hot, dash: "6 4", sw: 2 }));
+  push(TX("thrl", bx + bw + 46, ty + 4, "k = 25 — computed", { anchor: "start", size: 9.5, fill: T.hot }));
+  push(PL("self", [bx, by + 40, bx - 90, by + 40, bx - 90, by + 150, bx - 2, by + 150], { marker: 1 }));
+  push(TX("selfl", bx - 96, by + 95, "hill(of = protein)", { anchor: "end", size: 10, fill: T.ink }));
+  push(TX("selfl2", bx - 96, by + 111, "production reads its own output", { anchor: "end", size: 9, fill: T.soft }));
+  push(L("dec", bx + bw, by + 180, bx + bw + 110, by + 180, { marker: 1 }));
+  push(TX("decl", bx + bw + 116, by + 184, "decay", { anchor: "start", size: 10 }));
+  push(TX("say", 500, 470, l.say || "", { size: 12.5, font: SERIF, italic: true }));
+}
+
+// I/4a — the six states of "on"
+function layoutOnStates(w, push) {
+  const rows = [["promoter accessible", 1], ["a factor is bound", 1], ["polymerase engaged", 1],
+                ["a burst happening now", 0], ["mRNA present", 1], ["protein present", 1]];
+  push(TX("h", 500, 92, "“the gene is on” — pick one", { size: 15, font: SERIF, italic: true }));
+  rows.forEach((r, i) => {
+    const y = 140 + i * 56;
+    push(R(`r${i}`, 250, y, 500, 40, { fill: r[1] ? T.card : T.paper }));
+    push(TX(`n${i}`, 236, y + 26, String(i + 1), { anchor: "end", size: 12, fill: T.soft }));
+    push(TX(`l${i}`, 274, y + 26, r[0], { anchor: "start", size: 12.5 }));
+    push(C(`d${i}`, 712, y + 20, 10, { fill: r[1] ? T.plain : T.paper, stroke: r[1] ? T.ink : T.group,
+      dash: r[1] ? null : "3 2" }));
+    push(TX(`v${i}`, 712, y + 24, r[1] ? "" : "✗", { size: 11, fill: T.group }));
+  });
+  push(TX("f", 500, 492, "one gene, one moment: five true and one false — and the usual sentence means all six",
+    { size: 11, fill: T.soft }));
+  push(TX("f2", 500, 516, "nothing in this film says “on” again without saying which", { size: 11.5, fill: T.group, italic: true }));
+}
+
+// II/2 — bursts against a flow
+function layoutBurst(w, push) {
+  const b = w.burst, x0 = 110, x1 = 890, y = 300;
+  push(L("ax", x0, y, x1, y, { sw: 1.5, stroke: T.soft }));
+  push(TX("axl", 500, y + 190, "time", { size: 10, fill: T.soft }));
+  const pts = [];
+  for (let i = 0; i <= 60; i++) pts.push(x0 + (x1 - x0) * i / 60, y - 70 - 6 * Math.sin(i / 4));
+  push(PL("flow", pts, { stroke: T.ink, sw: 2.5 }));
+  push(TX("flowl", x1 + 4, y - 72, "ours", { anchor: "start", size: 10, fill: T.ink }));
+  push(TX("flowl2", x0, y - 96, "two ways to picture the same thing: a smooth flow, or one event per letter", { anchor: "start", size: 10, fill: T.soft }));
+  if (b.on) {
+    const burstsAt = [0.06, 0.09, 0.12, 0.40, 0.42, 0.44, 0.46, 0.73, 0.76];
+    burstsAt.forEach((f, i) => {
+      const x = x0 + (x1 - x0) * f;
+      for (let k = 0; k < 5 + (i % 3) * 3; k++) push(C(`bk${i}_${k}`, x + (k % 3) * 7 - 7, y + 40 - Math.floor(k / 3) * 13, 4.5,
+        { fill: SRC, stroke: "none" }));
+      push(L(`bl${i}`, x, y + 6, x, y + 52, { stroke: SRC, sw: 1.2, opacity: 0.5 }));
+    });
+    push(TX("bl", x0, y + 120, "measured: bursts — and a factor changes how often one happens, or how big it is", { anchor: "start", size: 11, fill: SRC }));
+    push(PL("bbox", [x0 - 8, y + 20, x1 + 8, y + 20, x1 + 8, y + 76, x0 - 8, y + 76, x0 - 8, y + 20],
+      { stroke: T.group, dash: "6 4", sw: 1.5 }));
+    push(TX("bno", 500, y + 152, "a burst is random, discrete and timed — and neither of those pictures is", { size: 10.5, fill: T.group }));
+  }
+}
+
+// II/3 — residence time
+function layoutResidence(w, push) {
+  const r = w.res, x0 = 130, y = 230;
+  push(TX("h", 500, 100, "how long it stays, not how much there is", { size: 15, font: SERIF, italic: true }));
+  const bars = [["more factor, short stays", [18, 18, 18, 18, 18, 18, 18], 0.32],
+                ["less factor, long stays", [96, 96], 0.88]];
+  bars.forEach((bb, i) => {
+    const yy = y + i * 120;
+    push(TX(`bl${i}`, x0 - 12, yy + 20, bb[0], { anchor: "end", size: 11 }));
+    let x = x0 + 170;
+    bb[1].forEach((wd, k) => { push(R(`b${i}_${k}`, x, yy, wd * 2.4, 30, { fill: T.plain, stroke: T.ink, sw: 1.5 })); x += wd * 2.4 + 22; });
+    push(R(`out${i}`, 760, yy, 150 * bb[2], 30, { fill: SRC, stroke: T.ink, sw: 1.5 }));
+    push(TX(`ol${i}`, 760 + 150 * bb[2] + 8, yy + 20, "transcription", { anchor: "start", size: 10, fill: SRC }));
+  });
+  push(L("sep", 740, y - 24, 740, y + 174, { stroke: T.faint, sw: 1.5, dash: "3 3" }));
+  push(TX("f", 500, 486, "residence time dominates over concentration — one paper, a preprint since 2020", { size: 11, fill: SRC }));
+  push(TX("f2", 500, 512, "not how much factor there is. how long it stays.", { size: 11, fill: T.group, italic: true }));
+}
+
+// II/3a — the flicker, and the handoff
+function layoutFlicker(w, push) {
+  const f = w.flick, sx = 420, sy = 300;
+  strandRow(push, "fs", "ACGTGACGTCA", 310, sy, 34, {});
+  push(TX("sl", 310, sy + 44, "a site", { anchor: "start", size: 10, fill: T.soft }));
+  const gap = f.gap || 0;
+  push(R("inc", sx - 60, sy - 78 - gap * 26, 120, 40, { fill: T.plain, stroke: T.ink }));
+  push(TX("incl", sx, sy - 54 - gap * 26, "factor", { size: 11, fill: T.paper }));
+  for (let i = 0; i < 3; i++) push(L(`gr${i}`, sx - 26 + i * 26, sy - 38 - gap * 26, sx - 26 + i * 26, sy - 4,
+    { stroke: gap > 0.5 ? T.group : T.plain, sw: 2, dash: gap > 0.5 ? "3 3" : null, opacity: 1 - gap * 0.45 }));
+  push(TX("st", 500, 138, f.title || "", { size: 15, font: SERIF, italic: true }));
+  if (f.rival) {
+    push(R("riv", 700, sy - 78, 120, 40, { fill: SRC, stroke: T.ink }));
+    push(TX("rivl", 760, sy - 54, "competitor", { size: 11, fill: T.paper }));
+    for (let i = 0; i < 2; i++) push(L(`rg${i}`, 736 + i * 26, sy - 38, 648 + i * 26, sy - 4, { stroke: SRC, sw: 2 }));
+    push(TX("both", 500, 472, "a transient ternary intermediate — for a moment both are bound at once", { size: 11.5, fill: SRC }));
+    push(TX("both2", 500, 496, "nobody waits for an empty site. the newcomer levers the incumbent off.", { size: 11, fill: T.ink, italic: true }));
+  } else {
+    push(TX("fl", 500, 472, gap > 0.5 ? "…and re-grips. many cycles, while still counting as bound."
+      : "partly let go, most of the time", { size: 11.5, fill: T.ink }));
+    push(TX("fl2", 500, 496, "bound, or free — and these pictures have no state in between", { size: 10.5, fill: T.group, italic: true }));
+  }
+}
+
+// II/3b — the queue, and the contest
+function layoutQueue(w, push) {
+  const q = w.queue, cx = 320, cy = 300, rr = 118;
+  if (!q.wide) {
+    push(C("dial", cx, cy, rr, { fill: T.paper }));
+    for (let i = 0; i < 8; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 4, x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+      push(C(`f${i}`, x, y, 15, { fill: i === q.at % 8 ? T.hot : T.card, stroke: T.ink }));
+      push(TX(`fl${i}`, x, y + 4, String(i + 1), { size: 10 }));
+    }
+    push(TX("dl", cx, cy - 4, "a transcriptional", { size: 11, fill: T.soft }));
+    push(TX("dl2", cx, cy + 12, "clock", { size: 13, font: SERIF, italic: true }));
+    push(TX("c1", 680, 230, "46 factors, one promoter,", { size: 12, anchor: "middle" }));
+    push(TX("c2", 680, 254, "arriving and leaving in order", { size: 12, anchor: "middle" }));
+    push(TX("c3", 680, 290, "“ordered, cyclical, and", { size: 11.5, fill: SRC }));
+    push(TX("c4", 680, 310, "combinatorial recruitment”", { size: 11.5, fill: SRC }));
+    push(TX("c5", 680, 338, "Cell, 2003", { size: 10, fill: T.soft }));
+  } else {
+    const x0 = 140, x1 = 880, y = 380;
+    push(L("ax", x0, y, x1, y, { sw: 1.5, stroke: T.soft }));
+    const cyc = [], sus = [];
+    for (let i = 0; i <= 70; i++) {
+      const t = i / 70;
+      cyc.push(x0 + (x1 - x0) * t, y - 60 - 48 * Math.max(0, Math.sin(t * Math.PI * 4)));
+      sus.push(x0 + (x1 - x0) * t, y - 40 - 120 * (1 - Math.exp(-t * 3.2)));
+    }
+    push(PL("cyc", cyc, { stroke: T.faint, sw: 2, dash: "5 4" }));
+    push(TX("cycl", x1 + 4, y - 70, "the clock", { anchor: "start", size: 10, fill: T.soft }));
+    push(PL("sus", sus, { stroke: SRC, sw: 3 }));
+    push(TX("susl", x1 + 4, y - 158, "measured", { anchor: "start", size: 10, fill: SRC }));
+    push(TX("w1", 500, 150, "“sustained, not cyclical”", { size: 16, font: SERIF, italic: true, fill: SRC }));
+    push(TX("w2", 500, 180, "six replicates · ten timepoints · genome-wide", { size: 11, fill: T.soft }));
+    push(TX("w3", 500, 468, "the earlier work was “limited to individual ER target genes and without replicates”", { size: 11, fill: T.ink }));
+    push(TX("w4", 500, 494, "different measurements, so what is gone is the generality — not the observation", { size: 10.5, fill: T.soft, italic: true }));
+  }
+}
+
+// II/4 — the cluster, and the feedback
+function layoutCluster(w, push) {
+  const c = w.clu;
+  strandRow(push, "en", "TGACGTCA", 300, 360, 34, { mark: [[0, 7]], label: "an enhancer" });
+  const seeds = [[430, 250], [478, 214], [526, 248], [398, 212], [502, 288], [452, 300], [556, 212], [372, 268]];
+  seeds.forEach((s, i) => push(C(`c${i}`, s[0], s[1], 20, { fill: i % 3 === 0 ? T.plain : T.card, stroke: T.ink, sw: 1.5, opacity: 0.95 })));
+  push(C("halo", 470, 254, 108, { fill: SRC, stroke: SRC, sw: 1.5, opacity: 0.09, dash: "7 5" }));
+  push(TX("cl", 470, 128, "factors cluster before the gene fires", { size: 14, font: SERIF, italic: true, fill: SRC }));
+  push(TX("cl2", 470, 152, "many weak interactions at once, concentrating the machinery", { size: 10.5, fill: T.soft }));
+  if (c.back) {
+    push(PL("tr", [660, 372, 760, 372, 790, 330], { stroke: T.ink, sw: 2, marker: 1 }));
+    push(TX("trl", 800, 318, "transcript", { anchor: "start", size: 10.5 }));
+    push(PL("fb", [800, 300, 820, 220, 660, 190, 560, 214], { stroke: SRC, sw: 2.5, marker: 1 }));
+    push(TX("fbl", 760, 176, "and it feeds back on the cluster", { anchor: "middle", size: 11.5, fill: SRC }));
+    push(TX("fbl2", 500, 492, "the output changes the thing that produced it", { size: 12.5, font: SERIF, italic: true }));
+  }
+}
+
+// II/4a — the analogy
+function layoutKeyboard(w, push) {
+  push(R("panel", 120, 110, 760, 360, { fill: T.paper, stroke: T.soft, sw: 2, dash: "none" }));
+  push(TX("pl", 500, 146, "an analogy — borrowed, and it settles nothing", { size: 11, fill: T.soft }));
+  const x0 = 210, kw = 42;
+  for (let i = 0; i < 13; i++) {
+    const held = [2, 5, 9].includes(i), lid = i > 7;
+    push(R(`k${i}`, x0 + i * kw, 200, kw - 3, 120, { fill: held ? T.soft : T.paper, stroke: T.soft, sw: 1.5, opacity: lid ? 0.35 : 1 }));
+  }
+  push(R("lid", x0 + 8 * kw - 4, 186, 5 * kw, 44, { fill: T.soft, stroke: T.soft, sw: 1.5, opacity: 0.5 }));
+  push(TX("lidl", x0 + 10.5 * kw, 214, "a lid", { size: 10, fill: T.paper }));
+  push(TX("a1", 500, 368, "hold a chord and the instrument retunes:", { size: 12.5, fill: T.soft }));
+  push(TX("a2", 500, 392, "the same key struck later does something else", { size: 12.5, fill: T.soft }));
+  push(TX("a3", 500, 424, "most keys sit under a lid only a few fingers can lift,", { size: 11.5, fill: T.soft }));
+  push(TX("a4", 500, 446, "and the lid's position records everything played so far", { size: 11.5, fill: T.soft }));
+}
+
+// II/5 — the door in three states
+function layoutDoor3(w, push) {
+  const states = [["shut", T.group, "4 3"], ["primed", T.hot, "8 3"], ["open", T.plain, null]];
+  push(TX("h", 500, 108, "the door is not open or shut", { size: 15, font: SERIF, italic: true }));
+  states.forEach((s, i) => {
+    const x = 180 + i * 290, y = 200;
+    push(R(`d${i}`, x - 80, y, 160, 110, { fill: i === 2 ? T.card : T.paper, stroke: s[1], sw: 2.5, dash: s[2] }));
+    push(TX(`dl${i}`, x, y + 62, s[0], { size: 13, fill: s[1], weight: 500 }));
+    push(R(`f${i}`, x - 34, y + 150, 68, 30, { fill: i === 2 ? T.plain : T.card, stroke: T.ink, sw: 1.5, opacity: i === 2 ? 1 : 0.5 }));
+    push(TX(`fl${i}`, x, y + 170, "ASCL1", { size: 10, fill: i === 2 ? T.paper : T.soft }));
+    push(TX(`r${i}`, x, y + 212, i === 2 ? "a neuron" : "nothing", { size: 11.5, fill: i === 2 ? T.ink : T.group, italic: i !== 2 }));
+  });
+  push(TX("foot1", 500, 470, "ASCL1 is a pioneer factor — the class defined by opening closed chromatin — and it still waits", { size: 11, fill: SRC }));
+  push(TX("foot2", 500, 496, "`chromatin switch : closed(1..18)` has two states and no notion that a factor could change one", { size: 10.5, fill: T.group, italic: true }));
+}
+
+// II/6 — the mark that outlives the cell
+function layoutMark(w, push) {
+  const m = w.mark;
+  push(C("cell", 240, 290, 88, { fill: T.card }));
+  strandRow(push, "p", "ACGCG", 198, 278, 20, {});
+  push(C("me", 258, 262, 9, { fill: T.group, stroke: T.ink, sw: 1.5 }));
+  push(TX("mel", 258, 240, "methyl", { size: 9.5, fill: T.group }));
+  push(TX("cl", 240, 404, "one cell, one mark", { size: 11, fill: T.soft }));
+  if (m.divide) {
+    [[640, 196], [640, 384]].forEach((d, i) => {
+      push(C(`d${i}`, d[0], d[1], 70, { fill: T.card }));
+      strandRow(push, `dp${i}`, "ACGCG", d[0] - 42, d[1] - 12, 20, {});
+      push(C(`dm${i}`, d[0] + 18, d[1] - 28, 9, { fill: T.group, stroke: T.group, sw: 1.5, dash: "2 2" }));
+    });
+    push(PL("ar1", [336, 268, 480, 220, 560, 206], { marker: 1 }));
+    push(PL("ar2", [336, 312, 480, 360, 560, 374], { marker: 1 }));
+    push(TX("ql", 460, 290, "copied to the new strand?", { size: 11, fill: T.group }));
+    push(TX("f", 500, 492, "“the one thing methylation is for is the one thing its natural home cannot represent”", { size: 11.5, fill: T.group, italic: true }));
+    push(TX("f2", 500, 516, "— quoted from the working model, which says it better than the film can", { size: 10, fill: T.soft }));
+  }
+}
+
+// III/1 — the toggle, refuted
+function layoutToggle(w, push) {
+  const t = w.tog;
+  if (!t.tree) {
+    push(C("g1", 390, 280, 58, { fill: T.plain, stroke: T.ink }));
+    push(TX("g1l", 390, 285, "GATA1", { size: 12, fill: T.paper }));
+    push(C("g2", 650, 280, 58, { fill: T.hot, stroke: T.ink }));
+    push(TX("g2l", 650, 285, "PU.1", { size: 12 }));
+    push(L("x1", 450, 268, 590, 268, { marker: 2 }));
+    push(L("x2", 590, 292, 450, 292, { marker: 2 }));
+    push(PL("s1", [360, 228, 330, 190, 420, 190, 390, 224], { marker: 1 }));
+    push(PL("s2", [620, 228, 590, 190, 680, 190, 650, 224], { marker: 1 }));
+    push(TX("h", 520, 130, "each represses the other, each holds itself on", { size: 14, font: SERIF, italic: true }));
+    push(TX("h2", 520, 400, "whichever wins, the cell becomes — blood's first fork", { size: 12, fill: T.soft }));
+    push(TX("h3", 520, 440, "it is elegant, it is in every course, and it has been refuted", { size: 12.5, fill: T.group, italic: true }));
+  } else {
+    const gens = [[500], [380, 620], [310, 450, 550, 690], [275, 345, 415, 485, 515, 585, 655, 725]];
+    gens.forEach((g, gi) => g.forEach((x, i) => {
+      const y = 160 + gi * 90, decided = gi >= 1;
+      push(C(`n${gi}_${i}`, x, y, 17, { fill: decided ? (x < 500 ? T.plain : T.hot) : T.card, stroke: T.ink, sw: 1.5 }));
+      if (gi > 0) {
+        const px = gens[gi - 1][Math.floor(i / 2)];
+        push(L(`l${gi}_${i}`, px, y - 73, x, y - 17, { sw: 1.2, stroke: T.soft }));
+      }
+    }));
+    push(L("dec", 120, 250, 880, 250, { stroke: SRC, sw: 2, dash: "7 4" }));
+    push(TX("decl", 128, 240, "the decision happens here", { anchor: "start", size: 11, fill: SRC }));
+    push(L("mk", 120, 520, 880, 520, { stroke: T.group, sw: 2, dash: "7 4" }));
+    push(TX("mkl", 128, 540, "the markers appear here — three generations later", { anchor: "start", size: 11, fill: T.group }));
+    push(TX("f", 500, 108, "“decisions happen generations before lineage marker onsets”", { size: 13.5, font: SERIF, italic: true, fill: SRC }));
+  }
+}
+
+// III/2 — the scale, and the benchmark
+function layoutScale(w, push) {
+  const s = w.sc;
+  if (!s.bench) {
+    for (let i = 0; i < 406; i++) {
+      const x = 130 + (i % 29) * 25.5, y = 130 + Math.floor(i / 29) * 25.5;
+      push(C(`g${i}`, x, y, 7, { fill: i < 4 ? T.plain : T.card, stroke: T.soft, sw: 0.8 }));
+    }
+    push(TX("n", 500, 500, "1626 human transcription factors — four of them coloured, to show what four looks like", { size: 11, fill: T.soft }));
+    push(TX("n2", 500, 526, "on or off alone is more combinations than there are atoms in the observable universe", { size: 11.5, fill: T.ink, italic: true }));
+  } else {
+    push(TX("h", 500, 130, "81 tests. no passes.", { size: 26, font: SERIF, italic: true, fill: SRC }));
+    for (let i = 0; i < 81; i++) {
+      const x = 290 + (i % 9) * 48, y = 190 + Math.floor(i / 9) * 30;
+      push(R(`t${i}`, x, y, 34, 20, { fill: T.paper, stroke: T.group, sw: 1.5, dash: "3 2" }));
+    }
+    push(TX("f", 500, 486, "a benchmark fixed its analysis plan before seeing results, then asked nine foundation models", { size: 11, fill: T.soft }));
+    push(TX("f2", 500, 508, "to delete one factor in silico and predict what happens. within a species they did not beat PCA.", { size: 11, fill: T.soft }));
+    push(TX("f3", 500, 534, "the lac operon is complete, quantitative and predictive — in bacteria, with no chromatin", { size: 11, fill: T.ink, italic: true }));
+  }
+}
+
+function layoutCard(w, push) {
+  push(TX("h", 500, 120, "what this film drew that no model here says", { size: 17, font: SERIF, italic: true }));
+  const cols = [["rungs", "a detail a tool could grow", T.ink, [
+      "initiate is one rule, and initiation is where the regulation is",
+      "nothing holds repression by occupancy",
+      "no bound state that is partly unbound  (II/3a)",
+      "no rule hands a site from one agent to another  (II/3a)",
+      "no model holds a factor's own destruction",
+      "the door wants a third state  (II/5)"]],
+    ["language changes", "a dimension no amount of work supplies", T.group, [
+      "duration — II/3's `of:` line is empty",
+      "bursting — stochastic, discrete and timed at once",
+      "replication, so a mark can reach a daughter  (II/6)",
+      "and a vocabulary: “on” is six states, “gene” is seven things"]]];
+  cols.forEach((c, ci) => {
+    const x = ci ? 530 : 70;
+    push(TX(`ct${ci}`, x, 188, c[0], { anchor: "start", size: 13, weight: 500, fill: c[2] }));
+    push(TX(`cs${ci}`, x, 208, c[1], { anchor: "start", size: 9.5, fill: T.soft }));
+    push(L(`cl${ci}`, x, 218, x + 400, 218, { stroke: c[2], sw: 1.5 }));
+    c[3].forEach((t, i) => push(TX(`ci${ci}_${i}`, x, 246 + i * 30, "· " + t, { anchor: "start", size: 11 })));
+  });
+  push(TX("an", 500, 452, "and two things that are not holes: the library of I/0 and the keyboard of II/4a are analogies", { size: 11, fill: T.soft }));
+  push(TX("nd", 500, 492, "not drawn, and said rather than padded: translation · splicing · the folding that brings", { size: 11, fill: T.ink }));
+  push(TX("nd2", 500, 514, "an enhancer to a promoter · RNA's own lifetime", { size: 11, fill: T.ink }));
+}
+
+// ─── content ──────────────────────────────────────────────────────
+// GENERATED from transcription.script.md. Do not edit by hand: run
+//   python3 build.py transcription
+// and edit the script instead. The script owns the words; this file owns the
+// pictures and the scene order; the build fails if the two disagree.
+// <<<GENERATED
+const ACTS = [
+  "Act I — Transcription Overview",
+  "Act II — the correction",
+  "Act III — what nobody has"
+];
+const CONTENT = {
+  "I/0": {
+    "n": "I/0",
+    "act": 0,
+    "title": "Transcription",
+    "cap": "A cell needs a new protein made, to carry oxygen, to digest a sugar, to hold a cell wall together. The instructions for making it are written in the DNA, and the DNA is shut inside the nucleus.\n\nWhile the nucleus contains the DNA and instructions for creating proteins, it can not create them directly, so it makes a temporary structure, called mRNA that can leave the nucleus to then be created in a process called <b>translation</b> in a different part of the cell.\n\n<b>This process is transcription.</b> This film is about how the cell decides which instruction to transcribe, when, and how many times."
+  },
+  "I/1": {
+    "n": "I/1",
+    "act": 0,
+    "title": "A factor finds its site, and the gene is read",
+    "cap": "A protein called a transcription factor recognises a short stretch of DNA — here six letters, <code>CACGTG</code> — binds it, and the gene downstream is read. A lock and a key."
+  },
+  "I/2": {
+    "n": "I/2",
+    "act": 0,
+    "title": "The whole wiring diagram, computed by searching",
+    "cap": "Now the useful trick. A factor is itself made by a gene — <code>factor swf recognizes swbox from switch</code> — so one gene's output is the next gene's operator. Wire those up and you get a circuit, and the model <b>computes</b> it from three facts: a factor recognises a motif (declared), a factor is made by a gene (declared), and <b>that motif occurs in that gene's promoter — which is a search.</b>\n\nThree edges fall out. The signal reaches <code>switch</code>. <code>switch</code> makes a factor that binds <code>switch</code>'s own promoter — <b>a gene whose product keeps its own promoter occupied.</b> And <code>switch</code> reaches <code>target</code>.",
+    "note": "The model's own comment calls this step <em>&quot;just the topology of who can regulate whom&quot;</em> and <em>&quot;the grep.&quot;</em> <b>Hold that word. Act II is about what the grep gets wrong.</b>"
+  },
+  "I/3": {
+    "n": "I/3",
+    "act": 0,
+    "title": "One letter at a time",
+    "cap": "Inside the gene, this is the event. A polymerase takes hold at the first letter, reads the letter underneath it, writes the letter that answers it onto a growing transcript, and steps on. T answers A, A answers U, G answers C, C answers G. Eighteen letters here, one event each, then it lets go.\n\n<b>Then it may take hold again.</b> The loop replays that: a gene is read, and read again.",
+    "note": "<b>The four <code>read_</code> rules are declared, and that is the honest part.</b> Schaltwerk knows no chemistry — Strangschrift's <code>transcribe</code> is the computed function, and a test runs this game to the end and asserts the transcript matches it letter for letter. Two tools, one seam, checking each other.",
+    "note2": "Dashed, because the file says so in its own comment: <b>where the four bases come from is not modelled.</b> They arrive from an unmodelled pool."
+  },
+  "I/4": {
+    "n": "I/4",
+    "act": 0,
+    "title": "How much, and a gene that holds itself on",
+    "cap": "Step back and stop counting letters. Over hours what matters is how much protein there is, and this model has one node and two arrows: production that <b>reads its own output</b>, and decay that does not. Start it above the line and the protein settles high and stays there; start it below and it settles at nearly nothing. The threshold is computed from the arithmetic, so it cannot drift out of step with the picture.\n\n<b>A gene with a memory of whether it is on.</b> That is most of what a cell's identity is made of, in two arrows."
+  },
+  "I/4a": {
+    "n": "I/4a",
+    "act": 0,
+    "title": "\"On\" is at least six different things",
+    "cap": "Stop on the word. This film has already used <em>on</em> three ways and they are not the same claim. A gene can be any of these and not the others, <b>at the same moment</b>:\n\n1. its promoter is <b>accessible</b> — the door of I/5 is open; 2. a factor is <b>bound</b> there; 3. a polymerase is <b>engaged</b>, perhaps paused and going nowhere; 4. a burst is <b>happening right now</b>; 5. <b>mRNA is present</b>, possibly from a burst that finished minutes ago; 6. <b>protein is present</b>, which lags further still.\n\n<b>Nothing in this film says &quot;on&quot; again without saying which of the six it means.</b>",
+    "note": "And the word <em>gene</em> is no better. In this very model it names <b>a pathway</b> — <code>pathway gene : machine-&gt;protein, protein-&gt;void</code>, production plus decay — while <code>strangschrift</code> splits the same object into <code>promoter(1..18)</code> and <code>exon(19..38)</code>, and common usage also means the locus, the transcript, the product and the unit of inheritance. <b>Six states and seven meanings for two words</b>, which is why the Glossary now carries a <code>gene</code> card whose content is almost entirely what it is not."
+  },
+  "I/5": {
+    "n": "I/5",
+    "act": 0,
+    "title": "And a door that shuts regardless of the signal",
+    "cap": "One line changes everything. <code>closed(1..18)</code> wraps the first eighteen bases — exactly the promoter — out of reach. The sequence is unchanged. The factor's key still fits. <b>The lock is behind a shut door.</b>\n\nWatch the circuit from I/2 go dark: the signal's edge in and the self-loop both go <b>blocked</b>, because both their motifs are inside the closed stretch. The switch cannot be occupied, no matter what arrives.",
+    "note": "This is <b>declared</b> and the model refuses to derive it. Its own comment says why, and it is the best sentence in the family: <em>&quot;Which stretches are open is not in the genome; it's run-time history. Two cells with identical DNA diverge because different doors are open.&quot;</em>"
+  },
+  "II/1": {
+    "n": "II/1",
+    "act": 1,
+    "title": "Most of those edges are not real",
+    "cap": "Redraw I/2's circuit, then start deleting. Sixty human factors were measured across a whole genome, and <em>&quot;TFs occupy only a small fraction of their motif occurrences.&quot;</em> <b>The motif being present is not the factor being there.</b> And what explains which ones are used is not the sequence at all — <em>&quot;nucleosome abundance explained this selectivity.&quot;</em>\n\nThe grep is an upper bound. <b>Most of its edges are covered up.</b>",
+    "note": "Blue, and a preprint, and sixty human factors tested in yeast. One study."
+  },
+  "II/2": {
+    "n": "II/2",
+    "act": 1,
+    "title": "The gene does not hum. It fires.",
+    "cap": "I/3 showed a steady walk and I/4 a smooth flow. Neither is what a gene does. Transcription comes in <b>bursts</b> — quiet, then a volley of transcripts, then quiet again — and a factor's job is to change <b>how often a burst happens, or how big it is.</b>\n\nSo &quot;the factor turns the gene on&quot; is the wrong verb. <b>It changes the odds and the size.</b>",
+    "note": "<b>Dashed as well as blue, and the reason is a refusal rather than a gap.</b> A burst is stochastic, discrete and timed. Schaltwerk forbids rates and probabilities <b>on purpose</b> — <em>&quot;a rate per rule would be a guess per rule&quot;</em> — and Strombild's flows are continuous. <b>No file in this family is any of those three things</b>, so this frame is drawn past every model here and cannot be fixed by writing more of them."
+  },
+  "II/3": {
+    "n": "II/3",
+    "act": 1,
+    "title": "How long it stays, not how much there is",
+    "cap": "Watching single molecules changed the question. A factor does not settle onto its site and sit there; it arrives, holds for <b>seconds</b>, and leaves — and tracking shows <em>&quot;multiple populations of DNA-binding events characterized by their distinctive DNA residence times.&quot;</em>\n\nThen the result that inverts the intuition: with concentration and residence time varied independently, <b>residence time dominates over concentration.</b> Not <em>how much factor</em>. <b>How long it stays.</b>",
+    "note": "<b>The <code>of:</code> line is empty and that is the finding.</b> Nothing in this family can state a duration — Strombild has time only inside a run, and no card, record or rule carries seconds. Nordstern's own gaps file says it: <em>&quot;Tempo is still nowhere in the schema.&quot;</em>",
+    "note2": "The dominance claim is <code>one paper</code>, and a preprint since 2020. The existence of distinct residence times is multi-group."
+  },
+  "II/3a 1/2": {
+    "n": "II/3a",
+    "act": 1,
+    "title": "Why it lets go — the first frame in this act that answers",
+    "sub": "1/2",
+    "cap": "II/3 left a question: if a factor leaves after seconds, what makes it leave? The boring part of the answer is that nothing has to — binding is an equilibrium and heat shakes it off. <b>But a good match in a test tube holds for minutes, and in a cell it holds for seconds, so something is taking it off.</b>\n\nWatching one factor closely says what. <b>Before it fully lets go, CREB flickers</b> — <em>&quot;many cycles of microscopic dissociation and reassociation&quot;</em> — releasing and re-gripping over and over while still counting as bound. <b>It is partly let go, most of the time.</b>\n\nAnd those flickers are the way in: <em>&quot;the hidden rebinding dynamics allows competitor proteins to displace CREB efficiently.&quot;</em> <b>The name for this is facilitated dissociation</b>, and it means the departure is usually not spontaneous. <b>Something takes the site.</b>"
+  },
+  "II/3a 2/2": {
+    "n": "II/3a",
+    "act": 1,
+    "title": "Why it lets go — the first frame in this act that answers",
+    "sub": "2/2",
+    "cap": "And it is a handoff rather than a vacancy. In a different system — CITED2 displacing HIF-1α from the coactivators CBP and p300 — the displacement runs <em>&quot;by a facilitated dissociation mechanism involving a transient ternary intermediate.&quot;</em> <b>For a moment both are bound at once.</b> Nobody waits for an empty site; the newcomer levers the incumbent off.",
+    "note": "<b>So two questions turn out to be one.</b> <em>Why does it let go</em> and <em>is something waiting</em> have the same answer: it is flickering, and a competitor converts a flicker into a departure. Blue, and <code>of:</code> is empty — <b>no model here has a bound state that is partly unbound</b>, which is a new item for the card."
+  },
+  "II/3b 1/2": {
+    "n": "II/3b",
+    "act": 1,
+    "title": "Is there a queue? Yes — and the tidy version did not survive",
+    "sub": "1/2",
+    "cap": "If departure is a handoff, the obvious picture is a rota. And somebody drew it: <b>46 transcription factors tracked at one promoter</b>, arriving and leaving in order, published as <em>&quot;ordered, cyclical, and combinatorial recruitment of cofactors on a natural target promoter&quot;</em> and named <b>a transcriptional clock.</b> That is your rota, measured."
+  },
+  "II/3b 2/2": {
+    "n": "II/3b",
+    "act": 1,
+    "title": "Is there a queue? Yes — and the tidy version did not survive",
+    "sub": "2/2",
+    "cap": "Then it was measured again, wider. <b>&quot;Genome-wide Estrogen Receptor-α activation is sustained, not cyclical&quot;</b> — six replicates, ten timepoints, across the whole genome — finding <em>&quot;a sustained increase in affinity&quot;</em> instead of cycles. And the stated reason the clock held: earlier work was <em>&quot;limited to individual ER target genes and without replicates.&quot;</em>\n\n<b>Draw the clock, then widen the camera and watch it stop ticking.</b>",
+    "note": "<b>Not quite a refutation and the frame must say so.</b> The 2003 work tracked <em>cofactor</em> recruitment at one promoter; the 2018 work measured <em>receptor</em> binding genome-wide. Different measurements. <b>What is gone is the generality, not the observation.</b>",
+    "note2": "<b>AND THIS IS THE THIRD TIME IN THIS FILM, WHICH IS THE REAL SUBJECT.</b> A single-locus, under-replicated study produced an elegant model that proper measurement did not support — here, in the motif-occupancy result of II/1, and in the toggle of III/1. <b>Each time the published cause is the same: too few replicates, one gene at a time, or population averages instead of single cells.</b> Three instances is a pattern and the film should name it as one."
+  },
+  "II/4": {
+    "n": "II/4",
+    "act": 1,
+    "title": "It is never one factor, and the gene answers back",
+    "cap": "I/3 drew one polymerase. Before a gene fires, factors <b>cluster</b> at the enhancer and concentrate the machinery there through many weak interactions at once.\n\nAnd then the part that is hard to draw and harder to forget: <b>the transcription feeds back on the cluster that caused it.</b> The output changes the thing that produced it.",
+    "note": "Blue and a preprint. The field also reads these clusters as condensates; that reading is contested and this film draws the cluster, which is the paper's own word, and names the other account here rather than choosing."
+  },
+  "II/4a": {
+    "n": "II/4a",
+    "act": 1,
+    "title": "the instrument plays the player back",
+    "cap": "Borrowed, flat and grey, and it settles nothing. Think of a keyboard where holding a chord <b>retunes the instrument</b>: the same key struck later does something different, most keys sit under a lid only a few fingers can lift, and the lid's position records everything played so far.",
+    "note": "An analogy is a third register. It is not a model and not evidence, and it is listed apart on the card. It is here because II/1 through II/5 are one idea seen five times and a reader needs somewhere to put it."
+  },
+  "II/5": {
+    "n": "II/5",
+    "act": 1,
+    "title": "Even a pioneer waits its turn",
+    "cap": "I/5's door is open or shut. Reality has a third setting. <b>ASCL1 is a pioneer factor — the class defined by being able to bind closed chromatin and open it</b> — and it still cannot drive a neuronal programme until the cell has left pluripotency and the chromatin at its targets has been progressively remodelled and marked permissive.\n\n<b>Same factor. Same targets. Pressed earlier: nothing.</b> The door is not open or shut, it is open, shut, or <em>primed</em> — and the key that opens it is itself a factor whose effect depends on how far open the door already is.",
+    "note": "Dashed where it goes past the model: <code>chromatin</code> has <code>closed(…)</code> and no third state, and no notion that a factor could change it. <b>One paper, preprint.</b>"
+  },
+  "II/6": {
+    "n": "II/6",
+    "act": 1,
+    "title": "The mark that outlives the cell, and the refusal underneath it",
+    "cap": "A methyl group goes onto a cytosine. Schaltwerk draws the transfer and checks the arithmetic — nothing comes from nowhere. <b>But the whole reason this mark matters is that it survives the cell dividing</b>: copied to the new strand, so a daughter inherits which doors were shut.\n\n<b>That is how one genome runs two programmes.</b> It is the answer to I/5's question of where run-time history is kept.",
+    "note": "<b>Quoted from the model file, because the model says it better than this script can:</b> <em>&quot;Schaltwerk has no replication and, by its own rule, no base pairing… There is no second strand here and no position to copy to. <b>The one thing methylation is for is the one thing its natural home cannot represent</b>, and no amount of rule-writing fixes it.&quot;</em> Dashed, and the dash was drawn by the model's author in July."
+  },
+  "III/1 1/2": {
+    "n": "III/1",
+    "act": 2,
+    "title": "The prettiest model of this kind was wrong for twenty years",
+    "sub": "1/2",
+    "cap": "I/4 drew a gene that holds itself on. Put two of those facing each other, each repressing the other, and you get the textbook account of how a cell chooses what to become — GATA1 against PU.1, blood's first fork. It is elegant, it is in every course, and <b>it has been refuted.</b> Continuous imaging of single cells found that <em>&quot;myeloid lineage decisions happen generations before lineage marker onsets.&quot;</em> A separate study reads the choice off plain microscope images <b>three generations before any molecular marker appears.</b>\n\nThe decision happens upstream of everything the model contains."
+  },
+  "III/1 2/2": {
+    "n": "III/1",
+    "act": 2,
+    "title": "The prettiest model of this kind was wrong for twenty years",
+    "sub": "2/2",
+    "cap": "And the stated reason it survived is the part to take home. The toggle was <em>&quot;developed on the basis of RNA expression data from snapshot and/or population-averaged analyses.&quot;</em> <b>The measurement method made the wrong model and held it for two decades</b> — because to read a cell's genes you usually have to kill it.",
+    "note": "Two of these three are the same group; the third is a different method reaching the same conclusion, which is worth more than a second paper."
+  },
+  "III/2 1/2": {
+    "n": "III/2",
+    "act": 2,
+    "title": "And nobody can say which genes are on",
+    "sub": "1/2",
+    "cap": "The cast is <b>1626 human transcription factors</b>. On or off alone is more combinations than there are atoms in the observable universe, and the number actually used is somewhere in the hundreds — <b>nobody can count it even in one organ.</b>\n\nSo: can we compute it? A benchmark fixed its analysis plan <b>before</b> seeing results, then tested nine foundation models and the network methods against plain baselines. Deleting one factor in silico and predicting what happens <b>met the predefined criterion in none of 81 tests</b>, and within a species the learned representations <b>did not beat principal components.</b>"
+  },
+  "III/2 2/2": {
+    "n": "III/2",
+    "act": 2,
+    "title": "And nobody can say which genes are on",
+    "sub": "2/2",
+    "cap": "What they are good at is ranking which deletions will matter. <b>Not what one does.</b> They interpolate across what they have seen; they do not compute a consequence.\n\nAnd one place the full answer does exist: the <em>lac</em> operon. Complete, quantitative, predictive — <b>in bacteria, for a handful of genes, in an organism with no chromatin.</b> The answer-shape is known. The method did not transfer."
+  },
+  "III/3": {
+    "n": "III/3",
+    "act": 2,
+    "title": "The card",
+    "cap": "Everything this film drew that no model here says, split the way the family splits it: <b>rungs</b> are details a tool could grow; <b>language changes</b> are dimensions no amount of work on these files would supply.\n\n<b>Rungs</b> - <code>schaltwerk transcription</code> has <code>initiate</code> as <b>one rule</b>, and initiation is where all the regulation is. The file names this hole itself. - <b>No model has a bound state that is partly unbound.</b> II/3a's flicker — bound, releasing, re-gripping, still counting as bound — is a site state between bound and free, and Schaltwerk's sites are one or the other. <b>A rung, and facilitated dissociation is the real example that forces it.</b> - <b>No rule hands a site from one agent to another.</b> II/3a's ternary intermediate has both bound at once; Schaltwerk's own notes say <em>a bond is not moved in one step</em>, and its unbuilt pattern rung is named for exactly this (<em>Griffwechsel</em>). <b>This film is a second instance asking for it.</b> - Nothing holds <b>repression by occupancy</b> — a gene off because something sits on it. - No model holds a factor's <b>own destruction</b>, so abundance has no upstream. (III/2) - <code>strangschrift chromatin</code> wants a <b>third state</b> — open / shut / primed — and a mechanism for the door. (II/5)\n\n<b>Language changes</b> - <b>Duration.</b> II/3's <code>of:</code> line is empty. Nothing here can say <em>seconds</em>. - <b>Bursting.</b> Stochastic, discrete and timed at once. Schaltwerk refuses rates by design and Strombild's flows are continuous — <b>this is a missing dimension, not a missing rung</b>, and it is the clearest statement yet of what a restarted Werdenfaltung would be for. - <b>Replication</b>, so a mark can be copied to a daughter. (II/6, quoted from the model.)\n\n<b>Analogy</b> — II/4a, the retuned keyboard. Listed apart, settles nothing.\n\n<b>Vocabulary</b> — &quot;on&quot; means six things (I/4a) and &quot;gene&quot; means seven. The Glossary now carries a <code>gene</code> card for the second; <b>the six states of &quot;on&quot; have no home yet</b> and may want one.\n\n<b>Not drawn, and said rather than padded:</b> translation, splicing, the three-dimensional folding that brings an enhancer to a promoter, and RNA's own lifetime. Each is a film or a hole, not a scene this one skipped."
+  }
+};
+// GENERATED>>>
+const words = (key, extra) => {
+  const c = CONTENT[key];
+  if (!c) throw new Error(`scene ${key} has a drawing but no words — add "### ${key}" to transcription.script.md and re-run build.py`);
+  return { ...c, ...(extra || {}) };
+};
+
+// ─── scenes ───────────────────────────────────────────────────────────────────
+const SCENES = [];
+let prevW = null;
+function scene(s, build) {
+  if (s.sourced && !s.cite) throw new Error(`scene ${s.n}: sourced with no cite`);
+  const w = build(prevW ? clone(prevW) : base());
+  prevW = w;
+  const loop = s.loop ? s.loop.map(b => b(clone(w))) : null;
+  SCENES.push({ ...s, w, loop });
+}
+const CIRC = of_("strangschrift", "regulatory-circuit", "motif trig = CACGTG · factor signal recognizes trig · circuit net = wire(switch, target)");
+const CHRO = of_("strangschrift", "chromatin", "chromatin switch : closed(1..18)");
+const POLM = of_("schaltwerk", "transcription", "initiate · read_T · read_A · read_G · read_C · terminate");
+const GEXP = of_("strombild", "gene-express", "machine -> protein : hill(of = protein, max = 8, k = 25, n = 4)");
+const METH = of_("schaltwerk", "methylation", "the transfer rule, and the file's own closing comment");
+
+scene(words("I/0", { act: 0, n: "I/0",
+  analogy: "a reference library \u2014 a request goes in, a copy comes out, the book never leaves, and the desk checks the copy",
+  sourced: "the nucleus and the cytoplasm as two separate rooms, and the pore between them as a filter",
+  cite: "10.1080/15476286.2023.2293339 \u2014 \u201cthe division of the cellular space into nucleoplasm and cytoplasm promotes quality control mechanisms that prevent misprocessed mRNAs and junk RNAs from gaining access to the translational machinery\u201d" }),
+  () => ({ level: "goal", head: "what transcription is for" }));
+
+scene(words("I/1", { act: 0, n: "I/1", of: [CIRC] }),
+  () => ({ level: "strand", strand: { lit: true, factor: true, docked: true, read: true } }));
+
+scene(words("I/2", { act: 0, n: "I/2", of: [CIRC] }),
+  () => ({ level: "circuit", circuit: { computed: "computed: the motif occurs in the promoter — so the edge exists" } }));
+
+scene(words("I/3", { act: 0, n: "I/3", of: [POLM],
+  beyond: "where the four bases come from — the model says they arrive from an unmodelled pool",
+  loop: [w => ({ ...w, pol: { i: 0 } }), w => ({ ...w, pol: { i: 5 } }), w => ({ ...w, pol: { i: 11 } }),
+         w => ({ ...w, pol: { i: 18 } }), w => ({ ...w, pol: { i: 0 } })]  }),
+  () => ({ level: "pol", pol: { i: 7 } }));
+
+scene(words("I/4", { act: 0, n: "I/4", of: [GEXP] }),
+  () => ({ level: "latch", latch: { level: 44, say: "latched — and it will stay here with no further signal" } }));
+
+scene(words("I/4a", { act: 0, n: "I/4a", of: [GEXP] }),
+  () => ({ level: "onstates" }));
+
+scene(words("I/5", { act: 0, n: "I/5", of: [CHRO] }),
+  () => ({ level: "circuit", circuit: { closed: true, computed: "the sequence did not change. the access did." } }));
+
+scene(words("II/1", { act: 1, n: "II/1", of: [CIRC],
+  sourced: "that a motif's presence is not the factor's presence, and that nucleosomes decide which motifs are usable",
+  cite: "60 human factors measured genome-wide · 10.64898/2026.04.27.721015 (preprint) · “TFs occupy only a small fraction of their motif occurrences” … “Nucleosome abundance explained this selectivity”" }),
+  () => ({ level: "circuit", circuit: { thin: true, nucleo: true, deleted: "the topology was an upper bound" } }));
+
+scene(words("II/2", { act: 1, n: "II/2", of: [POLM, GEXP],
+  sourced: "that transcription comes in bursts, and that a factor changes their frequency or their size",
+  cite: "10.1016/j.xpro.2026.104821 · “Transcriptional bursts regulate gene expression by altering burst size or burst frequency”",
+  beyond: "a burst itself — random, discrete and timed, all three at once" }),
+  () => ({ level: "burst", burst: { on: true } }));
+
+scene(words("II/3", { act: 1, n: "II/3", of: [],
+  sourced: "that residence time, not concentration, is what activation tracks",
+  cite: "10.1101/2020.11.26.400069 (preprint, one paper) · “Transcription factor residence time dominates over concentration in transcription activation” · and 10.1016/j.bpj.2022.03.026 for the multiple residence-time populations",
+  beyond: "a duration of any kind — nothing drawn here can say “seconds”" }),
+  () => ({ level: "residence", res: {} }));
+
+scene(words("II/3a 1/2", { act: 1, n: "II/3a", sub: "1/2", of: [],
+  sourced: "that a bound factor flickers — micro-releasing and re-gripping — and that this is how a competitor displaces it",
+  cite: "10.1039/d6cc03731c (2026) · NMR and stopped-flow on CREB · “Before fully dissociating from DNA, CREB undergoes many cycles of microscopic dissociation and reassociation. The hidden rebinding dynamics allows competitor proteins to displace CREB efficiently”",
+  beyond: "a bound state that is partly unbound — here a site is bound or free, with nothing between",
+  loop: [w => ({ ...w, flick: { ...w.flick, gap: 0 } }), w => ({ ...w, flick: { ...w.flick, gap: 1 } }),
+         w => ({ ...w, flick: { ...w.flick, gap: 0.2 } }), w => ({ ...w, flick: { ...w.flick, gap: 0.9 } })]  }),
+  () => ({ level: "flicker", flick: { gap: 0.4, title: "it is partly let go, most of the time" } }));
+
+scene(words("II/3a 2/2", { act: 1, n: "II/3a", sub: "2/2", of: [],
+  sourced: "that displacement runs through a transient state in which both are bound",
+  cite: "10.1016/j.str.2021.07.011 · CITED2 displacing HIF-1α from CBP/p300 · “a facilitated dissociation mechanism involving a transient ternary intermediate”" }),
+  w => ({ ...w, level: "flicker", flick: { gap: 0.55, rival: true, title: "for a moment, both" } }));
+
+scene(words("II/3b 1/2", { act: 1, n: "II/3b", sub: "1/2", of: [CIRC],
+  sourced: "an ordered, cyclical rota of factors at one promoter",
+  cite: "10.1016/s0092-8674(03)00934-6 · Cell 2003 · 46 factors tracked by ChIP at the pS2 promoter · “ordered, cyclical, and combinatorial recruitment of cofactors on a natural target promoter”" }),
+  () => ({ level: "queue", queue: { at: 2 } }));
+
+scene(words("II/3b 2/2", { act: 1, n: "II/3b", sub: "2/2", of: [],
+  sourced: "that genome-wide the cycling is not there",
+  cite: "10.7554/elife.40854 · eLife 2018 · six replicates, ten timepoints, genome-wide · “Genome-wide Estrogen Receptor-α activation is sustained, not cyclical”, finding “a sustained increase in affinity”" }),
+  w => ({ ...w, level: "queue", queue: { wide: true } }));
+
+scene(words("II/4", { act: 1, n: "II/4", of: [POLM],
+  sourced: "that factors cluster at an enhancer before activation, and that transcription feeds back on the cluster",
+  cite: "10.21203/rs.3.rs-9572312/v1 (preprint, 2026) · factors “form a cluster at enhancers just prior to gene activation” via multivalent Mediator interactions, and “transcription itself is also suggested to influence the assembly of the TF clustering”" }),
+  () => ({ level: "cluster", clu: { back: true } }));
+
+scene(words("II/4a", { act: 1, n: "II/4a", of: [],
+  analogy: "a keyboard that retunes itself as it is played, with most of its keys under a lid" }),
+  () => ({ level: "keyboard" }));
+
+scene(words("II/5", { act: 1, n: "II/5", of: [CHRO],
+  sourced: "that a pioneer factor cannot drive its programme until the chromatin at its targets has been primed",
+  cite: "10.64898/2026.03.19.712999 (preprint, one paper) · “the ability of ASCL1 to induce a coherent neuronal programme emerges only after exit from pluripotency, coincident with progressive chromatin remodelling and accumulation of permissive histone marks at neuronal ASCL1 target sites”",
+  beyond: "a third state for the door, and a factor that could change it" }),
+  () => ({ level: "door3" }));
+
+scene(words("II/6", { act: 1, n: "II/6", of: [METH],
+  beyond: "replication, so a mark can be copied to a daughter — quoted from the model's own comment" }),
+  () => ({ level: "mark", mark: { divide: true } }));
+
+scene(words("III/1 1/2", { act: 2, n: "III/1", sub: "1/2", of: [GEXP] }),
+  () => ({ level: "toggle", tog: {} }));
+
+scene(words("III/1 2/2", { act: 2, n: "III/1", sub: "2/2",
+  of: [],
+  sourced: "that the lineage decision precedes the factors thought to make it by generations, and that snapshot data is why the toggle survived",
+  cite: "10.1038/nature18320 and 10.1038/s41467-018-05037-3 · “myeloid lineage decisions happen generations before lineage marker onsets”, with the cause named as models “developed on the basis of RNA expression data from snapshot and/or population-averaged analyses” · and 10.1038/nmeth.4182, which reads the choice off brightfield images three generations early" }),
+  w => ({ ...w, level: "toggle", tog: { tree: true } }));
+
+scene(words("III/2 1/2", { act: 2, n: "III/2", sub: "1/2", of: [],
+  sourced: "that there are 1626 of them, catalogued and systematically mapped",
+  cite: "10.1126/sciadv.aee1766 · Sci Adv 2026 · degrons mapped in “all 1626 human transcription factors”" }),
+  () => ({ level: "scale", sc: {} }));
+
+scene(words("III/2 2/2", { act: 2, n: "III/2", sub: "2/2", of: [],
+  sourced: "that in-silico deletion of a factor fails against replicate-level ground truth, and that within a species the learned representations do not beat PCA",
+  cite: "10.64898/2026.11.03.763968 (preprint) · a preregistered benchmark, “under an analysis plan fixed before the new results” · in-silico deletions “met the predefined criterion in none of 81 tests” · “Within a species, FM embeddings did not exceed principal components”" }),
+  w => ({ ...w, level: "scale", sc: { bench: true } }));
+
+scene(words("III/3", { act: 2, n: "III/3", of: [], card: true }),
+  () => ({ level: "card" }));
+
+// ─── stage ────────────────────────────────────────────────────────────────────
+const NS = "http://www.w3.org/2000/svg";
+const svg = document.getElementById("stage");
+const nodes = new Map();
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+function mixHex(a, b, t) {
+  if (a === b || !a || !b || a === "none" || b === "none") return t < 0.5 ? a : b;
+  if (a[0] !== "#" || b[0] !== "#") return t < 0.5 ? a : b;
+  const A = hex(a), B = hex(b);
+  return "#" + A.map((v, i) => Math.round(lerp(v, B[i], t)).toString(16).padStart(2, "0")).join("");
+}
+function mix(A, B, t) {
+  const out = { ...B };
+  for (const k of Object.keys(B)) {
+    const a = A[k], b = B[k];
+    if (typeof b === "number" && typeof a === "number") out[k] = lerp(a, b, t);
+    else if (k === "fill" || k === "stroke") out[k] = mixHex(a, b, t);
+    else if (Array.isArray(b) && Array.isArray(a) && a.length === b.length) out[k] = b.map((v, i) => lerp(a[i], v, t));
+    else out[k] = t < 0.5 ? (a === undefined ? b : a) : b;
+  }
+  return out;
+}
+function frame(from, to, t) {
+  const F = new Map(from.map(p => [p.id, p])), Tm = new Map(to.map(p => [p.id, p]));
+  const out = [];
+  for (const p of from) if (!Tm.has(p.id)) out.push({ ...p, opacity: lerp(p.opacity ?? 1, 0, t) });
+  for (const p of to) { const a = F.get(p.id); out.push(a ? mix(a, p, t) : { ...p, opacity: lerp(0, p.opacity ?? 1, t) }); }
+  return out;
+}
+function draw(prims) {
+  const seen = new Set();
+  for (const p of prims) {
+    if (p.k === "cam") { svg.setAttribute("viewBox", `${p.x} ${p.y} ${p.w} ${p.h}`); continue; }
+    seen.add(p.id);
+    let el = nodes.get(p.id);
+    const tag = { c: "circle", r: "rect", l: "line", t: "text", p: "polyline" }[p.k];
+    if (!el || el.tagName !== tag) { if (el) el.remove(); el = document.createElementNS(NS, tag); nodes.set(p.id, el); }
+    world.appendChild(el);
+    const set = (k, v) => { if (v !== undefined && v !== null) el.setAttribute(k, v); else el.removeAttribute(k); };
+    if (p.k === "c") { set("cx", p.cx); set("cy", p.cy); set("r", Math.max(0, p.r)); }
+    if (p.k === "r") { set("x", p.x); set("y", p.y); set("width", Math.max(0, p.w)); set("height", Math.max(0, p.h)); set("rx", p.rx); }
+    if (p.k === "l") { set("x1", p.x1); set("y1", p.y1); set("x2", p.x2); set("y2", p.y2);
+                       set("marker-end", p.marker === 1 ? "url(#arr)" : p.marker === 2 ? "url(#bar)" : null); }
+    if (p.k === "p") { set("points", p.pts.map(v => (+v).toFixed(1)).join(" ")); set("marker-end", p.marker === 1 ? "url(#arr)" : null); }
+    if (p.k === "t") { el.textContent = p.text; set("x", p.x); set("y", p.y); set("font-size", p.size);
+                       set("font-family", p.font || MONO); set("text-anchor", p.anchor); set("font-weight", p.weight);
+                       set("font-style", p.italic ? "italic" : null); set("fill", p.fill); }
+    else { set("fill", p.fill); set("stroke", p.stroke); set("stroke-width", p.sw); set("stroke-dasharray", p.dash || null); }
+    set("opacity", p.opacity == null ? null : Math.max(0, Math.min(1, p.opacity)).toFixed(3));
+  }
+  for (const [id, el] of nodes) if (!seen.has(id)) { el.remove(); nodes.delete(id); }
+}
+svg.innerHTML = `<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${T.ink}"/></marker>
+<marker id="bar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M8 0 L8 10" stroke="${T.group}" stroke-width="3"/></marker>
+</defs><g></g>`;
+const defs = svg.firstChild, world = svg.lastChild;
+const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+let cur = 0, shown = null, anim = null, loopTimer = null;
+function tweenTo(to, D, done) {
+  if (anim) cancelAnimationFrame(anim);
+  const from = shown, t0 = performance.now();
+  const step = now => {
+    const t = Math.min(1, (now - t0) / D);
+    shown = frame(from, to, ease(t)); draw(shown); svg.prepend(defs);
+    if (t < 1) anim = requestAnimationFrame(step); else { shown = to; anim = null; if (done) done(); }
+  };
+  anim = requestAnimationFrame(step);
+}
+function startLoop(s) {
+  let k = 0;
+  const next = () => tweenTo(layout(s.loop[k]), 620, () => { k = (k + 1) % s.loop.length; loopTimer = setTimeout(next, 420); });
+  loopTimer = setTimeout(next, 700);
+}
+const byId = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function go(i, instant) {
+  i = Math.max(0, Math.min(SCENES.length - 1, i));
+  const s = SCENES[i], to = layout(s.w);
+  cur = i; writeCaption(s, i);
+  if (anim) cancelAnimationFrame(anim); anim = null;
+  if (loopTimer) clearTimeout(loopTimer); loopTimer = null;
+  const arrived = () => { if (s.loop) startLoop(s); };
+  if (!shown || instant) { shown = to; draw(to); svg.prepend(defs); arrived(); }
+  else tweenTo(to, 880, arrived);
+  if (/^https?:$/.test(location.protocol)) history.replaceState(null, "", "?scene=" + encodeURIComponent(s.n) + (s.sub ? "&sub=" + s.sub[0] : ""));
+}
+function writeCaption(s, i) {
+  byId("num").textContent = `Scene ${s.n}${s.sub ? " · " + s.sub : ""}`;
+  byId("act").textContent = ACTS[s.act];
+  byId("tag").textContent = `${ACTS[s.act]} · ${s.n}${s.sub ? " (" + s.sub + ")" : ""}`;
+  byId("title").textContent = s.title;
+  byId("beyondTag").classList.toggle("show", !!s.beyond);
+  byId("analogyTag").classList.toggle("show", !!s.analogy);
+  byId("sourcedTag").classList.toggle("show", !!s.sourced);
+  byId("loopTag").classList.toggle("show", !!s.loop);
+  // caption text is generated from the script with its markdown already turned
+  // into inline HTML (and escaped there), so it is inserted raw on purpose.
+  const para = (t, cls) => t.split("\n\n").map(x => `<p${cls ? ` class="${cls}"` : ""}>${x}</p>`).join("");
+  let cap = para(s.cap) + (s.note ? para(s.note, "note") : "") + (s.note2 ? para(s.note2, "note") : "");
+  if (s.card) {
+    const run = key => { const seen = new Set();
+      return SCENES.map((x, j) => x[key] && !seen.has(x[key]) && seen.add(x[key]) ? [x, j] : null).filter(Boolean); };
+    const li = ([x, j], text) => `<li><a href="#" data-go="${j}">${esc(String(x.n))}</a> — ${esc(text)}</li>`;
+    cap += `<p class="note">Drawn past every model here — dashed, because nobody has it in a file:</p><ul>`
+         + run("beyond").map(it => li(it, it[0].beyond)).join("") + "</ul>";
+    const src = run("sourced");
+    cap += `<p class="note">And the list worth acting on first. These are <b>published</b> — somebody did the work and it is checkable — and no model in this family holds them. Drawn solid, in blue, because they are not uncertain; they are just not ours:</p><ul>`
+         + src.map(it => li(it, `${it[0].sourced} — ${it[0].cite}`)).join("") + "</ul>";
+    cap += `<p class="note">And the things that are not holes at all:</p><ul>`
+         + run("analogy").map(it => li(it, it[0].analogy)).join("") + "</ul>";
+    cap += `<p class="note">A process film has no Nordstern record above it and no spine, so nothing here can contradict it except its own middle act. It is also unfinished by its own rule until a disease film or a book section links to it. Neither does yet.</p>`;
+  }
+  byId("caption").innerHTML = cap;
+  for (const a of byId("caption").querySelectorAll("a[data-go]"))
+    a.addEventListener("click", ev => { ev.preventDefault(); go(+a.dataset.go); });
+  const runnable = (s.of || []).filter(o => PLAYER[o.tool]);
+  byId("of").innerHTML = (runnable.length
+      ? `<a href="${PLAYER[runnable[0].tool](runnable[0].model)}" target="_blank">run this picture yourself ↗</a>`
+      : "")
+    + (s.beyond ? `<br><span class="b">drawn dashed, because nobody has it: ${esc(s.beyond)}</span>` : "")
+    + (s.sourced ? `<br><span class="s">drawn solid, because somebody measured it: ${esc(s.sourced)} — ${esc(s.cite)}</span>` : "")
+    + (s.analogy ? `<br><span class="a">an analogy, on its own panel: ${esc(s.analogy)}</span>` : "")
+    + (s.loop ? `<br><span class="a">this frame loops: it replays in place and never advances the scene</span>` : "");
+  const where = `${s.n}${s.sub ? " (" + s.sub + ")" : ""}`;
+  const here = /^https?:$/.test(location.protocol)
+    ? location.origin + location.pathname + "?scene=" + encodeURIComponent(s.n) + (s.sub ? "&sub=" + s.sub[0] : "") : "";
+  byId("flag").href = `${REPO}/issues/new?template=film-note.yml`
+    + `&film=${encodeURIComponent(FILM)}&scene=${encodeURIComponent(where)}`
+    + (here ? `&link=${encodeURIComponent(here)}` : "");
+  byId("flag").title = `file a note on scene ${where} of ${FILM} — no git needed`;
+  byId("count").textContent = `${i + 1} / ${SCENES.length}`;
+  byId("prev").disabled = i === 0; byId("next").disabled = i === SCENES.length - 1;
+  for (const b of byId("acts").querySelectorAll("button")) b.classList.toggle("on", +b.dataset.act === s.act);
+}
+byId("acts").innerHTML = ACTS.map((a, i) => `<button data-act="${i}">${a}</button>`).join("");
+for (const b of byId("acts").querySelectorAll("button"))
+  b.addEventListener("click", () => go(SCENES.findIndex(s => s.act === +b.dataset.act)));
+byId("prev").addEventListener("click", () => go(cur - 1));
+byId("next").addEventListener("click", () => go(cur + 1));
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); go(cur + 1); }
+  if (e.key === "ArrowLeft") { e.preventDefault(); go(cur - 1); }
+});
+const q = new URLSearchParams(location.search), qn = q.get("scene"), qs = +(q.get("sub") || 1);
+let start = qn ? SCENES.findIndex(s => String(s.n) === qn && (!s.sub || +s.sub[0] === qs)) : 0;
+if (start < 0) start = 0;
+go(start, true);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laufbild · Huntington's disease</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f7f2e6; --paper-deep: #efe7d3; --card: #fbf8ef;
+    --ink: #22304a; --ink-soft: rgba(34,48,74,0.55); --ink-faint: rgba(34,48,74,0.18);
+    --group: #c8442a; --plain: #2a8a8c; --hot: #c9a227; --water: #4f7fb3;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--paper); color: var(--ink); font-family: 'IBM Plex Mono', monospace; font-size: 13px;
+         display: flex; flex-direction: column; padding: 14px 16px; gap: 10px; }
+  header { display: flex; align-items: baseline; gap: 12px; border-bottom: 2px solid var(--ink); padding-bottom: 8px; flex: none; flex-wrap: wrap; }
+  header h1 { font-family: 'Fraunces', serif; font-weight: 600; font-size: 22px; margin: 0; letter-spacing: 0.01em; }
+  header h1 em { font-weight: 500; font-style: italic; margin-left: 8px; }
+  header .v { font-size: 12px; color: var(--ink-soft); margin-left: 6px; font-family: 'IBM Plex Mono', monospace; font-weight: 400; }
+  header .sub { font-size: 12px; color: var(--ink-soft); }
+  header .acts { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .acts button { font-size: 10px; padding: 5px 9px; box-shadow: 2px 2px 0 var(--ink); }
+  .acts button.on { background: var(--ink); color: var(--paper); }
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 14px; }
+  .stage-wrap { position: relative; border: 2px solid var(--ink); background: var(--card); box-shadow: 4px 4px 0 var(--ink-faint); min-height: 0; display: flex; }
+  svg { width: 100%; height: 100%; display: block; }
+  .tag { position: absolute; left: 10px; top: 8px; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-soft); }
+  .beyond-tag { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--group); border: 1.5px dashed var(--group); padding: 3px 7px; display: none; }
+  .beyond-tag.show { display: block; }
+  .analogy-tag { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-soft); border: 1.5px solid var(--ink-soft); padding: 3px 7px; display: none; }
+  .analogy-tag.show { display: block; }
+  /* the fourth register. SOLID, deliberately: dashing would say uncertain, and this is
+     not uncertain — it is unmodelled. Blue because it is not ours. */
+  .sourced-tag { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #4f7fb3; border: 1.5px solid #4f7fb3; padding: 3px 7px; display: none; }
+  .sourced-tag.show { display: block; }
+  aside { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .panel-label { display: flex; justify-content: space-between; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-soft); }
+  .cap { flex: 1; min-height: 0; overflow: auto; background: var(--card); border: 2px solid var(--ink); padding: 14px 16px; box-shadow: 4px 4px 0 var(--ink-faint); }
+  .cap h2 { font-family: 'Fraunces', serif; font-style: italic; font-weight: 500; font-size: 22px; margin: 0 0 10px; }
+  .cap p { font-family: 'Fraunces', serif; font-size: 16px; line-height: 1.5; margin: 0 0 12px; }
+  .cap p.q { border-left: 3px solid var(--hot); padding-left: 10px; }
+  .cap p.note { font-size: 13px; color: var(--ink-soft); border-top: 1px solid var(--ink-faint); padding-top: 10px; }
+  .cap .of { font-size: 11.5px; color: var(--ink-soft); line-height: 1.6; border-top: 1px solid var(--ink-faint); padding-top: 8px; }
+  .cap .of a { color: var(--plain); }
+  .cap .of .b { color: var(--group); }
+  .cap .of .a { color: var(--ink-soft); }
+  .cap .of .s { color: #4f7fb3; }
+  .tags { position: absolute; right: 10px; top: 8px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .cap ul { padding-left: 18px; margin: 0; font-size: 12.5px; line-height: 1.6; }
+  .cap ul a { color: var(--plain); }
+  .nav { display: flex; align-items: center; gap: 10px; }
+  .nav .count { flex: 1; text-align: center; color: var(--ink-soft); font-size: 11px; }
+  button { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; padding: 7px 12px; border: 2px solid var(--ink);
+           background: var(--paper); color: var(--ink); cursor: pointer; box-shadow: 3px 3px 0 var(--ink); }
+  button:hover { background: var(--paper-deep); }
+  button:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
+  button:disabled { opacity: 0.4; cursor: default; box-shadow: 3px 3px 0 var(--ink); transform: none; }
+  .hint { font-size: 10.5px; color: var(--ink-soft); font-style: italic; font-family: 'Fraunces', serif; }
+  /* the reader is the instrument: the place to report a scene is on the scene */
+  .flag { font-size: 10.5px; color: var(--ink-soft); font-family: 'IBM Plex Mono', monospace;
+          text-decoration: none; border-bottom: 1px dotted var(--ink-soft); align-self: flex-start; }
+  .flag:hover { color: var(--group); border-bottom-color: var(--group); }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; grid-template-rows: minmax(300px, 52vh) auto; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Laufbild <span class="v">v0.1</span><em>mechanisms, shown</em></h1>
+  <div class="sub">Huntington's disease — one gene, total certainty, and forty years of nothing happening</div>
+  <div class="acts" id="acts"></div>
+</header>
+<main>
+  <div class="stage-wrap">
+    <svg id="stage" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="tag" id="tag"></div>
+    <!-- the register badges STACK: a scene may be in more than one at once (16b is an
+         analogy AND carries a citation), and absolutely positioning each at the same
+         corner put them on top of each other. -->
+    <div class="tags">
+      <div class="beyond-tag" id="beyondTag">dashed · not in any model here (which is not the same as unknown)</div>
+      <div class="analogy-tag" id="analogyTag">analogy · a made object, not a claim about molecules</div>
+      <div class="sourced-tag" id="sourcedTag">sourced · solid · published, and in no model here</div>
+    </div>
+  </div>
+  <aside>
+    <div class="panel-label"><span id="num"></span><span id="act"></span></div>
+    <div class="cap">
+      <h2 id="title"></h2>
+      <div id="caption"></div>
+      <div class="of" id="of"></div>
+    </div>
+    <div class="nav"><button id="prev">◂ back</button><span class="count" id="count"></span><button id="next">next ▸</button></div>
+    <div class="hint">each scene moves in, then stops and waits · arrow keys step · dashed lines are drawn past what any model says</div>
+    <a class="flag" id="flag" href="#" target="_blank" rel="noopener">something wrong here? ↗</a>
+  </aside>
+</main>
+<script>
+(() => {
+"use strict";
+const T = { paper: "#f7f2e6", card: "#fbf8ef", ink: "#22304a", soft: "#8a92a3", faint: "#d6d2c8",
+            group: "#c8442a", plain: "#2a8a8c", hot: "#c9a227", water: "#4f7fb3", violet: "#7a5ea6", none: "none" };
+// The four registers, as strokes. Solid ink = a picture of a model. Dashed vermilion
+// (T.group) = BEYOND, past what any file says. Flat grey on its own panel = ANALOGY.
+// SOLID BLUE = SOURCED: published, checkable, and in no model here. Solid on purpose —
+// dashing it would file a crystal structure as a guess.
+const SRC = "#4f7fb3";
+const MONO = "'IBM Plex Mono', monospace", SERIF = "'Fraunces', serif";
+// Where the sibling players live. Served by ./serve.sh the Hamburg root is two
+// levels up. Hosted on fndtn.io the languages sit under /languages/<lang>/play/,
+// and Schaltwerk is not published there yet: its models are named, not linked.
+const HOSTED = /(^|\.)fndtn\.io$/.test(location.hostname);
+const ROOT = "../../";   // the Hamburg root: served by ./serve.sh
+const PLAYER = HOSTED ? {
+  schaltwerk:    null,
+  strombild:     m => `/languages/strombild/play/player.html?model=${m}.strombild&play`,
+  strangschrift: m => `/languages/strangschrift/play/player.html?model=${m}.strang`,
+  rueckgrat:     null,
+} : {
+  schaltwerk:    m => `${ROOT}Schaltwerk/index.html?model=${m}&editor=0`,
+  strombild:     m => `${ROOT}strombild/player.html?model=${m}.strombild&play`,
+  strangschrift: m => `${ROOT}Strangschrift/player.html?model=${m}.strang`,
+  rueckgrat:     m => `${ROOT}Rueckgrat/index.html?model=${m}&editor=0`,
+};
+
+// Where a reader reports a scene. A note belongs to a scene, so the link that files one
+// carries the scene: the issue form's text fields prefill from the query string by their
+// own ids. Two things worth knowing before editing this:
+//   · GitHub prefills TEXT fields only, which is why "what kind of problem" is a dropdown
+//     the reader picks rather than something this link can guess.
+//   · Never add &labels= here. Setting a label by query parameter needs write permission
+//     on the repo, so the URL would 404 for exactly the outside reader it is built for.
+//     The label comes from the form's own `labels:` key instead.
+const REPO = "https://github.com/fndtnio/Laufbild";
+const FILM = location.pathname.split("/").pop().replace(/\.html$/, "") || "huntington";
+
+// ───────────────────────── primitives: what one frame is made of ─────────────────────────
+// A frame is a list of prims keyed by id. Between scenes every numeric field is tweened,
+// colours are blended, everything else snaps at the midpoint; an id that vanishes fades.
+const C  = (id, cx, cy, r, o = {}) => ({ id, k: "c", cx, cy, r, fill: T.card, stroke: T.ink, sw: 2, ...o });
+const R  = (id, x, y, w, h, o = {}) => ({ id, k: "r", x, y, w, h, rx: 6, fill: T.card, stroke: T.ink, sw: 2, ...o });
+const L  = (id, x1, y1, x2, y2, o = {}) => ({ id, k: "l", x1, y1, x2, y2, stroke: T.ink, sw: 2, ...o });
+const TX = (id, x, y, text, o = {}) => ({ id, k: "t", x, y, text, size: 11, fill: T.ink, font: MONO, anchor: "middle", ...o });
+const PL = (id, pts, o = {}) => ({ id, k: "p", pts, stroke: T.ink, sw: 2, fill: "none", ...o });
+
+// ───────────────────────── the world: what a scene declares ─────────────────────────
+// ───────────────────────── the world: what a scene declares ─────────────────────────
+// This film's cast is almost nothing: a gene, a COUNT, a field of cells, and two
+// thresholds. That is deliberate — the spine says this disease is a DNA process for
+// almost all of a neuron's life, so the thing that has to be on screen is a number
+// getting bigger, and the moment it crosses a line.
+const FULL = { x: 0, y: 0, w: 1000, h: 560 };
+
+// The ruler every act shares. CAG count along x, with the two hinges marked. It is
+// NOT linear: 0-200 gets most of the width because that is where both thresholds are,
+// and the tail to 500 is compressed. A linear axis would hide the whole disease in the
+// first fifth of the picture.
+const RUL = { x0: 120, x1: 880, y: 300, max: 520 };
+const rx = n => RUL.x0 + (RUL.x1 - RUL.x0) * Math.pow(Math.min(n, RUL.max) / RUL.max, 0.62);
+const T_DISEASE = 40, T_DEATH = 150;
+
+// One cell's tract grows at its own rate. Fixed pseudo-random so every reader sees the
+// same field and the tween is deterministic — the asynchrony is the point, not noise.
+const NCELL = 48;
+// Rates are tuned so the three field scenes say what their captions say: at year 22
+// NOT ONE cell has crossed 150 (scene 5 is "nothing happens"), and by year 46 about
+// half have (scene 6 is "each at its own time"). The spread IS the point — a single
+// rate would draw a disease that arrives all at once, which is the thing act II exists
+// to deny.
+const frac = x => x - Math.floor(x);
+const rateOf = i => 1.2 + 2.3 * frac(Math.sin(i * 12.9898) * 43758.5453);
+const tractAt = (i, t) => 42 + rateOf(i) * t;
+const cellXY = i => ({ x: 150 + (i % 12) * 58, y: 136 + Math.floor(i / 12) * 58 });
+
+function base() {
+  return {
+    camera: FULL,
+    level: "gene",       // gene | arrow | spine | field | panels | person | card
+    gene: null,          // {repeat, showQ, ruler, onset, life}
+    field: null,         // {t, lost, legend}
+    panels: null,        // {head, items:[{tag,title,body,lit}]}
+    person: null,        // {shrink, timeline, treat}
+    arrow: null,         // {refused}
+    spine: null,         // {focus}
+    grey: false,
+  };
+}
+const clone = w => JSON.parse(JSON.stringify(w));
+
+// ───────────────────────── layout: a world becomes keyed prims ─────────────────────────
+function layout(w) {
+  const out = [];
+  const push = p => out.push(p);
+  if (w.level === "arrow")  layoutArrow(w, push);
+  if (w.level === "spine")  layoutSpine(w, push);
+  if (w.level === "gene")   layoutGene(w, push);
+  if (w.level === "field")  layoutField(w, push);
+  if (w.level === "panels") layoutPanels(w, push);
+  if (w.level === "person") layoutPerson(w, push);
+  if (w.grey) for (const p of out) p.opacity = (p.opacity ?? 1) * 0.45;
+  push({ id: "camera", k: "cam", ...w.camera });
+  return out;
+}
+
+// ── 0/1 · the sentence everyone knows, drawn as the arrow it is ──
+function layoutArrow(w, push) {
+  push(TX("arH", 500, 60, "the sentence you have heard, drawn", { size: 15, font: SERIF, fill: T.ink, italic: true }));
+  // the gene, left
+  push(R("arGene", 90, 190, 230, 86, { rx: 6, fill: "#e9eef2", stroke: T.plain }));
+  push(TX("arGeneL", 205, 222, "HTT", { size: 15, fill: T.plain, weight: 500 }));
+  push(TX("arGeneL2", 205, 248, "CAG CAG CAG · · · × 42", { size: 10, fill: T.plain }));
+  push(TX("arGeneC", 205, 300, "sequence", { size: 9, fill: T.soft }));
+  // the person, right
+  push(C("arHead", 800, 196, 24, { fill: "#f1ece0", stroke: T.ink }));
+  push(PL("arBody", [800, 220, 800, 272], { sw: 4 }));
+  push(PL("arArms", [768, 240, 832, 232], { sw: 3 }));
+  push(PL("arLegs", [800, 272, 778, 312], { sw: 3 }));
+  push(PL("arLegs2", [800, 272, 824, 310], { sw: 3 }));
+  push(TX("arPersL", 800, 338, "cannot walk, cannot remember,", { size: 10, fill: T.ink }));
+  push(TX("arPersL2", 800, 352, "dies in fifteen years", { size: 10, fill: T.ink }));
+  push(TX("arPersC", 800, 376, "body", { size: 9, fill: T.soft }));
+  // the arrow
+  push(L("arArrow", 335, 233, 745, 213, { sw: 3, stroke: T.ink, marker: 1 }));
+  push(TX("arArrowL", 540, 196, "therefore", { size: 13, font: SERIF, italic: true, fill: T.ink }));
+  if (w.arrow && w.arrow.refused) {
+    push(R("arStamp", 350, 246, 380, 88, { rx: 3, fill: "none", stroke: T.group, sw: 2.5, dash: "6 4" }));
+    push(TX("arStampL", 540, 272, "REFUSED · \"bad gene\"", { size: 13, fill: T.group, weight: 500 }));
+    push(TX("arStampL2", 540, 294, "no step at the molecule, cell", { size: 9.5, fill: T.group }));
+    push(TX("arStampL3", 540, 310, "or population level — the spine jumps over them", { size: 9.5, fill: T.group }));
+    push(TX("arWho", 540, 400, "a checker in this family refuses this arrow by name. the whole disease is the missing middle.",
+            { size: 10.5, font: SERIF, italic: true, fill: T.soft }));
+  }
+}
+
+// ── 0/2 · the spine, ten vertebrae, coloured by status ──
+const STEPS = [
+  ["inherited-repeat", "sequence", "established"],
+  ["length-sets-onset", "sequence", "established"],
+  ["tract-expands-somatically", "sequence", "partial"],
+  ["why-those-cells", "cell", "open"],
+  ["silent-expansion", "cell", "partial"],
+  ["threshold-and-loss", "cell", "partial"],
+  ["what-the-protein-does", "molecule", "open"],
+  ["striatum-depleted", "population", "established"],
+  ["the-illness", "body", "established"],
+  ["nothing-alters-the-course", "body", "established"],
+];
+const STCOL = { established: T.ink, partial: T.hot, open: T.group };
+function layoutSpine(w, push) {
+  push(TX("spH", 500, 44, "the same disease, as a chain where every link has to say how sure anyone is",
+          { size: 14, font: SERIF, fill: T.ink, italic: true }));
+  STEPS.forEach(([name, level, status], i) => {
+    const y = 86 + i * 42, col = STCOL[status], open = status === "open";
+    push(R(`sp${i}`, 250, y, 420, 30, { rx: 4, fill: open ? "none" : (status === "partial" ? "#f6edd4" : "#e9edf2"),
+                                        stroke: col, sw: open ? 2 : 1.5, dash: open ? "5 4" : "" }));
+    push(TX(`spN${i}`, 266, y + 19, name, { size: 10.5, fill: open ? col : T.ink, anchor: "start" }));
+    push(TX(`spL${i}`, 240, y + 19, level, { size: 9, fill: T.soft, anchor: "end" }));
+    push(TX(`spS${i}`, 684, y + 19, status, { size: 9.5, fill: col, anchor: "start" }));
+  });
+  push(TX("spK", 500, 528, "5 established · 3 partial · 2 open — and `open` is a technical word: no claim is being made at all",
+          { size: 10.5, font: SERIF, italic: true, fill: T.soft }));
+}
+
+// ── act I · the gene, the count, the ruler ──
+function layoutGene(w, push) {
+  const g = w.gene || {};
+  // the gene bar with its repeat
+  push(R("gBar", 150, 92, 700, 40, { rx: 5, fill: "#eef1f3", stroke: T.soft, sw: 1.5 }));
+  push(TX("gBarL", 170, 116, "HTT · chromosome 4", { size: 10, fill: T.soft, anchor: "start" }));
+  const reps = Math.min(g.repeat || 20, 26), w1 = 11;
+  for (let i = 0; i < reps; i++)
+    push(R(`gRep${i}`, 300 + i * (w1 + 2), 98, w1, 28, { rx: 1.5, fill: g.repeat >= T_DISEASE ? "#f3dfd8" : "#dcebe9",
+                                                         stroke: g.repeat >= T_DISEASE ? T.group : T.plain, sw: 1.2 }));
+  if ((g.repeat || 0) > 26) push(TX("gRepMore", 300 + 26 * (w1 + 2) + 26, 116, `… × ${g.repeat}`, { size: 10, fill: T.group, anchor: "start" }));
+  push(TX("gRepL", 300, 84, "CAG CAG CAG …", { size: 10, fill: T.soft, anchor: "start" }));
+  if (g.showQ) {
+    push(L("gQarr", 420, 136, 420, 160, { sw: 1.5, stroke: T.soft, dash: "3 3", marker: 1 }));
+    push(TX("gQl", 440, 155, "CAG is a codon, and the amino acid it names is glutamine (Q)", { size: 10, fill: T.soft, anchor: "start" }));
+    for (let i = 0; i < 9; i++) push(C(`gQ${i}`, 320 + i * 26, 186, 9, { fill: "#dcebe9", stroke: T.plain, sw: 1.5 }));
+    push(TX("gQL2", 320 + 9 * 26 + 16, 190, "… a run of CAGs becomes a run of glutamines", { size: 10, fill: T.plain, anchor: "start" }));
+  }
+  if (g.ruler) ruler(w, push, g);
+  if (g.life) {
+    push(L("lfAx", 150, 450, 850, 450, { sw: 2 }));
+    push(R("lfWell", 150, 436, 470, 28, { rx: 3, fill: "#dcebe9", stroke: T.plain, sw: 1.5 }));
+    push(TX("lfWellL", 385, 455, "well · and the gene has been in every cell the whole time", { size: 10.5, fill: T.plain }));
+    push(R("lfIll", 620, 436, 230, 28, { rx: 3, fill: "#f3dfd8", stroke: T.group, sw: 1.5 }));
+    push(TX("lfIllL", 735, 455, "ill · then dead", { size: 10.5, fill: T.group }));
+    push(TX("lf0", 150, 482, "birth", { size: 9.5, fill: T.soft }));
+    push(TX("lf40", 620, 482, "forty", { size: 9.5, fill: T.soft }));
+    push(TX("lfQ", 500, 516, "if the cause is there from conception, and the cause is enough — what is everyone waiting for?",
+            { size: 12, font: SERIF, italic: true, fill: T.ink }));
+  }
+}
+
+// the shared ruler: CAG count, with the two hinges
+function ruler(w, push, g) {
+  push(L("rAx", RUL.x0, RUL.y, RUL.x1, RUL.y, { sw: 2 }));
+  for (const n of [0, 40, 100, 150, 250, 400, 500]) {
+    push(L(`rT${n}`, rx(n), RUL.y - 5, rx(n), RUL.y + 5, { sw: 1.5, stroke: T.soft }));
+    push(TX(`rTL${n}`, rx(n), RUL.y + 20, String(n), { size: 9, fill: T.soft }));
+  }
+  push(TX("rAxL", RUL.x0, RUL.y + 40, "CAG repeats in this copy of the gene", { size: 10, fill: T.soft, anchor: "start" }));
+  push(L("rD", rx(T_DISEASE), RUL.y - 86, rx(T_DISEASE), RUL.y + 8, { sw: 2, stroke: T.group, dash: "5 4" }));
+  push(TX("rDL", rx(T_DISEASE), RUL.y - 94, "≈40 · you will get the disease", { size: 10, fill: T.group }));
+  if (g.showDeath) {
+    push(L("rX", rx(T_DEATH), RUL.y - 86, rx(T_DEATH), RUL.y + 8, { sw: 2, stroke: T.hot, dash: "5 4" }));
+    push(TX("rXL", rx(T_DEATH), RUL.y - 94, "≈150 · this cell dies", { size: 10, fill: "#8a6d10" }));
+  }
+  if (g.bar != null && !g.onset) {
+    push(R("rBar", RUL.x0, RUL.y - 42, rx(g.bar) - RUL.x0, 26, { rx: 3, fill: g.bar >= T_DISEASE ? "#f3dfd8" : "#dcebe9",
+                                                                 stroke: g.bar >= T_DISEASE ? T.group : T.plain, sw: 1.5 }));
+    push(TX("rBarL", rx(g.bar) + 10, RUL.y - 26, `${g.bar}`, { size: 12, fill: g.bar >= T_DISEASE ? T.group : T.plain, anchor: "start", weight: 500 }));
+  }
+  if (g.onset) {
+    // THREE LENGTHS, THREE LIVES, drawn as separate rows BELOW the axis. They were
+    // three dots on the axis and their labels sat on top of each other: 41, 50 and 60
+    // are a few pixels apart on an axis that has to reach 500, and this scene's whole
+    // subject lives in that gap. Rows give each one its own line.
+    push(TX("onH", 500, RUL.y - 124, "the longer the tract, the earlier it starts \u2014 a number measured at birth, predicting a decade",
+            { size: 12.5, font: SERIF, italic: true, fill: T.ink }));
+    [[41, "first symptoms in the sixties"], [50, "in the forties"], [60, "in childhood"]].forEach(([n, lbl], i) => {
+      const y = RUL.y + 58 + i * 28;
+      push(R(`onB${i}`, RUL.x0, y, rx(n) - RUL.x0, 18, { rx: 2, fill: "#f3dfd8", stroke: T.group, sw: 1.4 }));
+      push(TX(`onN${i}`, rx(n) + 9, y + 13, String(n), { size: 10.5, fill: T.group, anchor: "start", weight: 500 }));
+      push(TX(`onL${i}`, rx(n) + 40, y + 13, lbl, { size: 10.5, fill: T.ink, anchor: "start" }));
+    });
+    push(TX("onHole", 500, RUL.y + 168, "and it only explains part of it. the strongest modifiers found are genes for DNA MISMATCH REPAIR \u2014",
+            { size: 10.5, fill: T.soft, font: SERIF, italic: true }));
+    push(TX("onHole2", 500, RUL.y + 186, "nothing to do with huntingtin. hold on to that; act II is what it was pointing at.",
+            { size: 10.5, fill: T.soft, font: SERIF, italic: true }));
+  }
+}
+
+// ── act II · the field: one cell, one tract, one clock ──
+function layoutField(w, push) {
+  const f = w.field, t = f.t;
+  let lost = 0, over = 0;
+  for (let i = 0; i < NCELL; i++) {
+    const n = tractAt(i, t), p = cellXY(i);
+    const dead = n >= T_DEATH + 25, dying = n >= T_DEATH && !dead;   // the window between crossing and gone is short: "degenerate quickly"
+    if (dead) lost++; if (n >= T_DEATH) over++;
+    // colour carries the count: pale teal at the inherited length, deepening as it grows,
+    // vermilion past the line, then gone. The tween blends it, so growth reads as colour.
+    const k = Math.max(0, Math.min(1, (n - 42) / (T_DEATH - 42)));
+    const fill = dead ? "none" : dying ? "#f3dfd8" : mixHex("#e4f0ee", "#9fbfbb", k);
+    push(C(`cell${i}`, p.x, p.y, 17, { fill, stroke: dead ? T.faint : dying ? T.group : T.plain,
+                                       sw: dead ? 1 : 1.6, dash: dead ? "3 3" : "" }));
+    if (!dead) push(TX(`cellN${i}`, p.x, p.y + 4, String(Math.round(n)), { size: 8.5, fill: dying ? T.group : T.soft }));
+  }
+  push(TX("fH", 500, 80, f.head || "", { size: 14, font: SERIF, italic: true, fill: T.ink }));
+  push(TX("fSub", 500, 102, f.sub || "", { size: 11, fill: T.soft, font: SERIF, italic: true }));
+  push(TX("fYear", 150, 408, `year ${Math.round(t)} of this person's life`, { size: 11, fill: T.soft, anchor: "start" }));
+  push(TX("fCount", 850, 408, `${lost} of ${NCELL} cells lost`, { size: 11, fill: lost ? T.group : T.soft, anchor: "end" }));
+  // the legend ruler, small, at the bottom: the same two lines as act I
+  const y = 470;
+  push(L("lgAx", 150, y, 850, y, { sw: 1.5, stroke: T.soft }));
+  for (const n of [42, 100, 150, 300, 500]) {
+    const x = 150 + (850 - 150) * Math.pow(Math.min(n, 520) / 520, 0.62);
+    push(L(`lgT${n}`, x, y - 4, x, y + 4, { sw: 1.2, stroke: n === T_DEATH ? T.hot : T.soft }));
+    push(TX(`lgL${n}`, x, y + 18, String(n), { size: 9, fill: n === T_DEATH ? "#8a6d10" : T.soft }));
+  }
+  const xd = 150 + (850 - 150) * Math.pow(T_DEATH / 520, 0.62);
+  push(L("lgD", xd, y - 26, xd, y + 6, { sw: 2, stroke: T.hot, dash: "4 3" }));
+  push(TX("lgDL", xd, y - 34, "≈150 · past here the cell dies", { size: 9.5, fill: "#8a6d10" }));
+  push(TX("lgNote", 500, 516, f.note || "", { size: 11, font: SERIF, italic: true, fill: T.group }));
+}
+function mixHex(a, b, t) {
+  const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+  const A = h(a), B = h(b);
+  return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join("");
+}
+
+// ── act III · theories of a gap, lit or dark, exactly as the spine has them ──
+function layoutPanels(w, push) {
+  const p = w.panels;
+  push(TX("pH", 500, 46, p.head, { size: 14, font: SERIF, italic: true, fill: T.ink }));
+  const n = p.items.length, boxW = n === 2 ? 400 : 290, gap = 24;
+  const total = n * boxW + (n - 1) * gap, x0 = 500 - total / 2;
+  p.items.forEach((it, i) => {
+    const x = x0 + i * (boxW + gap), lit = it.lit;
+    push(R(`pb${i}`, x, 110, boxW, 300, { rx: 3, fill: lit ? "#fdf7e6" : T.paper, stroke: lit ? T.hot : T.faint, sw: lit ? 2.5 : 1.5 }));
+    push(TX(`pt${i}`, x + 16, 140, it.name, { size: 11, fill: lit ? "#8a6d10" : T.soft, anchor: "start", weight: 500 }));
+    push(TX(`ps${i}`, x + boxW - 16, 140, lit ? "● lit" : "○ dark", { size: 9.5, fill: lit ? T.hot : T.faint, anchor: "end" }));
+    wrapTx(push, `pb${i}l`, it.body, x + 16, 172, boxW - 32, 11.5, lit ? T.ink : T.soft);
+  });
+  push(TX("pFoot", 500, 452, p.foot || "", { size: 11, font: SERIF, italic: true, fill: T.soft }));
+  push(TX("pFoot2", 500, 474, p.foot2 || "", { size: 11, font: SERIF, italic: true, fill: T.group }));
+}
+// a crude wrapper: the SVG has no flow, and these panels carry real sentences
+function wrapTx(push, id, text, x, y, w, size, fill) {
+  const per = Math.floor(w / (size * 0.64));   // IBM Plex Mono is ~0.6em wide; 0.56 overflowed the dark panels
+  const words = String(text).split(" "); let line = "", row = 0;
+  const flush = () => { if (line) push(TX(`${id}${row}`, x, y + row * (size + 5), line, { size, fill, anchor: "start" })); row++; line = ""; };
+  for (const word of words) { if ((line + " " + word).trim().length > per) flush(); line = (line ? line + " " : "") + word; }
+  flush();
+}
+
+// ── act IV · the person ──
+function layoutPerson(w, push) {
+  const p = w.person;
+  if (p.brain) {
+    push(TX("bH", 500, 52, "enough of them go that the structure shrinks — and it shows on a scan years before a symptom",
+            { size: 13, font: SERIF, italic: true, fill: T.ink }));
+    for (const [k, cx, lbl] of [["early", 330, "a carrier, no symptoms"], ["late", 670, "the same person, later"]]) {
+      const shrink = k === "late" ? p.shrink : 0;
+      push(PL(`br${k}`, [cx - 110, 300, cx - 92, 214, cx - 30, 160, cx + 54, 162, cx + 104, 212, cx + 110, 282, cx + 58, 330, cx - 44, 336, cx - 110, 300],
+              { sw: 2, stroke: T.soft, fill: "#f3f1ea" }));
+      const r = 38 - shrink * 20;
+      push(C(`st${k}`, cx - 10, 244, r, { fill: shrink ? "#f3dfd8" : "#dcebe9", stroke: shrink ? T.group : T.plain, sw: 2 }));
+      // the label goes BELOW the circle, not inside it: at the shrunken radius it no
+      // longer fits, and the shrinking is the whole subject of the frame
+      push(TX(`stL${k}`, cx - 10, 244 + r + 15, "striatum", { size: 9.5, fill: shrink ? T.group : T.plain }));
+      push(TX(`brL${k}`, cx, 372, lbl, { size: 10.5, fill: T.soft }));
+    }
+  }
+  if (p.timeline) {
+    const y = p.brain ? 440 : 250;
+    push(L("tlAx", 120, y, 880, y, { sw: 2 }));
+    const seg = [[120, 470, "#dcebe9", T.plain, "well · and the tract is growing the whole time"],
+                 [470, 790, "#f3dfd8", T.group, "movement · cognition · psychiatric change"],
+                 [790, 880, "#eceae3", T.soft, "death"]];
+    seg.forEach(([a, b, f, s, lbl], i) => {
+      push(R(`tl${i}`, a, y - 15, b - a, 30, { rx: 3, fill: f, stroke: s, sw: 1.5 }));
+      push(TX(`tlL${i}`, (a + b) / 2, y + 5, lbl, { size: 9.5, fill: s }));
+    });
+    push(TX("tlA", 120, y + 36, "birth", { size: 9.5, fill: T.soft, anchor: "start" }));
+    push(TX("tlB", 470, y + 36, "forty", { size: 9.5, fill: T.soft }));
+    push(TX("tlC", 880, y + 36, "fifty-five to sixty", { size: 9.5, fill: T.soft, anchor: "end" }));
+    if (p.psych) push(TX("tlP", 470, y - 28, "↑ the psychiatric change often comes first, years before the movement", { size: 10, fill: T.group }));
+  }
+  if (p.treat) {
+    push(TX("trH", 500, 70, "there are treatments, and they are worth having", { size: 14, font: SERIF, italic: true, fill: T.ink }));
+    const items = [["chorea", "reduced"], ["depression, psychosis", "treated"], ["onset", "unchanged"], ["progression", "unchanged"], ["death", "unchanged"]];
+    items.forEach(([a, b], i) => {
+      const y = 120 + i * 40, on = b === "unchanged";
+      push(R(`tr${i}`, 300, y, 400, 30, { rx: 3, fill: on ? T.paper : "#dcebe9", stroke: on ? T.group : T.plain, sw: 1.5, dash: on ? "4 3" : "" }));
+      push(TX(`trA${i}`, 316, y + 20, a, { size: 11, fill: on ? T.group : T.plain, anchor: "start" }));
+      push(TX(`trB${i}`, 684, y + 20, b, { size: 11, fill: on ? T.group : T.soft, anchor: "end", weight: 500 }));
+    });
+    push(TX("trT", 500, 352, "the most advanced attempt lowered the huntingtin protein itself.", { size: 11.5, fill: T.ink }));
+    push(TX("trT2", 500, 374, "its phase 3 was halted in 2021: the higher dose was doing worse than placebo.", { size: 11.5, fill: T.group }));
+    push(TX("trT3", 500, 410, "the target was known with total certainty, and the attempt still failed.", { size: 12.5, font: SERIF, italic: true, fill: T.ink }));
+    push(TX("trT4", 500, 452, "and that did NOT settle whether lowering huntingtin helps — at what dose, in what tissue, at what age.", { size: 10, fill: T.soft, font: SERIF, italic: true }));
+  }
+}
+
+// ───────────────────────── the scenes ─────────────────────────
+const of = (tool, model, what) => ({ tool, model, what });
+const SCENES = [];
+let prevW = null;
+function scene(s, build) {
+  if (s.sourced && !s.cite) throw new Error(`scene ${s.n}: \`sourced\` with no \`cite\``);
+  const w = build(prevW ? clone(prevW) : base());
+  prevW = w;
+  const loop = s.loop ? s.loop.map(b => b(clone(w))) : null;
+  SCENES.push({ ...s, w, loop });
+}
+const ACTS = ["What this is about", "Act I — what you inherit", "Act II — the forty years",
+              "Act III — the two holes", "Act IV — the person"];
+const SPINE = (step, status) => of("rueckgrat", "huntington", `step ${step} (${status})`);
+const CITE_H = "Handsaker et al., Cell 2025 · 10.1016/j.cell.2024.11.038 · single-cell measurement of this repeat's length alongside genome-wide RNA in the same cell";
+const NOWATCH = "no model in any Hamburg language holds this step — the spine's `watch` is empty for all ten";
+
+scene({ act: 0, n: 0, sub: "1/2", title: "“One gene, found in 1993, fully penetrant”",
+  of: [SPINE("the whole spine", "10 steps")],
+  cap: "Here is the sentence you have probably heard, and it is true. One gene. Found in 1993 after a ten-year hunt. If you have the expanded version you will get the disease; if you do not, you will not. No environment, no luck, no lifestyle. The most certain thing in medicine.\n\nNow watch what the sentence draws. An arrow from a stretch of DNA to a person who cannot walk, with nothing in between.",
+  note: "A checker in this family refuses that arrow by name. Rückgrat's levels run sequence → molecule → cell → population → body, and a spine that jumps from the first to the last is rejected — the rule is called \"bad gene\". The sentence everyone knows is not a mechanism. It is a correlation with a gene attached, and this film is the missing middle." },
+  () => { const w = base(); w.level = "arrow"; w.arrow = { refused: true }; return w; });
+
+scene({ act: 0, n: 0, sub: "2/2", title: "The spine, with the holes showing",
+  of: [SPINE("all ten", "5 established · 3 partial · 2 open")],
+  cap: "The same disease, written so that every link has to say what changes, at what level, how sure anyone is, and what would prove it wrong. Ten steps. Five established, three partial, and two open — and `open` here is not modesty, it is a technical word meaning no claim is being made at all.\n\nCertainty at the top, certainty at the bottom, a hole in the middle. That is what “unsolved” looks like when you are not allowed to wave at it.",
+  note: "One scene per step from here, in this order. The film is a view of this file the way the first film was a view of a rulebook — and every one of these ten steps has an empty `watch`, which is the closing card." },
+  () => { const w = base(); w.level = "spine"; w.spine = {}; return w; });
+
+scene({ act: 1, n: 1, title: "Everyone has this repeat", of: [SPINE("inherited-repeat", "established")],
+  cap: "Near the start of a gene called HTT, on chromosome 4, there is a short piece of DNA that says CAG, over and over. You have it. Everyone has it. Fifteen to thirty-five times is ordinary.\n\nCAG is a codon — three letters naming one amino acid — and the amino acid is glutamine. A run of CAGs in the gene becomes a run of glutamines in the protein. Nothing is wrong with that. It is what the gene is.",
+  note: "The nearest model in this family is `strangschrift nucleotide`, and it draws ONE BASE. Strangschrift computes CAG → Q from the codon table, so it has half of this scene. What it cannot say is a motif repeated N times — a repeat is a sequence fact about a COUNT, and the language has sequences and no counts. First item on the card.",
+  beyond: "a repeat tract: a motif repeated N times, where N is the subject — Strangschrift has sequences and no counts" },
+  () => { const w = base(); w.level = "gene"; w.gene = { repeat: 20, showQ: true }; return w; });
+
+scene({ act: 1, n: 2, title: "Not a new thing. A longer thing.", of: [SPINE("length-sets-onset", "established, with a hole")],
+  cap: "Run it past about thirty-six and something changes. Past forty and it is certain. Not a different gene, not a broken one in any way you could point at — the same gene, saying the same word, more times.\n\nAnd it is quantitative: the longer the repeat, the earlier it starts. Sixty is a childhood disease. Forty-one is a disease of the sixties. A number, measured at birth, predicting a decade. This is the part that makes the disease feel solved.",
+  note: "The spine's hole, drawn along the bottom: inherited length accounts for only PART of the variance in onset. The rest is modifiers — and the strongest ones found are genes for DNA mismatch repair, with nothing to do with huntingtin. Hold on to that. Act II is what it was pointing at, and it was read as noise for years." },
+  w => { w.gene = { repeat: 42, ruler: true, onset: true }; return w; });
+
+scene({ act: 1, n: 3, title: "And it has been there the whole time", of: [SPINE("inherited-repeat", "the second half of it")],
+  cap: "HTT is switched on in essentially every cell, and the repeat has been there since the egg. A person with forty-two CAGs has had forty-two CAGs in every cell since before they were born.\n\nAnd they are well for forty years.",
+  note: "So: if the cause is present from conception, and the cause is sufficient, what is everyone waiting for? The famous sentence has no answer to that. The next three scenes are the answer, and they are three years old.",
+  question: true },
+  w => { w.gene = { repeat: 42, life: true }; return w; });
+
+const fld = (t, head, sub, note) => w => { w.level = "field"; w.gene = null; w.field = { t, head, sub, note }; return w; };
+
+scene({ act: 2, n: 4, title: "The repeat does not sit still", of: [SPINE("tract-expands-somatically", "PARTIAL — one paper")],
+  sourced: "that the tract expands somatically, in these cells, during life", cite: CITE_H,
+  cap: "Someone built a way to measure this repeat's length in one cell at a time, alongside what that cell was doing. And the repeat you inherit is not the repeat you have.\n\nIn striatal projection neurons the tract grows — from the forty-odd you were born with to a hundred, two hundred, five hundred and more, over decades, while most of the body stays near where it started.\n\nWhat you inherit is not the toxic object. It is an unstable one.",
+  note: "THE SPINE RATES THIS PARTIAL, NOT ESTABLISHED, AND THE FILM INHERITS THAT. It is one paper and it is recent. The modifier genes from scene 2 point the same way and decades of coarser measurements point the same way, which is why it is partial rather than open — but a step carrying the middle of a disease wants replication before anyone calls it something that would survive a refutation attempt.",
+  loop: [6, 11, 16, 21].map(t => w => { w.field = { ...w.field, t }; return w; }) },
+  fld(6, "one cell, one tract, one clock", "every circle is a striatal projection neuron · the number in it is that cell's own repeat count",
+      "the colour is the count. watch it deepen."));
+
+scene({ act: 2, n: 5, title: "Nothing happens, for a very long time", of: [SPINE("silent-expansion", "PARTIAL — one paper")],
+  sourced: "that expansion from ~40 to ~150 has no apparent cell-autonomous effect", cite: CITE_H,
+  cap: "Here is what makes the forty years make sense at last. Expansion from forty to about a hundred and fifty does nothing to the cell that anyone can measure. The neuron is doing its job, normally, carrying a gene that would look alarming on a report.\n\nThe paper's words: somatic expansion from 40 to 150 CAGs had no apparent cell-autonomous effect.",
+  note: "This is the strangest step in the spine and it broke the form. A real, measured, decades-long process whose content is that NOTHING DOWNSTREAM CHANGES YET. Rückgrat assumes a step changes something; this one's claim is that it does not. On the card." },
+  fld(22, "twenty-two years later", "every cell still working · not one of them has crossed the line",
+      "nothing has happened. that is the finding, not the absence of one."));
+
+scene({ act: 2, n: 6, title: "And then, quickly, it does", of: [SPINE("threshold-and-loss", "PARTIAL — one paper")],
+  sourced: "that past ~150 the neuron loses its identity, de-represses senescence genes, and is lost", cite: CITE_H,
+  cap: "Past roughly a hundred and fifty, that same cell changes fast. It stops expressing the things that make it a striatal neuron. Then it stops expressing even the things it had been keeping switched off. It turns on the programmes a cell runs when it is finished. And it is lost.\n\nSo the cells are not declining together and slowly. Each is well, and then each is very quickly not — at its own time, as its own tract crosses its own line.",
+  note: "Which gives the film its sentence, and it is the paper's own: at any one time, most neurons have an innocuous but unstable HTT gene, and HD pathogenesis is a DNA PROCESS for almost all of a neuron's life.",
+  note2: "Both hinges of this disease are numbers — about forty, and about a hundred and fifty — and neither the spine nor any model here can hold a number. They are prose in a `change:` field: uncheckable, and unnoticed if edited. On the card.",
+  loop: [40, 48, 56, 64].map(t => w => { w.field = { ...w.field, t }; return w; }) },
+  fld(46, "forty-six years", "each one crosses its own line at its own time",
+      "asynchronous. that is why the decline looks gradual from outside and is not."));
+
+scene({ act: 3, n: 7, title: "Why those cells", of: [SPINE("why-those-cells", "OPEN — no claim")],
+  cap: "HTT is in every cell. The repair machinery is in every cell. And the disease begins in one small structure, every time.\n\nThis used to be asked as: why are striatal neurons vulnerable to this protein. Act II changes the question to: why does the repeat grow fastest HERE — which is a question about DNA maintenance in a cell type, a different field, and a different kind of answer.\n\nNobody knows. The spine says so by making this step open, which in that language means it carries no evidence and nothing to refute.",
+  note: "The spine holds three theories of this gap and one is lit. Lighting one is A READING, NOT A RATING — it is where the modifier genetics points, and the film says so in those words rather than quietly drawing it as the answer. The job of this frame is to show that three live answers exist and that choosing between them is somebody's next ten years." },
+  w => { w.level = "panels"; w.field = null; w.panels = { head: "three theories of one gap · the spine lights one, and that is a reading",
+    foot: "`active repair-capacity` — swap it in the spine and re-check: which chain survives is the analysis",
+    items: [
+      { name: "repair-capacity", lit: true, body: "The DNA mismatch-repair machinery that drives triplet expansion is not equally busy in every cell type. These neurons expand fastest because of what their repair machinery does — not because of anything about huntingtin. Lit because the strongest genetic modifiers of onset are those very genes." },
+      { name: "transcription-coupled", lit: false, body: "Expansion rides on transcription through the repeat, so the cells that transcribe HTT hardest, or hold that stretch most open, expand fastest." },
+      { name: "no-dilution", lit: false, body: "A dividing cell shares an expansion out among its daughters and a neuron cannot. The cells that lose are the ones that live longest without dividing." },
+    ] }; return w; });
+
+scene({ act: 3, n: 8, title: "What the protein actually does", of: [SPINE("what-the-protein-does", "OPEN — no claim")],
+  cap: "And here is the step the whole field worked on for thirty years. Once the tract is long, what does the protein do to the neuron? Aggregation, transcription going wrong, mitochondria failing, transport along the axon failing — all real, all catalogued, and which one is load-bearing is argued.\n\nAct II puts this step somewhere it has never been put: in the last small fraction of a neuron's life. For almost all of it the disease was a DNA process, and this is what happens at the end of it.",
+  note: "Both are drawn and NEITHER is lit. The clumps are the most famous thing about this disease and the film will not tell you what they do, because the field has not decided.",
+  note2: "One difference from the first film's two-answer card, and it matters to the language underneath: in the spine these two `hypothesis` blocks CONTRADICT, and `active` was built to COMPOSE theories — “several may be active at once, and they compose.” The form has no way to mark two as exclusive. On the card." },
+  w => { w.panels = { head: "two answers that cannot both be true · neither is lit",
+    foot2: "the film refuses this one on purpose. so does the spine.",
+    items: [
+      { name: "aggregates-kill", lit: false, body: "The long glutamine run makes the protein stick to itself, and the clump poisons the neuron. Inclusions are present in affected neurons and their abundance tracks repeat length." },
+      { name: "aggregates-protect", lit: false, body: "The clump is the cell putting a dangerous protein somewhere it can do no harm. The toxic form is the loose one, and an inclusion is a cell coping rather than a cell dying — in some systems, neurons that form them survive longer." },
+    ] }; return w; });
+
+scene({ act: 4, n: 9, title: "The striatum goes", of: [SPINE("striatum-depleted", "established")],
+  cap: "Enough projection neurons are lost that the structure shrinks, measurably — and the shrinking is visible on a scan years before anyone has a symptom.\n\nThe disease is running, and countable, in a person who feels well.",
+  note: "Scene 6 is what this picture is made of. Nothing here is a new process: it is the same cells, crossing the same line, counted from far enough away that the asynchrony disappears and it looks like a slope." },
+  w => { w.level = "person"; w.panels = null; w.person = { brain: true, shrink: 1 }; return w; });
+
+scene({ act: 4, n: 10, title: "The illness", of: [SPINE("the-illness", "established")],
+  cap: "Involuntary movement. Loss of voluntary control. Cognitive decline. Psychiatric change — which often comes first, years before the movement. Fifteen to twenty years, progressing, to death.",
+  note: "That the psychiatric features often arrive first is why a register holding this disease files it as a mental-health record as well as a neurological one — and why it was the third record written when that bucket was opened." },
+  w => { w.person = { timeline: true, psych: true }; return w; });
+
+scene({ act: 4, n: 11, title: "And nothing changes the course", of: [SPINE("nothing-alters-the-course", "established, with a hole")],
+  cap: "There are treatments. They reduce the involuntary movement and they treat the psychiatric features, and they are worth having. None of them touches onset, progression or death.\n\nThe most advanced attempt lowered the huntingtin protein itself. Its phase 3 was halted in 2021 because the higher dose was doing worse than placebo. The target was known with total certainty, and the attempt still failed.",
+  note: "THE SPINE'S HOLE, AND THE FILM STOPS AT IT. That failure did not settle whether lowering huntingtin helps — at what dose, in what tissue, at what age. An earlier draft of this script had a scene arguing that act II explains the failure. It was cut: it was the one place the film reasoned across two sources neither of which made the claim. Act II is strong enough without it." },
+  w => { w.person = { treat: true }; return w; });
+
+scene({ act: 4, n: 12, title: "What this film drew that no model says", of: [], card: true,
+  cap: "Every other film in this family ends with a short list. This one ends with an inventory, and the inventory is the point: ten steps in the spine, and not one of them can be watched in any model here.\n\nThe first film was a view of models that existed. This one is the order to build them in." },
+  w => { w.level = "spine"; w.person = null; w.grey = true; return w; });
+
+// ───────────────────────── tween + render ─────────────────────────
+const svg = document.getElementById("stage");
+const NS = "http://www.w3.org/2000/svg";
+const nodes = new Map();
+const hex = c => /^#[0-9a-f]{6}$/i.test(c) ? [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)) : null;
+const lerp = (a, b, t) => a + (b - a) * t;
+function lerpColor(a, b, t) {
+  if (a === b) return a; const A = hex(a), B = hex(b);
+  if (!A || !B) return t < 0.5 ? a : b;
+  return "#" + A.map((v, i) => Math.round(lerp(v, B[i], t)).toString(16).padStart(2, "0")).join("");
+}
+const COLORS = new Set(["fill", "stroke"]);
+function mix(A, B, t) {
+  const o = {};
+  for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) {
+    const a = A[k], b = B[k];
+    if (typeof a === "number" && typeof b === "number") o[k] = lerp(a, b, t);
+    else if (COLORS.has(k) && typeof a === "string" && typeof b === "string") o[k] = lerpColor(a, b, t);
+    else if (Array.isArray(a) && Array.isArray(b) && a.length === b.length) o[k] = a.map((v, i) => lerp(v, b[i], t));
+    else o[k] = (b === undefined) ? a : (a === undefined ? b : (t < 0.5 ? a : b));
+  }
+  return o;
+}
+function frame(from, to, t) {
+  const F = new Map(from.map(p => [p.id, p])), Tm = new Map(to.map(p => [p.id, p]));
+  const out = [];
+  for (const p of from) if (!Tm.has(p.id)) out.push({ ...p, opacity: lerp(p.opacity ?? 1, 0, t) });
+  for (const p of to) { const a = F.get(p.id); out.push(a ? mix(a, p, t) : { ...p, opacity: lerp(0, p.opacity ?? 1, t) }); }
+  return out;
+}
+function draw(prims) {
+  const seen = new Set();
+  for (const p of prims) {
+    if (p.k === "cam") { svg.setAttribute("viewBox", `${p.x} ${p.y} ${p.w} ${p.h}`);
+                         for (const [k, v] of [["x", p.x], ["y", p.y], ["width", p.w], ["height", p.h]]) camRect.setAttribute(k, v); continue; }
+    seen.add(p.id);
+    let el = nodes.get(p.id);
+    const tag = { c: "circle", r: "rect", l: "line", t: "text", p: "polyline", e: "ellipse" }[p.k];
+    if (!el || el.tagName !== tag) { if (el) el.remove(); el = document.createElementNS(NS, tag); nodes.set(p.id, el); }
+    world.appendChild(el);
+    const set = (k, v) => { if (v !== undefined && v !== null) el.setAttribute(k, v); else el.removeAttribute(k); };
+    if (p.k === "c") { set("cx", p.cx); set("cy", p.cy); set("r", Math.max(0, p.r)); }
+    if (p.k === "e") { set("cx", p.cx); set("cy", p.cy); set("rx", p.rx); set("ry", p.ry); }
+    if (p.k === "r") { set("x", p.x); set("y", p.y); set("width", Math.max(0, p.w)); set("height", Math.max(0, p.h)); set("rx", p.rx); }
+    if (p.k === "l") { set("x1", p.x1); set("y1", p.y1); set("x2", p.x2); set("y2", p.y2); set("marker-end", p.marker === 1 ? "url(#arr)" : p.marker === 2 ? "url(#bar)" : null); }
+    if (p.k === "p") { set("points", p.pts.map(v => v.toFixed(1)).join(" ")); }
+    if (p.k === "t") { el.textContent = p.text; set("x", p.x); set("y", p.y); set("font-size", p.size); set("font-family", p.font || MONO); set("text-anchor", p.anchor);
+                       set("font-weight", p.weight); set("font-style", p.italic ? "italic" : null); set("fill", p.fill); }
+    else { set("fill", p.fill); set("stroke", p.stroke); set("stroke-width", p.sw); set("stroke-dasharray", p.dash || null); }
+    set("opacity", p.opacity == null ? null : Math.max(0, Math.min(1, p.opacity)).toFixed(3));
+  }
+  for (const [id, el] of nodes) if (!seen.has(id)) { el.remove(); nodes.delete(id); }
+}
+// markers for the loop's arrows
+svg.innerHTML = `<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${T.ink}"/></marker>
+<marker id="bar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M8 0 L8 10" stroke="${T.group}" stroke-width="3"/></marker>
+<clipPath id="camClip" clipPathUnits="userSpaceOnUse"><rect id="camRect" x="0" y="0" width="1000" height="560"/></clipPath></defs><g clip-path="url(#camClip)"></g>`;
+const defs = svg.firstChild, world = svg.lastChild, camRect = document.getElementById("camRect");
+const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+let cur = 0, shown = null, anim = null, loopTimer = null;
+function tweenTo(to, D, done) {
+  if (anim) cancelAnimationFrame(anim);
+  const from = shown, t0 = performance.now();
+  const step = now => {
+    const t = Math.min(1, (now - t0) / D);
+    shown = frame(from, to, ease(t)); draw(shown); svg.prepend(defs);
+    if (t < 1) anim = requestAnimationFrame(step); else { shown = to; anim = null; if (done) done(); }
+  };
+  anim = requestAnimationFrame(step);
+}
+// a frame's loop: replay its cycle of worlds until the reader moves; it never advances the scene
+function startLoop(s) {
+  let k = 0;
+  const next = () => tweenTo(layout(s.loop[k]), 650, () => { k = (k + 1) % s.loop.length; loopTimer = setTimeout(next, 450); });
+  loopTimer = setTimeout(next, 700);
+}
+function go(i, instant) {
+  i = Math.max(0, Math.min(SCENES.length - 1, i));
+  const s = SCENES[i], to = layout(s.w);
+  cur = i; writeCaption(s, i);
+  if (anim) cancelAnimationFrame(anim); anim = null;
+  if (loopTimer) clearTimeout(loopTimer); loopTimer = null;
+  const arrived = () => { if (s.loop) startLoop(s); };
+  if (!shown || instant) { shown = to; draw(to); svg.prepend(defs); arrived(); return; }
+  tweenTo(to, 900, arrived);
+  history.replaceState(null, "", "?scene=" + s.n + (s.sub ? "&sub=" + s.sub[0] : ""));
+}
+const byId = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function writeCaption(s, i) {
+  byId("num").textContent = `Scene ${s.n}${s.sub ? " · " + s.sub : ""}`;
+  byId("act").textContent = ACTS[s.act];
+  byId("tag").textContent = `${ACTS[s.act]} · ${s.n}${s.sub ? " (" + s.sub + ")" : ""}`;
+  byId("title").textContent = s.title;
+  byId("beyondTag").classList.toggle("show", !!s.beyond);
+  byId("analogyTag").classList.toggle("show", !!s.analogy);
+  byId("sourcedTag").classList.toggle("show", !!s.sourced);
+  const para = (t, cls) => t.split("\n\n").map(x => `<p${cls ? ` class="${cls}"` : ""}>${esc(x)}</p>`).join("");
+  let cap = para(s.cap, s.question ? "q" : "") + (s.note ? para(s.note, "note") : "")
+            + (s.note2 ? para(s.note2, "note") : "");
+  if (s.card) {
+    // two lists, kept apart: the holes, and the one thing that is not a hole at all
+    const run = (key) => { const seen = new Set();
+      return SCENES.map((x, j) => x[key] && !seen.has(x[key]) && seen.add(x[key]) ? [x, j] : null).filter(Boolean); };
+    const li = ([x, j], text) => `<li><a href="?scene=${x.n}" data-go="${j}">${x.n}</a> — ${esc(text)}</li>`;
+    cap += "<ul>" + run("beyond").map(it => li(it, it[0].beyond)).join("") +
+           li([SCENES.find(x => x.question), SCENES.findIndex(x => x.question)], "one open question the models hold between them") + "</ul>";
+    const src = run("sourced");
+    if (src.length) cap += `<p class="note">And a second list, which is not a hole either and is the one worth acting on first. These are <b>published</b> — somebody did the work and it is checkable — and no model in this family holds them. They are drawn solid, in blue, because they are not uncertain; they are just not ours. A model should say each of these, and the paper is already written:</p>` +
+           "<ul>" + src.map(it => li(it, `${it[0].sourced} — ${it[0].cite}`)).join("") + "</ul>";
+    cap += `<p class="note">And one thing on this card that is not a hole. An analogy is not a claim about molecules, so it is drawn flat and grey on its own panel instead of dashed:</p>` +
+           "<ul>" + run("analogy").map(it => li(it, it[0].analogy)).join("") + "</ul>";
+  }
+  byId("caption").innerHTML = cap;
+  for (const a of byId("caption").querySelectorAll("a[data-go]")) a.addEventListener("click", ev => { ev.preventDefault(); go(+a.dataset.go); });
+  byId("of").innerHTML = (s.of.length ? "the model behind this scene: " + s.of.map(o => `${PLAYER[o.tool] ? `<a href="${PLAYER[o.tool](o.model)}" target="_blank">${esc(o.model)}</a>` : esc(o.model)} (${o.tool}) · ${esc(o.what)}`).join("<br>and: ")
+    : s.analogy ? "no model behind this scene: nothing here is a claim about a molecule" : "a closing card: no model") +
+    (s.beyond ? `<br><span class="b">beyond the models, dashed: ${esc(s.beyond)}</span>` : "") +
+    (s.sourced ? `<br><span class="s">sourced, drawn solid: ${esc(s.sourced)} — ${esc(s.cite)}</span>` : "") +
+    (s.analogy ? `<br><span class="a">an analogy, drawn on its own panel: ${esc(s.analogy)}</span>` : "");
+  // Built here, not read off location.href: go() rewrites the URL after this runs, and
+  // on the first scene it does not rewrite it at all. A file:// reader gets no link field.
+  const where = `${s.n}${s.sub ? " (" + s.sub + ")" : ""}`;
+  const here = /^https?:$/.test(location.protocol)
+    ? location.origin + location.pathname + "?scene=" + s.n + (s.sub ? "&sub=" + s.sub[0] : "") : "";
+  byId("flag").href = `${REPO}/issues/new?template=film-note.yml`
+    + `&film=${encodeURIComponent(FILM)}&scene=${encodeURIComponent(where)}`
+    + (here ? `&link=${encodeURIComponent(here)}` : "");
+  byId("flag").title = `file a note on scene ${where} of ${FILM} — no git needed`;
+  byId("count").textContent = `${i + 1} / ${SCENES.length}`;
+  byId("prev").disabled = i === 0; byId("next").disabled = i === SCENES.length - 1;
+  for (const b of byId("acts").querySelectorAll("button")) b.classList.toggle("on", +b.dataset.act === s.act);
+}
+byId("acts").innerHTML = [0, 1, 2, 3, 4].map(a => `<button data-act="${a}">${ACTS[a]}</button>`).join("");
+for (const b of byId("acts").querySelectorAll("button")) b.addEventListener("click", () => go(SCENES.findIndex(s => s.act === +b.dataset.act)));
+byId("prev").addEventListener("click", () => go(cur - 1));
+byId("next").addEventListener("click", () => go(cur + 1));
+document.addEventListener("keydown", e => { if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); go(cur + 1); } if (e.key === "ArrowLeft") { e.preventDefault(); go(cur - 1); } });
+const q = new URLSearchParams(location.search), qn = q.get("scene") ?? "0", qs = +(q.get("sub") || 1);
+let start = SCENES.findIndex(s => String(s.n) === qn && (!s.sub || +s.sub[0] === qs)); if (start < 0) start = 0;
+go(start, true);
+})();
+</script>
+</body>
+</html>
+
