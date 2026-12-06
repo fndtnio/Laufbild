@@ -1,0 +1,22 @@
+{
+  "title": "Laufbild: teaching films of biological mechanisms",
+  "description": "One film per subject — a disease or a biological process — built script first, scene by scene. Every scene names the model it is a view of, and is verified against that file. Anything drawn that no model says is marked BEYOND and drawn dashed; anything published but held in no model is SOURCED and carries a DOI; a borrowed object is ANALOGY and settles nothing. The closing card lists all three, which makes it a backlog rather than a disclaimer.",
+  "upload_type": "software",
+  "license": "mit",
+  "creators": [
+    {
+      "name": "Schwartz, Jeremy",
+      "affiliation": "fndtn"
+    }
+  ],
+  "keywords": [
+    "science communication",
+    "medical education",
+    "data visualization",
+    "molecular biology",
+    "explainer",
+    "svg",
+    "javascript"
+  ],
+  "access_right": "open"
+}
