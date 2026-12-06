@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laufbild · teaching films of mechanisms</title>
+<meta name="description" content="One film per subject — a disease or a biological process. Every scene is a view of a named model, and anything drawn past the models is marked.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f7f2e6; --paper-deep:#efe7d3; --card:#fbf8ef;
+    --ink:#22304a; --ink-soft:rgba(34,48,74,0.55); --ink-faint:rgba(34,48,74,0.18);
+    --group:#c8442a; --hot:#c9a227; --plain:#2a8a8c; --water:#4f7fb3;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    font:400 17px/1.6 Fraunces,Georgia,serif;
+    -webkit-font-smoothing:antialiased;
+    padding:0 16px;
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:64px 0 96px}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+
+  header{border-bottom:1.5px solid var(--ink-faint);padding-bottom:28px;margin-bottom:8px}
+  h1{
+    font-size:clamp(40px,8vw,68px); line-height:1.02; margin:0;
+    font-variation-settings:"opsz" 120; font-weight:600; letter-spacing:-0.015em;
+  }
+  .sub{font-size:clamp(17px,2.6vw,21px);color:var(--ink-soft);font-style:italic;margin-top:10px}
+  .lede{margin:30px 0 0;font-size:clamp(17px,2.4vw,19px);max-width:62ch}
+  .lede b{font-weight:600}
+
+  h2.sec{
+    font-family:"IBM Plex Mono",monospace; font-size:12px; font-weight:500;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--ink-soft);
+    margin:56px 0 18px;
+  }
+
+  ol.films{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+  .film{
+    background:var(--card); border:1.5px solid var(--ink-faint); border-radius:3px;
+    padding:24px 26px; display:block; color:inherit; text-decoration:none;
+    transition:border-color .14s ease, transform .14s ease;
+  }
+  .film:hover,.film:focus-visible{border-color:var(--ink);transform:translateY(-2px);outline:none}
+  .film .meta{
+    font-family:"IBM Plex Mono",monospace; font-size:11.5px; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--ink-soft); display:flex; flex-wrap:wrap; gap:14px;
+  }
+  .film .meta .kind{color:var(--plain)}
+  .film h3{
+    font-size:clamp(25px,4.4vw,33px); margin:9px 0 0; font-weight:600;
+    font-variation-settings:"opsz" 72; letter-spacing:-0.01em;
+  }
+  .film p{margin:10px 0 0;color:var(--ink-soft);max-width:60ch}
+  .film .acts{margin-top:14px;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink-faint)}
+  .film .acts span{color:var(--ink-soft)}
+
+  .legend{
+    margin:0;padding:24px 26px;background:var(--paper-deep);
+    border:1.5px solid var(--ink-faint);border-radius:3px;
+  }
+  .legend dl{margin:0;display:grid;gap:12px}
+  .legend div{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+  .legend dt{
+    font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.08em;
+    text-transform:uppercase;white-space:nowrap;
+  }
+  .legend dd{margin:0;color:var(--ink-soft);font-size:15.5px}
+  .k-dashed{color:var(--ink-soft)} .k-blue{color:var(--water)}
+  .k-analogy{color:var(--ink-soft)} .k-loop{color:var(--hot)}
+
+  .note{margin:22px 0 0;font-size:15.5px;color:var(--ink-soft);max-width:64ch}
+  footer{
+    margin-top:64px;padding-top:24px;border-top:1.5px solid var(--ink-faint);
+    font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--ink-soft);
+    display:flex;flex-wrap:wrap;gap:10px 22px;
+  }
+  a{color:var(--ink)} a:hover{color:var(--group)}
+  footer a{color:var(--ink-soft);text-decoration:none;border-bottom:1px solid var(--ink-faint)}
+  footer a:hover{color:var(--ink);border-color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Laufbild</h1>
+    <div class="sub">mechanisms and processes, shown</div>
+  </header>
+
+  <p class="lede">
+    One film per subject — a disease, or a biological process. Stepped scene by scene,
+    never autoplayed. <b>Every scene is a view of a named model and is verified against
+    that file</b>, and anything drawn past what the models say is marked rather than
+    quietly asserted. Each film ends by listing what it drew that nothing can yet
+    account for, which makes the closing card a backlog rather than a disclaimer.
+  </p>
+
+  <h2 class="sec">The films</h2>
+
+  <ol class="films">
+    <li>
+      <a class="film" href="films/polycythaemia-vera.html">
+        <div class="meta"><span class="kind">disease</span><span>41 frames</span><span>polycythaemia vera</span></div>
+        <h3>The brake</h3>
+        <p>
+          A kinase held shut by a part of itself, the single letter that breaks the
+          brake, and the seam a heterozygote exposes between two different meanings of
+          the word <i>active</i>.
+        </p>
+        <div class="acts">Acts &nbsp;<span>healthy · one letter · the seam</span></div>
+      </a>
+    </li>
+    <li>
+      <a class="film" href="films/huntington.html">
+        <div class="meta"><span class="kind">disease</span><span>14 frames</span><span>huntington</span></div>
+        <h3>Huntington's disease</h3>
+        <p>
+          The first film of an <i>unsolved</i> disease, and it looks different for that
+          reason. Ten steps and not one place to watch it happen, so the closing card is
+          a build order. Two scenes are built to refuse: one shows three theories and
+          says that lighting one is a reading rather than a rating; one shows two that
+          contradict and lights neither.
+        </p>
+        <div class="acts">Acts &nbsp;<span>what you inherit · the forty years · the two holes · the person</span></div>
+      </a>
+    </li>
+    <li>
+      <a class="film" href="films/transcription.html">
+        <div class="meta"><span class="kind">process</span><span>23 scenes</span><span>transcription</span></div>
+        <h3>Transcription</h3>
+        <p>
+          The first process film, which keeps every register and loses the spine. Its
+          act II is the correction of its act I — the textbook cartoon drawn fairly,
+          then the measurements that show it is wrong, then what nobody has.
+        </p>
+        <div class="acts">Acts &nbsp;<span>overview · the correction · what nobody has</span></div>
+      </a>
+    </li>
+  </ol>
+
+  <h2 class="sec">How to read a frame</h2>
+
+  <div class="legend">
+    <dl>
+      <div>
+        <dt class="k-dashed">dashed</dt>
+        <dd>drawn past the evidence · nobody has this</dd>
+      </div>
+      <div>
+        <dt class="k-blue">solid blue</dt>
+        <dd>somebody measured this and published it</dd>
+      </div>
+      <div>
+        <dt class="k-analogy">analogy</dt>
+        <dd>a made object, not a claim about molecules — it settles nothing</dd>
+      </div>
+      <div>
+        <dt class="k-loop">loop</dt>
+        <dd>this keeps happening · it never advances the scene</dd>
+      </div>
+    </dl>
+  </div>
+
+  <p class="note">
+    Found something wrong? Every scene carries a link that files a note with the film
+    and the frame already filled in. A report is more useful than a correction — the
+    register-correct sentence is reliably the clumsier one, so a well-meant edit tends
+    to promote a hole into a fact.
+  </p>
+
+  <footer>
+    <a href="https://github.com/fndtnio/Laufbild">source</a>
+    <a href="https://github.com/fndtnio/Laufbild/blob/main/README.md">the spec</a>
+    <a href="https://github.com/fndtnio/Laufbild/blob/main/CONTRIBUTING.md">how to review a film</a>
+    <a href="https://doi.org/10.5281/zenodo.24884919">doi</a>
+    <span>MIT</span>
+  </footer>
+
+</div>
+</body>
+</html>
