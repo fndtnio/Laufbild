@@ -12,3 +12,16 @@ private/
 # Node, if tooling is ever added (there are no dependencies today)
 node_modules/
 npm-debug.log*
+
+# Primary literature stays local — publisher PDFs are not ours to redistribute.
+# Films cite by DOI; see films/<slug>.lit.md for what was read.
+papers/
+*.pdf
+
+# Local dev server: it serves the PARENT directory (the Hamburg root), which is
+# wrong and unsafe outside this working copy. Kept on disk, out of the repo.
+serve.sh
+
+# Literature passes stay local for now: they carry rating proposals addressed to
+# the owner, not finished text. PROCESS.md stage 3 describes what they are.
+films/*.lit.md
